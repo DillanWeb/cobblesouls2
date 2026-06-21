@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import defaultLogo from "@/assets/cobblesouls-logo.png.asset.json";
 
-const KEY = "cobblesouls.state.v3";
+const KEY = "cobblesouls.state.v4";
 const EVT = "cobblesouls:state";
 
 export type Liga = "pokemon" | "monotype";
@@ -101,6 +101,7 @@ function load(): State {
         monotype: normalizeBracket(parsed.brackets?.monotype),
       },
       settings: { ...def.settings, ...(parsed.settings ?? {}),
+        logoUrl: parsed.settings?.logoUrl || def.settings.logoUrl,
         ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
         ligaPoints: {
           pokemon: { ...def.settings.ligaPoints.pokemon, ...(parsed.settings?.ligaPoints?.pokemon ?? {}) },

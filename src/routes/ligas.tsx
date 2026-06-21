@@ -229,7 +229,7 @@ export function BracketView({
     <div className="overflow-x-auto pb-4">
       <div
         className="grid gap-6 min-w-[800px]"
-        style={{ gridTemplateColumns: `repeat(${mpr.length + 1}, minmax(180px, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${mpr.length + 1}, minmax(200px, 1fr))` }}
       >
         {mpr.map((m, r) => (
           <div key={r}>
@@ -238,7 +238,8 @@ export function BracketView({
               {Array.from({ length: m }, (_, i) => {
                 const a = resolvePlayerAt(bracket, byId, r, i * 2);
                 const b = resolvePlayerAt(bracket, byId, r, i * 2 + 1);
-                return <Match key={i} a={a} b={b} />;
+                const winnerId = bracket.winners[`${r}:${i}`] ?? null;
+                return <Match key={i} a={a} b={b} winnerId={winnerId} />;
               })}
             </div>
           </div>
@@ -271,6 +272,7 @@ function ChampionCard({ player }: { player: Player | null }) {
             style={{ imageRendering: "pixelated" }}
           />
           <span className="font-pixel text-[10px] text-yellow-300">{player.name}</span>
+          <span className="font-pixel text-[10px] text-emerald-400">{player.points} pts</span>
         </>
       ) : (
         <span className="font-pixel text-[10px] text-yellow-300">?</span>
@@ -279,30 +281,50 @@ function ChampionCard({ player }: { player: Player | null }) {
   );
 }
 
-function Match({ a, b }: { a: Player | null; b: Player | null }) {
+function Match({ a, b, winnerId }: { a: Player | null; b: Player | null; winnerId: string | null }) {
   const empty = !a && !b;
+  // Determine outcome colors: winner = green, the other = red.
+  // If no winner is set but both exist, color by points (higher = green, lower = red).
+  let aState: "win" | "loss" | "neutral" = "neutral";
+  let bState: "win" | "loss" | "neutral" = "neutral";
+  if (winnerId && a && b) {
+    aState = a.id === winnerId ? "win" : "loss";
+    bState = b.id === winnerId ? "win" : "loss";
+  } else if (a && b && a.points !== b.points) {
+    aState = a.points > b.points ? "win" : "loss";
+    bState = b.points > a.points ? "win" : "loss";
+  }
   return (
     <div className={`rounded-md border bg-card/70 overflow-hidden box-glow ${empty ? "border-border/40" : "border-primary/40"}`}>
-      <Side p={a} />
+      <Side p={a} state={aState} />
       <div className="h-px bg-border/40" />
-      <Side p={b} />
+      <Side p={b} state={bState} />
     </div>
   );
 }
 
-function Side({ p }: { p: Player | null }) {
+function Side({ p, state = "neutral" }: { p: Player | null; state?: "win" | "loss" | "neutral" }) {
   if (!p) {
     return <div className="px-3 py-2 text-xs font-pixel text-muted-foreground truncate">?</div>;
   }
+  const tint =
+    state === "win"
+      ? "bg-emerald-500/15 text-emerald-300 border-l-2 border-emerald-400"
+      : state === "loss"
+        ? "bg-red-500/10 text-red-300 border-l-2 border-red-400"
+        : "text-foreground";
   return (
-    <div className="px-3 py-2 text-xs font-pixel text-foreground truncate flex items-center gap-2">
+    <div className={`px-3 py-2 text-xs font-pixel truncate flex items-center gap-2 ${tint}`}>
       <img
         src={store.avatar(p)}
         alt=""
         className="h-5 w-5 rounded-sm shrink-0"
         style={{ imageRendering: "pixelated" }}
       />
-      <span className="truncate">{p.name}</span>
+      <span className="truncate flex-1">{p.name}</span>
+      <span className={`text-[10px] ${state === "win" ? "text-emerald-400" : state === "loss" ? "text-red-400" : "text-cyan-glow"}`}>
+        {p.points}
+      </span>
     </div>
   );
 }

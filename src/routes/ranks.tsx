@@ -31,15 +31,6 @@ function RanksPage() {
   const state = useStore();
   const { settings } = state;
   const sorted = [...state.ranking].sort((a, b) => b.points - a.points).slice(0, settings.ranksCount);
-  const max = sorted[0]?.points ?? 0;
-  const min = sorted[sorted.length - 1]?.points ?? 0;
-  const mid = (max + min) / 2;
-  const pointsColor = (pts: number) => {
-    if (max === min) return "text-cyan-glow";
-    if (pts === max) return "text-emerald-400 text-glow";
-    if (pts === min) return "text-red-400";
-    return pts >= mid ? "text-emerald-300" : "text-red-300";
-  };
 
   return (
     <PageShell title={settings.ranksTitle} subtitle={settings.ranksSubtitle}>
@@ -59,7 +50,7 @@ function RanksPage() {
               style={{ imageRendering: "pixelated" }}
             />
             <span className="flex-1 font-pixel text-xs sm:text-sm text-foreground truncate">{p.name}</span>
-            <span className={`font-pixel text-[10px] hidden sm:inline ${pointsColor(p.points)}`}>{p.points} pts</span>
+            <span className="font-pixel text-[10px] text-cyan-glow hidden sm:inline">{p.points} pts</span>
             <RankIcon i={i} />
           </div>
         ))}
