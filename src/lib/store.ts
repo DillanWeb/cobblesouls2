@@ -25,12 +25,19 @@ export type Bracket = {
   winners: Record<string, string | null>;
 };
 
+export type LigaPoints = {
+  win: number;
+  loss: number;
+  draw: number;
+};
+
 export type Settings = {
   logoUrl: string;
   ranksTitle: string;
   ranksSubtitle: string;
   ranksCount: number;
   ligaTitles: Record<Liga, string>;
+  ligaPoints: Record<Liga, LigaPoints>;
 };
 
 export type State = {
