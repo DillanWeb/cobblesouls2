@@ -89,8 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "CobbleSouls" },
       { name: "twitter:description", content: "Cobblemon Server Website" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/2e5e3d69-e608-4154-b03a-abbac146fb0e" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/2e5e3d69-e608-4154-b03a-abbac146fb0e" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/xmdiTIWaYcNJuqSfB7kYXWJ4JV02/social-images/social-1782072756248-2.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/xmdiTIWaYcNJuqSfB7kYXWJ4JV02/social-images/social-1782072756248-2.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
