@@ -101,7 +101,12 @@ function load(): State {
         monotype: normalizeBracket(parsed.brackets?.monotype),
       },
       settings: { ...def.settings, ...(parsed.settings ?? {}),
-        ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) } },
+        ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
+        ligaPoints: {
+          pokemon: { ...def.settings.ligaPoints.pokemon, ...(parsed.settings?.ligaPoints?.pokemon ?? {}) },
+          monotype: { ...def.settings.ligaPoints.monotype, ...(parsed.settings?.ligaPoints?.monotype ?? {}) },
+        },
+      },
     };
   } catch {
     return defaultState();
