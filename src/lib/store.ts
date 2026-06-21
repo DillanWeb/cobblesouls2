@@ -23,12 +23,9 @@ export type Bracket = {
   // winners keyed by "round:matchIndex" — round 0 is first set of matches (uses slots)
   // winners["r:i"] = playerId who won match i in round r (becomes input to round r+1)
   winners: Record<string, string | null>;
-};
-
-export type LigaPoints = {
-  win: number;
-  loss: number;
-  draw: number;
+  // matchPoints keyed by "round:playerSlotIndex" — admin-typed points for each side of each match.
+  // Higher value = green (winner visual), lower = red. Independent from ranking.points.
+  matchPoints: Record<string, number>;
 };
 
 export type Settings = {
@@ -37,7 +34,6 @@ export type Settings = {
   ranksSubtitle: string;
   ranksCount: number;
   ligaTitles: Record<Liga, string>;
-  ligaPoints: Record<Liga, LigaPoints>;
 };
 
 export type State = {
@@ -58,6 +54,7 @@ const seedRanking = (): Player[] =>
 const seedBracket = (n = 8): Bracket => ({
   slots: Array.from({ length: n }, () => ({ id: uid(), playerId: null })),
   winners: {},
+  matchPoints: {},
 });
 
 const defaultSettings = (): Settings => ({
@@ -69,10 +66,6 @@ const defaultSettings = (): Settings => ({
     pokemon: "Chave do Torneio — Liga Pokémon",
     monotype: "Chave do Torneio — Liga Monotype",
   },
-  ligaPoints: {
-    pokemon: { win: 3, loss: -1, draw: 1 },
-    monotype: { win: 3, loss: -1, draw: 1 },
-  },
 });
 
 const defaultState = (): State => ({
@@ -82,8 +75,8 @@ const defaultState = (): State => ({
 });
 
 function normalizeBracket(b: any): Bracket {
-  if (Array.isArray(b)) return { slots: b, winners: {} };
-  if (b && Array.isArray(b.slots)) return { slots: b.slots, winners: b.winners ?? {} };
+  if (Array.isArray(b)) return { slots: b, winners: {}, matchPoints: {} };
+  if (b && Array.isArray(b.slots)) return { slots: b.slots, winners: b.winners ?? {}, matchPoints: b.matchPoints ?? {} };
   return seedBracket(8);
 }
 
@@ -103,10 +96,6 @@ function load(): State {
       settings: { ...def.settings, ...(parsed.settings ?? {}),
         logoUrl: parsed.settings?.logoUrl || def.settings.logoUrl,
         ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
-        ligaPoints: {
-          pokemon: { ...def.settings.ligaPoints.pokemon, ...(parsed.settings?.ligaPoints?.pokemon ?? {}) },
-          monotype: { ...def.settings.ligaPoints.monotype, ...(parsed.settings?.ligaPoints?.monotype ?? {}) },
-        },
       },
     };
   } catch {

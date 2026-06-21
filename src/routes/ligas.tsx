@@ -238,8 +238,9 @@ export function BracketView({
               {Array.from({ length: m }, (_, i) => {
                 const a = resolvePlayerAt(bracket, byId, r, i * 2);
                 const b = resolvePlayerAt(bracket, byId, r, i * 2 + 1);
-                const winnerId = bracket.winners[`${r}:${i}`] ?? null;
-                return <Match key={i} a={a} b={b} winnerId={winnerId} />;
+                const aPts = bracket.matchPoints[`${r}:${i * 2}`];
+                const bPts = bracket.matchPoints[`${r}:${i * 2 + 1}`];
+                return <Match key={i} a={a} b={b} aPts={aPts} bPts={bPts} />;
               })}
             </div>
           </div>
@@ -272,7 +273,6 @@ function ChampionCard({ player }: { player: Player | null }) {
             style={{ imageRendering: "pixelated" }}
           />
           <span className="font-pixel text-[10px] text-yellow-300">{player.name}</span>
-          <span className="font-pixel text-[10px] text-emerald-400">{player.points} pts</span>
         </>
       ) : (
         <span className="font-pixel text-[10px] text-yellow-300">?</span>
@@ -281,29 +281,43 @@ function ChampionCard({ player }: { player: Player | null }) {
   );
 }
 
-function Match({ a, b, winnerId }: { a: Player | null; b: Player | null; winnerId: string | null }) {
+function Match({
+  a,
+  b,
+  aPts,
+  bPts,
+}: {
+  a: Player | null;
+  b: Player | null;
+  aPts?: number;
+  bPts?: number;
+}) {
   const empty = !a && !b;
-  // Determine outcome colors: winner = green, the other = red.
-  // If no winner is set but both exist, color by points (higher = green, lower = red).
+  // Color sides by admin-entered match points. Higher = green, lower = red.
   let aState: "win" | "loss" | "neutral" = "neutral";
   let bState: "win" | "loss" | "neutral" = "neutral";
-  if (winnerId && a && b) {
-    aState = a.id === winnerId ? "win" : "loss";
-    bState = b.id === winnerId ? "win" : "loss";
-  } else if (a && b && a.points !== b.points) {
-    aState = a.points > b.points ? "win" : "loss";
-    bState = b.points > a.points ? "win" : "loss";
+  if (aPts !== undefined && bPts !== undefined && aPts !== bPts) {
+    aState = aPts > bPts ? "win" : "loss";
+    bState = bPts > aPts ? "win" : "loss";
   }
   return (
     <div className={`rounded-md border bg-card/70 overflow-hidden box-glow ${empty ? "border-border/40" : "border-primary/40"}`}>
-      <Side p={a} state={aState} />
+      <Side p={a} pts={aPts} state={aState} />
       <div className="h-px bg-border/40" />
-      <Side p={b} state={bState} />
+      <Side p={b} pts={bPts} state={bState} />
     </div>
   );
 }
 
-function Side({ p, state = "neutral" }: { p: Player | null; state?: "win" | "loss" | "neutral" }) {
+function Side({
+  p,
+  pts,
+  state = "neutral",
+}: {
+  p: Player | null;
+  pts?: number;
+  state?: "win" | "loss" | "neutral";
+}) {
   if (!p) {
     return <div className="px-3 py-2 text-xs font-pixel text-muted-foreground truncate">?</div>;
   }
@@ -322,9 +336,15 @@ function Side({ p, state = "neutral" }: { p: Player | null; state?: "win" | "los
         style={{ imageRendering: "pixelated" }}
       />
       <span className="truncate flex-1">{p.name}</span>
-      <span className={`text-[10px] ${state === "win" ? "text-emerald-400" : state === "loss" ? "text-red-400" : "text-cyan-glow"}`}>
-        {p.points}
-      </span>
+      {pts !== undefined && (
+        <span
+          className={`text-[10px] ${
+            state === "win" ? "text-emerald-400" : state === "loss" ? "text-red-400" : "text-cyan-glow"
+          }`}
+        >
+          {pts}
+        </span>
+      )}
     </div>
   );
 }
