@@ -25,12 +25,19 @@ export type Bracket = {
   winners: Record<string, string | null>;
 };
 
+export type LigaPoints = {
+  win: number;
+  loss: number;
+  draw: number;
+};
+
 export type Settings = {
   logoUrl: string;
   ranksTitle: string;
   ranksSubtitle: string;
   ranksCount: number;
   ligaTitles: Record<Liga, string>;
+  ligaPoints: Record<Liga, LigaPoints>;
 };
 
 export type State = {
@@ -62,6 +69,10 @@ const defaultSettings = (): Settings => ({
     pokemon: "Chave do Torneio — Liga Pokémon",
     monotype: "Chave do Torneio — Liga Monotype",
   },
+  ligaPoints: {
+    pokemon: { win: 3, loss: -1, draw: 1 },
+    monotype: { win: 3, loss: -1, draw: 1 },
+  },
 });
 
 const defaultState = (): State => ({
@@ -90,7 +101,12 @@ function load(): State {
         monotype: normalizeBracket(parsed.brackets?.monotype),
       },
       settings: { ...def.settings, ...(parsed.settings ?? {}),
-        ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) } },
+        ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
+        ligaPoints: {
+          pokemon: { ...def.settings.ligaPoints.pokemon, ...(parsed.settings?.ligaPoints?.pokemon ?? {}) },
+          monotype: { ...def.settings.ligaPoints.monotype, ...(parsed.settings?.ligaPoints?.monotype ?? {}) },
+        },
+      },
     };
   } catch {
     return defaultState();
