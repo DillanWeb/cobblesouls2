@@ -75,8 +75,8 @@ const defaultState = (): State => ({
 });
 
 function normalizeBracket(b: any): Bracket {
-  if (Array.isArray(b)) return { slots: b, winners: {} };
-  if (b && Array.isArray(b.slots)) return { slots: b.slots, winners: b.winners ?? {} };
+  if (Array.isArray(b)) return { slots: b, winners: {}, matchPoints: {} };
+  if (b && Array.isArray(b.slots)) return { slots: b.slots, winners: b.winners ?? {}, matchPoints: b.matchPoints ?? {} };
   return seedBracket(8);
 }
 
@@ -96,10 +96,6 @@ function load(): State {
       settings: { ...def.settings, ...(parsed.settings ?? {}),
         logoUrl: parsed.settings?.logoUrl || def.settings.logoUrl,
         ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
-        ligaPoints: {
-          pokemon: { ...def.settings.ligaPoints.pokemon, ...(parsed.settings?.ligaPoints?.pokemon ?? {}) },
-          monotype: { ...def.settings.ligaPoints.monotype, ...(parsed.settings?.ligaPoints?.monotype ?? {}) },
-        },
       },
     };
   } catch {
