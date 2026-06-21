@@ -23,12 +23,9 @@ export type Bracket = {
   // winners keyed by "round:matchIndex" — round 0 is first set of matches (uses slots)
   // winners["r:i"] = playerId who won match i in round r (becomes input to round r+1)
   winners: Record<string, string | null>;
-};
-
-export type LigaPoints = {
-  win: number;
-  loss: number;
-  draw: number;
+  // matchPoints keyed by "round:playerSlotIndex" — admin-typed points for each side of each match.
+  // Higher value = green (winner visual), lower = red. Independent from ranking.points.
+  matchPoints: Record<string, number>;
 };
 
 export type Settings = {
@@ -37,7 +34,6 @@ export type Settings = {
   ranksSubtitle: string;
   ranksCount: number;
   ligaTitles: Record<Liga, string>;
-  ligaPoints: Record<Liga, LigaPoints>;
 };
 
 export type State = {
@@ -58,6 +54,7 @@ const seedRanking = (): Player[] =>
 const seedBracket = (n = 8): Bracket => ({
   slots: Array.from({ length: n }, () => ({ id: uid(), playerId: null })),
   winners: {},
+  matchPoints: {},
 });
 
 const defaultSettings = (): Settings => ({
@@ -68,10 +65,6 @@ const defaultSettings = (): Settings => ({
   ligaTitles: {
     pokemon: "Chave do Torneio — Liga Pokémon",
     monotype: "Chave do Torneio — Liga Monotype",
-  },
-  ligaPoints: {
-    pokemon: { win: 3, loss: -1, draw: 1 },
-    monotype: { win: 3, loss: -1, draw: 1 },
   },
 });
 
