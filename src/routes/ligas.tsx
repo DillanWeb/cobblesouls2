@@ -238,8 +238,9 @@ export function BracketView({
               {Array.from({ length: m }, (_, i) => {
                 const a = resolvePlayerAt(bracket, byId, r, i * 2);
                 const b = resolvePlayerAt(bracket, byId, r, i * 2 + 1);
-                const winnerId = bracket.winners[`${r}:${i}`] ?? null;
-                return <Match key={i} a={a} b={b} winnerId={winnerId} />;
+                const aPts = bracket.matchPoints[`${r}:${i * 2}`];
+                const bPts = bracket.matchPoints[`${r}:${i * 2 + 1}`];
+                return <Match key={i} a={a} b={b} aPts={aPts} bPts={bPts} />;
               })}
             </div>
           </div>
