@@ -355,6 +355,69 @@ function BracketEditor({ liga }: { liga: Liga }) {
         </div>
       </div>
 
+      {/* Pontuação dos confrontos */}
+      <div>
+        <h3 className="font-pixel text-[11px] text-cyan-glow mb-2">Pontuação dos confrontos</h3>
+        <p className="text-[10px] text-muted-foreground mb-4">
+          Digite a pontuação de cada lado. Quem tiver mais pontos fica <span className="text-emerald-400">verde</span>, quem tiver menos fica <span className="text-red-400">vermelho</span>.
+        </p>
+        <div className="space-y-6">
+          {mpr.map((m, r) => (
+            <div key={r}>
+              <h4 className="font-pixel text-[10px] text-primary mb-2">{roundName(m)}</h4>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {Array.from({ length: m }, (_, i) => {
+                  const a = resolvePlayerAt(bracket, byId, r, i * 2);
+                  const b = resolvePlayerAt(bracket, byId, r, i * 2 + 1);
+                  const aKey = `${r}:${i * 2}`;
+                  const bKey = `${r}:${i * 2 + 1}`;
+                  const aPts = bracket.matchPoints[aKey];
+                  const bPts = bracket.matchPoints[bKey];
+                  const has = aPts !== undefined && bPts !== undefined;
+                  const aWins = has && aPts > bPts;
+                  const bWins = has && bPts > aPts;
+                  const tint = (wins: boolean, loses: boolean) =>
+                    wins
+                      ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-300"
+                      : loses
+                        ? "border-red-500/60 bg-red-500/10 text-red-300"
+                        : "border-border/60";
+                  return (
+                    <div key={i} className="rounded-md bg-card border border-border/60 p-3 box-glow space-y-2">
+                      <span className="font-pixel text-[10px] text-cyan-glow">Confronto #{i + 1}</span>
+                      <div className={`flex items-center gap-2 rounded px-2 py-1.5 border ${tint(aWins, bWins)}`}>
+                        <span className="font-pixel text-[10px] flex-1 truncate">{a?.name ?? "?"}</span>
+                        <input
+                          type="number"
+                          value={aPts ?? ""}
+                          onChange={(e) =>
+                            setMatchPoints(r, i * 2, e.target.value === "" ? 0 : Number(e.target.value))
+                          }
+                          className="w-16 rounded bg-input px-2 py-1 text-sm font-pixel text-center outline-none focus:ring-1 focus:ring-primary"
+                          placeholder="0"
+                        />
+                      </div>
+                      <div className={`flex items-center gap-2 rounded px-2 py-1.5 border ${tint(bWins, aWins)}`}>
+                        <span className="font-pixel text-[10px] flex-1 truncate">{b?.name ?? "?"}</span>
+                        <input
+                          type="number"
+                          value={bPts ?? ""}
+                          onChange={(e) =>
+                            setMatchPoints(r, i * 2 + 1, e.target.value === "" ? 0 : Number(e.target.value))
+                          }
+                          className="w-16 rounded bg-input px-2 py-1 text-sm font-pixel text-center outline-none focus:ring-1 focus:ring-primary"
+                          placeholder="0"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Preview */}
       <div>
         <h3 className="font-pixel text-[11px] text-cyan-glow mb-4">Visualização da chave</h3>
