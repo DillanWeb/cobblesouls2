@@ -112,9 +112,18 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 }
 
 function RankingEditor({ players }: { players: Player[] }) {
+  const state = useStore();
+  const ligaPoints = state.settings.ligaPoints;
+  const [liga, setLiga] = useState<Liga>("pokemon");
+  const lp = ligaPoints[liga];
   const sorted = [...players].sort((a, b) => b.points - a.points);
+  const max = sorted[0]?.points ?? 0;
+  const min = sorted[sorted.length - 1]?.points ?? 0;
+
   const update = (id: string, patch: Partial<Player>) =>
     store.set((s) => ({ ...s, ranking: s.ranking.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
+  const adjust = (id: string, delta: number) =>
+    store.set((s) => ({ ...s, ranking: s.ranking.map((p) => (p.id === id ? { ...p, points: Math.max(0, p.points + delta) } : p)) }));
   const remove = (id: string) =>
     store.set((s) => {
       const ranking = s.ranking.filter((p) => p.id !== id);
@@ -138,13 +147,40 @@ function RankingEditor({ players }: { players: Player[] }) {
   const add = () =>
     store.set((s) => ({ ...s, ranking: [...s.ranking, { id: store.uid(), name: "Novo Jogador", points: 0 }] }));
 
+  const pointsClass = (pts: number) => {
+    if (max === min) return "text-cyan-glow border-border/60";
+    if (pts === max) return "text-emerald-400 border-emerald-500/60 bg-emerald-500/10";
+    if (pts === min) return "text-red-400 border-red-500/60 bg-red-500/10";
+    const mid = (max + min) / 2;
+    return pts >= mid ? "text-emerald-300 border-emerald-500/30" : "text-red-300 border-red-500/30";
+  };
+
   return (
     <div className="space-y-3">
-      <button onClick={add} className="font-pixel text-[10px] px-4 py-2 rounded-md bg-primary/20 text-primary inline-flex items-center gap-2">
-        <Plus size={14} /> Adicionar Jogador
-      </button>
+      <div className="flex flex-wrap items-center gap-3 rounded-md bg-card border border-border/60 p-3">
+        <button onClick={add} className="font-pixel text-[10px] px-4 py-2 rounded-md bg-primary/20 text-primary inline-flex items-center gap-2">
+          <Plus size={14} /> Adicionar Jogador
+        </button>
+        <div className="h-6 w-px bg-border/60" />
+        <span className="font-pixel text-[10px] text-muted-foreground">Aplicar pontos da:</span>
+        {(["pokemon", "monotype"] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setLiga(t)}
+            className={`font-pixel text-[10px] px-3 py-1.5 rounded-md ${liga === t ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-primary"}`}
+          >
+            {t === "pokemon" ? "Liga Pokémon" : "Liga Monotype"}
+          </button>
+        ))}
+        <span className="font-pixel text-[10px] text-muted-foreground ml-2">
+          (W: <span className="text-emerald-400">{lp.win >= 0 ? `+${lp.win}` : lp.win}</span>{" "}
+          / L: <span className="text-red-400">{lp.loss >= 0 ? `+${lp.loss}` : lp.loss}</span>{" "}
+          / E: <span className="text-cyan-glow">{lp.draw >= 0 ? `+${lp.draw}` : lp.draw}</span>)
+        </span>
+      </div>
+
       {sorted.map((p, i) => (
-        <div key={p.id} className="grid grid-cols-[40px_60px_1fr_120px_120px_auto] gap-3 items-center rounded-md bg-card border border-border/60 p-3">
+        <div key={p.id} className="grid grid-cols-1 md:grid-cols-[40px_60px_1fr_120px_auto_auto] gap-3 items-center rounded-md bg-card border border-border/60 p-3">
           <span className="font-pixel text-xs text-cyan-glow text-center">#{i + 1}</span>
           <img src={store.avatar(p)} alt={p.name} className="h-10 w-10 rounded-sm pixel-border" style={{ imageRendering: "pixelated" }} />
           <input
@@ -165,11 +201,34 @@ function RankingEditor({ players }: { players: Player[] }) {
               type="number"
               value={p.points}
               onChange={(e) => update(p.id, { points: Number(e.target.value) || 0 })}
-              className="w-16 text-center rounded-md bg-input px-1 py-1 text-sm outline-none focus:ring-1 focus:ring-primary"
+              className={`w-16 text-center rounded-md bg-input px-1 py-1 text-sm outline-none focus:ring-1 focus:ring-primary border font-pixel ${pointsClass(p.points)}`}
             />
             <button onClick={() => update(p.id, { points: p.points + 1 })} className="font-pixel text-xs px-2 py-1 rounded bg-secondary hover:bg-primary/30">+</button>
           </div>
-          <button onClick={() => remove(p.id)} className="text-destructive hover:opacity-80 p-2"><Trash2 size={16} /></button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => adjust(p.id, lp.win)}
+              title={`Ganhou: ${lp.win >= 0 ? `+${lp.win}` : lp.win} pts`}
+              className="font-pixel text-[10px] px-2 py-1.5 rounded bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border border-emerald-500/40"
+            >
+              Ganhou
+            </button>
+            <button
+              onClick={() => adjust(p.id, lp.draw)}
+              title={`Empate: ${lp.draw >= 0 ? `+${lp.draw}` : lp.draw} pts`}
+              className="font-pixel text-[10px] px-2 py-1.5 rounded bg-cyan-glow/20 text-cyan-glow hover:bg-cyan-glow/30 border border-cyan-glow/40"
+            >
+              Empate
+            </button>
+            <button
+              onClick={() => adjust(p.id, lp.loss)}
+              title={`Perdeu: ${lp.loss >= 0 ? `+${lp.loss}` : lp.loss} pts`}
+              className="font-pixel text-[10px] px-2 py-1.5 rounded bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/40"
+            >
+              Perdeu
+            </button>
+            <button onClick={() => remove(p.id)} className="text-destructive hover:opacity-80 p-2 ml-1"><Trash2 size={16} /></button>
+          </div>
         </div>
       ))}
     </div>
