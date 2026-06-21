@@ -218,6 +218,13 @@ function BracketEditor({ liga }: { liga: Liga }) {
       return { ...s, brackets: { ...s.brackets, [liga]: { ...b, winners } } };
     });
 
+  const setMatchPoints = (round: number, slotIndex: number, value: number) =>
+    store.set((s) => {
+      const b = s.brackets[liga];
+      const matchPoints = { ...b.matchPoints, [`${round}:${slotIndex}`]: value };
+      return { ...s, brackets: { ...s.brackets, [liga]: { ...b, matchPoints } } };
+    });
+
   const mpr = matchesPerRound(bracket.slots.length);
   const byId = new Map(players.map((p) => [p.id, p]));
 
