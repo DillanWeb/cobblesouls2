@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import defaultLogo from "@/assets/cobblesouls-logo.png.asset.json";
-
-const KEY = "cobblesouls.state.v4";
-const EVT = "cobblesouls:state";
 
 export type Liga = "pokemon" | "monotype";
 
@@ -20,11 +18,7 @@ export type BracketSlot = {
 
 export type Bracket = {
   slots: BracketSlot[];
-  // winners keyed by "round:matchIndex" — round 0 is first set of matches (uses slots)
-  // winners["r:i"] = playerId who won match i in round r (becomes input to round r+1)
   winners: Record<string, string | null>;
-  // matchPoints keyed by "round:playerSlotIndex" — admin-typed points for each side of each match.
-  // Higher value = green (winner visual), lower = red. Independent from ranking.points.
   matchPoints: Record<string, number>;
 };
 
@@ -34,6 +28,7 @@ export type Settings = {
   ranksSubtitle: string;
   ranksCount: number;
   ligaTitles: Record<Liga, string>;
+  serverIp: string;
 };
 
 export type State = {
@@ -66,6 +61,7 @@ const defaultSettings = (): Settings => ({
     pokemon: "Chave do Torneio — Liga Pokémon",
     monotype: "Chave do Torneio — Liga Monotype",
   },
+  serverIp: "play.cobblesouls.com.br",
 });
 
 const defaultState = (): State => ({
@@ -80,54 +76,116 @@ function normalizeBracket(b: any): Bracket {
   return seedBracket(8);
 }
 
-function load(): State {
-  if (typeof window === "undefined") return defaultState();
-  try {
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem("cobblesouls.state.v2");
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    const def = defaultState();
-    return {
-      ranking: parsed.ranking ?? def.ranking,
-      brackets: {
-        pokemon: normalizeBracket(parsed.brackets?.pokemon),
-        monotype: normalizeBracket(parsed.brackets?.monotype),
-      },
-      settings: { ...def.settings, ...(parsed.settings ?? {}),
-        logoUrl: parsed.settings?.logoUrl || def.settings.logoUrl,
-        ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
-      },
-    };
-  } catch {
-    return defaultState();
-  }
+function normalize(parsed: any): State {
+  const def = defaultState();
+  if (!parsed || typeof parsed !== "object" || !parsed.ranking) return def;
+  return {
+    ranking: Array.isArray(parsed.ranking) ? parsed.ranking : def.ranking,
+    brackets: {
+      pokemon: normalizeBracket(parsed.brackets?.pokemon),
+      monotype: normalizeBracket(parsed.brackets?.monotype),
+    },
+    settings: {
+      ...def.settings,
+      ...(parsed.settings ?? {}),
+      logoUrl: parsed.settings?.logoUrl || def.settings.logoUrl,
+      serverIp: parsed.settings?.serverIp || def.settings.serverIp,
+      ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
+    },
+  };
 }
 
-function save(s: State) {
-  localStorage.setItem(KEY, JSON.stringify(s));
-  window.dispatchEvent(new CustomEvent(EVT));
+// ---- Singleton in-memory store synced with Supabase ----
+const ROW_ID = "singleton";
+let currentState: State = defaultState();
+const listeners = new Set<(s: State) => void>();
+let initialized = false;
+let pushTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingPush: State | null = null;
+
+function notify() {
+  for (const l of listeners) l(currentState);
+}
+
+async function fetchRemote(): Promise<State | null> {
+  const { data, error } = await supabase
+    .from("site_state")
+    .select("data")
+    .eq("id", ROW_ID)
+    .maybeSingle();
+  if (error) {
+    console.error("[store] fetch failed", error);
+    return null;
+  }
+  if (!data || !data.data || Object.keys(data.data as object).length === 0) return null;
+  return normalize(data.data);
+}
+
+async function pushRemote(s: State) {
+  const { error } = await supabase
+    .from("site_state")
+    .upsert({ id: ROW_ID, data: s as any, updated_at: new Date().toISOString() });
+  if (error) console.error("[store] push failed", error);
+}
+
+function schedulePush(s: State) {
+  pendingPush = s;
+  if (pushTimer) clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    if (pendingPush) {
+      void pushRemote(pendingPush);
+      pendingPush = null;
+    }
+  }, 250);
+}
+
+async function ensureInit() {
+  if (initialized || typeof window === "undefined") return;
+  initialized = true;
+  const remote = await fetchRemote();
+  if (remote) {
+    currentState = remote;
+    notify();
+  } else {
+    // seed initial row
+    currentState = defaultState();
+    await pushRemote(currentState);
+    notify();
+  }
+  // realtime subscribe
+  supabase
+    .channel("site_state-changes")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "site_state" },
+      (payload) => {
+        const row: any = payload.new ?? payload.old;
+        if (!row || row.id !== ROW_ID) return;
+        const incoming = normalize(row.data);
+        currentState = incoming;
+        notify();
+      },
+    )
+    .subscribe();
 }
 
 export function useStore() {
-  const [state, setState] = useState<State>(() => load());
+  const [state, setState] = useState<State>(currentState);
   useEffect(() => {
-    const refresh = () => setState(load());
-    window.addEventListener(EVT, refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener(EVT, refresh);
-      window.removeEventListener("storage", refresh);
-    };
+    void ensureInit();
+    const l = (s: State) => setState(s);
+    listeners.add(l);
+    // sync immediately in case state changed before mount
+    setState(currentState);
+    return () => { listeners.delete(l); };
   }, []);
   return state;
 }
 
-// Compute number of rounds (columns of matches) for bracket of N slots
 export function totalRounds(n: number): number {
   return Math.max(1, Math.ceil(Math.log2(Math.max(2, n))));
 }
 
-// Returns number of matches per round (round 0 = first matches)
 export function matchesPerRound(n: number): number[] {
   const rounds = totalRounds(n);
   const arr: number[] = [];
@@ -140,9 +198,18 @@ export function matchesPerRound(n: number): number[] {
 }
 
 export const store = {
-  get: load,
-  set: (updater: (s: State) => State) => save(updater(load())),
-  saveAll: (s: State) => save(s),
+  get: () => currentState,
+  set: (updater: (s: State) => State) => {
+    const next = updater(currentState);
+    currentState = next;
+    notify();
+    schedulePush(next);
+  },
+  saveAll: (s: State) => {
+    currentState = s;
+    notify();
+    schedulePush(s);
+  },
   avatar: (p?: Player | null) => (p ? p.avatar || skinUrl(p.name) : skinUrl("Steve")),
   uid,
   resizeBracket: (liga: Liga, size: number) => {
@@ -160,7 +227,7 @@ export const store = {
   },
 };
 
-// --- Auth ---
+// --- Admin auth (client-side only, gates the admin UI in the user's browser) ---
 const AUTH_KEY = "cobblesouls.auth.v1";
 const RL_KEY = "cobblesouls.auth.rl";
 

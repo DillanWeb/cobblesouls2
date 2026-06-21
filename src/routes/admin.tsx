@@ -482,6 +482,21 @@ function SettingsEditor() {
       </section>
 
       <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Servidor Minecraft</h3>
+        <Field label="IP do servidor (ex.: play.cobblesouls.com.br)">
+          <input
+            value={s.serverIp}
+            onChange={(e) => setS({ serverIp: e.target.value })}
+            className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary font-mono"
+            placeholder="play.cobblesouls.com.br"
+          />
+        </Field>
+        <p className="text-[10px] text-muted-foreground">
+          Esse IP aparece no botão "copiar IP" da home e é sincronizado para todos os visitantes em tempo real.
+        </p>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
         <h3 className="font-pixel text-xs text-cyan-glow">Títulos das Ligas</h3>
         <Field label="Título — Liga Pokémon">
           <input value={s.ligaTitles.pokemon} onChange={(e) => setS({ ligaTitles: { ...s.ligaTitles, pokemon: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
