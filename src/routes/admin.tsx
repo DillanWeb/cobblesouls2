@@ -421,47 +421,6 @@ function SettingsEditor() {
         </Field>
       </section>
 
-      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-6">
-        <div>
-          <h3 className="font-pixel text-xs text-cyan-glow inline-flex items-center gap-2"><Trophy size={16} /> Pontuação das Ligas</h3>
-          <p className="text-[10px] text-muted-foreground mt-2">
-            Define quantos pontos cada resultado vale. Use valores negativos para penalizar (ex.: derrota = −1).
-          </p>
-        </div>
-        {(["pokemon", "monotype"] as const).map((liga) => (
-          <div key={liga} className="rounded-md border border-border/60 bg-background/40 p-4 space-y-3">
-            <h4 className="font-pixel text-[11px] text-primary">
-              {liga === "pokemon" ? "🔴 Liga Pokémon" : "⚔️ Liga Monotype"}
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Field label="Vitória (Ganhou)">
-                <input
-                  type="number"
-                  value={s.ligaPoints[liga].win}
-                  onChange={(e) => setS({ ligaPoints: { ...s.ligaPoints, [liga]: { ...s.ligaPoints[liga], win: Number(e.target.value) || 0 } } })}
-                  className="w-full rounded-md bg-input px-2 py-1.5 text-sm font-pixel text-emerald-400 border border-emerald-500/40 outline-none focus:ring-1 focus:ring-emerald-500"
-                />
-              </Field>
-              <Field label="Empate">
-                <input
-                  type="number"
-                  value={s.ligaPoints[liga].draw}
-                  onChange={(e) => setS({ ligaPoints: { ...s.ligaPoints, [liga]: { ...s.ligaPoints[liga], draw: Number(e.target.value) || 0 } } })}
-                  className="w-full rounded-md bg-input px-2 py-1.5 text-sm font-pixel text-cyan-glow border border-cyan-glow/40 outline-none focus:ring-1 focus:ring-cyan-glow"
-                />
-              </Field>
-              <Field label="Derrota (Perdeu)">
-                <input
-                  type="number"
-                  value={s.ligaPoints[liga].loss}
-                  onChange={(e) => setS({ ligaPoints: { ...s.ligaPoints, [liga]: { ...s.ligaPoints[liga], loss: Number(e.target.value) || 0 } } })}
-                  className="w-full rounded-md bg-input px-2 py-1.5 text-sm font-pixel text-red-400 border border-red-500/40 outline-none focus:ring-1 focus:ring-red-500"
-                />
-              </Field>
-            </div>
-          </div>
-        ))}
-      </section>
     </div>
   );
 }
