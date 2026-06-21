@@ -69,6 +69,10 @@ const defaultSettings = (): Settings => ({
     pokemon: "Chave do Torneio — Liga Pokémon",
     monotype: "Chave do Torneio — Liga Monotype",
   },
+  ligaPoints: {
+    pokemon: { win: 3, loss: -1, draw: 1 },
+    monotype: { win: 3, loss: -1, draw: 1 },
+  },
 });
 
 const defaultState = (): State => ({
