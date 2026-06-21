@@ -4,7 +4,7 @@ import { Copy, Check, MessageCircle, Sparkles, Trophy, Scroll, Info, Heart } fro
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 
-const SERVER_IP = "play.cobblesouls.com.br";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,11 +21,12 @@ export const Route = createFileRoute("/")({
 function Home() {
   const [copied, setCopied] = useState(false);
   const { settings } = useStore();
+  const serverIp = settings.serverIp || "play.cobblesouls.com.br";
   const copyIp = async () => {
     try {
-      await navigator.clipboard.writeText(SERVER_IP);
+      await navigator.clipboard.writeText(serverIp);
       setCopied(true);
-      toast.success("IP copiado!", { description: SERVER_IP });
+      toast.success("IP copiado!", { description: serverIp });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Não foi possível copiar");
@@ -61,7 +62,7 @@ function Home() {
               className="group inline-flex items-center gap-3 rounded-md bg-card px-6 py-4 box-glow hover:bg-secondary transition-colors"
             >
               <span className="font-pixel text-[10px] text-muted-foreground">IP</span>
-              <span className="font-mono text-base sm:text-lg text-cyan-glow text-glow">{SERVER_IP}</span>
+              <span className="font-mono text-base sm:text-lg text-cyan-glow text-glow">{serverIp}</span>
               {copied ? <Check size={18} className="text-green-400" /> : <Copy size={18} className="text-primary group-hover:scale-110 transition-transform" />}
             </button>
             <a
