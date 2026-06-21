@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import defaultLogo from "@/assets/cobblesouls-logo.png.asset.json";
 
-const KEY = "cobblesouls.state.v3";
+const KEY = "cobblesouls.state.v4";
 const EVT = "cobblesouls:state";
 
 export type Liga = "pokemon" | "monotype";
