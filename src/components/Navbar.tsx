@@ -11,8 +11,8 @@ const links = [
   { to: "/ligas", label: "Ligas" },
   { to: "/como-funciona", label: "Como Funciona" },
   { to: "/sobre", label: "Sobre Nós" },
-  { to: "/admin", label: "Admin" },
 ] as const;
+
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
