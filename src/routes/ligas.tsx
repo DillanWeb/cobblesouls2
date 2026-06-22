@@ -31,21 +31,15 @@ export const Route = createFileRoute("/ligas")({
   component: LigasPage,
 });
 
-const ligaContent: Record<
+const ligaStaticContent: Record<
   Liga,
   {
     aboutTitle: string;
-    rules: string[];
     steps: { icon: typeof Key; title: string; text: string }[];
   }
 > = {
   pokemon: {
     aboutTitle: "O que é a Liga Pokémon?",
-    rules: [
-      "Monte livremente sua equipe para cada confronto.",
-      "Batalhas em formato oficial de torneios.",
-      "O campeão será coroado ao final da temporada.",
-    ],
     steps: [
       { icon: Key, title: "1. Início da Temporada", text: "Os participantes entram na competição e se preparam para os confrontos." },
       { icon: Sparkles, title: "2. Montagem do Time", text: "Cada jogador monta sua equipe e ajusta sua estratégia para o torneio." },
@@ -56,11 +50,6 @@ const ligaContent: Record<
   },
   monotype: {
     aboutTitle: "O que é a Liga Monotype?",
-    rules: [
-      "Use apenas Pokémon do seu elemento sorteado.",
-      "Batalhas em formato oficial de torneios.",
-      "O campeão será coroado ao final da temporada.",
-    ],
     steps: [
       { icon: Key, title: "1. Início da Temporada", text: "Cada jogador recebe 1 chave para sortear seu elemento Pokémon." },
       { icon: Sparkles, title: "2. Roleta de Elemento", text: "Seu elemento será único e definirá os Pokémon que você pode usar. Você pode BANIR 1 tipo de elemento que não gosta!" },
@@ -78,7 +67,7 @@ function LigasPage() {
   const bracket = state.brackets[tab];
   const players = state.ranking;
   const title = state.settings.ligaTitles[tab];
-  const content = ligaContent[tab];
+  const content = ligaStaticContent[tab];
 
   return (
     <PageShell title="Ligas" subtitle="Compita, evolua e entre para o Hall da Fama.">
