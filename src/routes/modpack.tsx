@@ -45,7 +45,7 @@ function ModpackPage() {
           </ol>
           <div className="flex flex-wrap gap-3">
             <a
-              href={ORIGINAL_URL}
+              href={t.modpackOriginalUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-primary-foreground font-pixel text-[10px] hover:bg-cyan-glow transition-colors"
@@ -53,7 +53,7 @@ function ModpackPage() {
               Baixar Modpack Original <ExternalLink size={14} />
             </a>
             <a
-              href="https://modrinth.com/app"
+              href={t.modrinthUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-md bg-secondary px-6 py-3 text-foreground font-pixel text-[10px] hover:bg-primary/30 transition-colors"
@@ -69,7 +69,7 @@ function ModpackPage() {
             <h2 className="font-pixel text-base text-primary">Minecraft Pirata</h2>
           </div>
           <p className="text-muted-foreground mb-6 whitespace-pre-line">
-            {settings.texts.modpackPirataDescription}
+            {t.modpackPirataDescription}
           </p>
           <ol className="space-y-3 mb-6">
             {[
@@ -86,7 +86,7 @@ function ModpackPage() {
             ))}
           </ol>
           <a
-            href={PIRATA_URL}
+            href={t.modpackPirataUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3 text-accent-foreground font-pixel text-[10px] hover:opacity-90 transition-opacity"
