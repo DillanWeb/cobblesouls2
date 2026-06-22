@@ -35,16 +35,12 @@ const ligaContent: Record<
   Liga,
   {
     aboutTitle: string;
-    aboutText: string;
     rules: string[];
     steps: { icon: typeof Key; title: string; text: string }[];
-    note: string;
   }
 > = {
   pokemon: {
     aboutTitle: "O que é a Liga Pokémon?",
-    aboutText:
-      "A Liga Pokémon é um campeonato competitivo aberto, onde os jogadores montam suas melhores equipes e disputam batalhas oficiais em busca do título da temporada. Estratégia, preparo e consistência serão essenciais para alcançar o topo.",
     rules: [
       "Monte livremente sua equipe para cada confronto.",
       "Batalhas em formato oficial de torneios.",
@@ -57,13 +53,9 @@ const ligaContent: Record<
       { icon: Crown, title: "4. Final da Temporada", text: "Ao fim da liga, o melhor treinador é coroado campeão." },
       { icon: Calendar, title: "5. Nova Temporada", text: "Uma nova edição começa com novos confrontos e novos desafiantes." },
     ],
-    note:
-      "OBS: O torneio segue o formato competitivo oficial. Monte seu melhor time, ajuste sua estratégia e prove que você é o treinador mais forte da temporada!",
   },
   monotype: {
     aboutTitle: "O que é a Liga Monotype?",
-    aboutText:
-      "A Liga Monotype é um campeonato competitivo onde cada jogador deve usar apenas Pokémon do seu elemento sorteado no início da temporada. Estratégia, conhecimento e dedicação serão essenciais para conquistar o título!",
     rules: [
       "Use apenas Pokémon do seu elemento sorteado.",
       "Batalhas em formato oficial de torneios.",
@@ -71,15 +63,14 @@ const ligaContent: Record<
     ],
     steps: [
       { icon: Key, title: "1. Início da Temporada", text: "Cada jogador recebe 1 chave para sortear seu elemento Pokémon." },
-      { icon: Sparkles, title: "2. Roleta de Elemento", text: "Seu elemento será único e definirá os Pokémon que você pode usar." },
+      { icon: Sparkles, title: "2. Roleta de Elemento", text: "Seu elemento será único e definirá os Pokémon que você pode usar. Você pode BANIR 1 tipo de elemento que não gosta!" },
       { icon: Swords, title: "3. Liga Monotype", text: "Participe dos torneios usando apenas Pokémon do seu elemento e lute pelo título de campeão!" },
       { icon: Crown, title: "4. Fim da Temporada", text: "Após o término da Liga, todos os jogadores se preparam para uma nova jornada." },
       { icon: Calendar, title: "5. Nova Roleta de Elemento", text: "Todos roletam um novo elemento para a próxima temporada competitiva." },
     ],
-    note:
-      "OBS: O torneio será no modo Doubles (ou Batalhas Duplas), com 2 Pokémon por batalha. Monte seu time, escolha as melhores combinações e mostre que você é o melhor treinador!",
   },
 };
+
 
 function LigasPage() {
   const [tab, setTab] = useState<Liga>("pokemon");
