@@ -13,13 +13,12 @@ export const Route = createFileRoute("/modpack")({
   component: ModpackPage,
 });
 
-const ORIGINAL_URL = "https://drive.google.com/file/d/1J_jFWZNu7az_uZZ21-tVYbH2tp80yod2/view?usp=sharing";
-const PIRATA_URL = "https://drive.google.com/file/d/1rvKK4TPonq8yb-aKOOq4_dV1dBwMxXMR/view?usp=sharing";
-
 function ModpackPage() {
   const { settings } = useStore();
+  const t = settings.texts;
   return (
-    <PageShell title="Modpack" subtitle="Escolha sua versão e prepare seu .minecraft para a aventura.">
+    <PageShell title={t.modpackTitle} subtitle={t.modpackSubtitle}>
+
       <div className="grid lg:grid-cols-2 gap-8">
         <article className="rounded-lg bg-card p-8 box-glow">
           <div className="flex items-center gap-3 mb-4">
@@ -27,8 +26,9 @@ function ModpackPage() {
             <h2 className="font-pixel text-base text-primary">Minecraft Original</h2>
           </div>
           <p className="text-muted-foreground mb-6 whitespace-pre-line">
-            {settings.texts.modpackOriginalDescription}
+            {t.modpackOriginalDescription}
           </p>
+
           <ol className="space-y-3 mb-6">
             {[
               "Instale o Launcher Modrinth no seu PC",

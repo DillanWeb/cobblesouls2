@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, Calendar, Swords, Crown, Heart, Sparkles, Target, Gift, Trophy, Zap } from "lucide-react";
+import { BookOpen, Calendar, Swords, Crown, Heart, Sparkles, Trophy, Zap } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/como-funciona")({
   head: () => ({
@@ -14,63 +15,28 @@ export const Route = createFileRoute("/como-funciona")({
   component: ComoFuncionaPage,
 });
 
-const sections = [
-  {
-    icon: BookOpen,
-    title: "Formas de Ganhar Pontos",
-    items: [
-      "Completar a Pokédex",
-      "Capturar Pokémon",
-      "Capturar Shinys",
-      "Participar de torneios",
-      "Eventos e desafios do servidor",
-      "Atividades especiais da temporada",
-    ],
-  },
-  {
-    icon: Calendar,
-    title: "Eventos Especiais",
-    items: [
-      "Shiny Boost",
-      "Taxa de Captura 2x",
-      "Itens Raros",
-      "Poções de XP",
-      "Spawn de Pokémon Raros",
-      "Eventos Temáticos",
-    ],
-  },
-  {
-    icon: Swords,
-    title: "Sistema Competitivo",
-    items: [
-      "Torneios concedem pontos",
-      "Ranking geral acumulativo",
-      "Troféus exclusivos para campeões",
-      "Histórico de campeões registrado dentro do jogo",
-    ],
-  },
-  {
-    icon: Crown,
-    title: "Premiação Final",
-    items: [
-      "Ao final da temporada, o jogador com mais pontos será coroado Campeão da Temporada.",
-      "Premiação: R$ 50,00 paga diretamente do meu bolso. (Não sou rico não 😅)",
-    ],
-  },
-];
+const toLines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
 
 function ComoFuncionaPage() {
+  const { settings } = useStore();
+  const t = settings.texts;
+
+  const sections = [
+    { icon: BookOpen, title: "Formas de Ganhar Pontos", items: toLines(t.comoFuncionaPontos) },
+    { icon: Calendar, title: "Eventos Especiais", items: toLines(t.comoFuncionaEventos) },
+    { icon: Swords, title: "Sistema Competitivo", items: toLines(t.comoFuncionaCompetitivo) },
+    { icon: Crown, title: "Premiação Final", items: toLines(t.comoFuncionaPremiacao) },
+  ];
+
   return (
-    <PageShell title="Como Funciona o CobbleSouls" subtitle="Progressão, torneios e competição saudável.">
+    <PageShell title={t.comoFuncionaTitle} subtitle={t.comoFuncionaSubtitle}>
       <div className="max-w-6xl mx-auto space-y-8">
         <div className="rounded-xl border border-border/60 bg-card/70 p-6 box-glow flex items-start gap-4">
           <Sparkles className="text-cyan-glow shrink-0 mt-1" size={36} />
           <div>
-            <h2 className="font-pixel text-xs text-cyan-glow mb-3">O QUE É O COBBLESOULS?</h2>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              O CobbleSouls é um servidor focado em progressão, torneios e competição saudável.
-              Durante a temporada, os jogadores acumulam pontos através de diversas atividades,
-              disputam eventos e competem para alcançar o topo do ranking geral.
+            <h2 className="font-pixel text-xs text-cyan-glow mb-3">{t.comoFuncionaIntroTitle}</h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
+              {t.comoFuncionaIntroBody}
             </p>
           </div>
         </div>
@@ -95,24 +61,22 @@ function ComoFuncionaPage() {
         </div>
 
         <div className="grid sm:grid-cols-3 gap-4">
-          <Info icon={Calendar} label="LANÇAMENTO" value="30 DE JUNHO" />
-          <Info icon={Zap} label="HORÁRIO" value="EM BREVE" />
-          <Info icon={Trophy} label="COBBLESOULS" value="Sua jornada começa aqui." />
+          <InfoBadge icon={Calendar} label="LANÇAMENTO" value={t.comoFuncionaLaunchDate} />
+          <InfoBadge icon={Zap} label="HORÁRIO" value={t.comoFuncionaLaunchTime} />
+          <InfoBadge icon={Trophy} label="COBBLESOULS" value={t.comoFuncionaLaunchTagline} />
         </div>
 
         <div className="rounded-xl border border-border/60 bg-card/70 p-6 text-center box-glow">
           <Heart className="mx-auto text-primary mb-3" />
-          <p className="text-sm text-muted-foreground">
-            Agradeço de coração a todos que decidiram participar e acreditar nesse projeto.
-          </p>
-          <p className="mt-2 font-pixel text-[11px] text-cyan-glow">Nos vemos no CobbleSouls! ⚡❤️</p>
+          <p className="text-sm text-muted-foreground whitespace-pre-line">{t.comoFuncionaThanks}</p>
+          <p className="mt-2 font-pixel text-[11px] text-cyan-glow">{t.comoFuncionaFarewell}</p>
         </div>
       </div>
     </PageShell>
   );
 }
 
-function Info({ icon: Icon, label, value }: { icon: typeof Calendar; label: string; value: string }) {
+function InfoBadge({ icon: Icon, label, value }: { icon: typeof Calendar; label: string; value: string }) {
   return (
     <div className="rounded-md border border-primary/40 bg-card/60 px-4 py-3 flex items-center gap-3 box-glow">
       <Icon className="text-cyan-glow shrink-0" />
@@ -123,7 +87,3 @@ function Info({ icon: Icon, label, value }: { icon: typeof Calendar; label: stri
     </div>
   );
 }
-
-// silence
-void Gift;
-void Target;
