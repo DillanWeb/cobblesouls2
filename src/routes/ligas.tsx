@@ -96,7 +96,7 @@ function LigasPage() {
         ))}
       </div>
 
-      <LigaDescription liga={tab} content={content} />
+      <LigaDescription liga={tab} content={content} texts={state.settings.texts} />
 
       <h2 className="font-pixel text-sm sm:text-base text-cyan-glow text-glow text-center mt-12 mb-8 flex items-center justify-center gap-2">
         <Star className="text-yellow-400" size={18} /> {title}
