@@ -508,40 +508,134 @@ function SettingsEditor() {
 
       <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
         <h3 className="font-pixel text-xs text-cyan-glow">Textos das Ligas</h3>
-        <p className="text-[10px] text-muted-foreground">
-          Editado aqui, atualiza em tempo real para todos os visitantes.
-        </p>
-        <Field label="Descrição — Liga Pokémon">
-          <textarea rows={4} value={s.texts.ligaPokemonAbout} onChange={(e) => setS({ texts: { ...s.texts, ligaPokemonAbout: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
-        </Field>
-        <Field label="OBS — Liga Pokémon">
-          <textarea rows={3} value={s.texts.ligaPokemonNote} onChange={(e) => setS({ texts: { ...s.texts, ligaPokemonNote: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
-        </Field>
-        <Field label="Descrição — Liga Monotype">
-          <textarea rows={4} value={s.texts.ligaMonotypeAbout} onChange={(e) => setS({ texts: { ...s.texts, ligaMonotypeAbout: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
-        </Field>
-        <Field label="Pokémon Coringa — Liga Monotype">
-          <textarea rows={3} value={s.texts.ligaMonotypeCoringa} onChange={(e) => setS({ texts: { ...s.texts, ligaMonotypeCoringa: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
-        </Field>
-        <Field label="OBS — Liga Monotype">
-          <textarea rows={3} value={s.texts.ligaMonotypeNote} onChange={(e) => setS({ texts: { ...s.texts, ligaMonotypeNote: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
-        </Field>
-        <Field label="Aviso de itens de cura (ambas as ligas)">
-          <textarea rows={2} value={s.texts.ligasHealWarning} onChange={(e) => setS({ texts: { ...s.texts, ligasHealWarning: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
-        </Field>
+        <p className="text-[10px] text-muted-foreground">Atualiza em tempo real para todos os visitantes.</p>
+        <Field label="Descrição — Liga Pokémon"><TA value={s.texts.ligaPokemonAbout} on={(v) => setS({ texts: { ...s.texts, ligaPokemonAbout: v } })} /></Field>
+        <Field label="Regras — Liga Pokémon (uma por linha)"><TA value={s.texts.ligaPokemonRules} on={(v) => setS({ texts: { ...s.texts, ligaPokemonRules: v } })} /></Field>
+        <Field label="OBS — Liga Pokémon"><TA value={s.texts.ligaPokemonNote} on={(v) => setS({ texts: { ...s.texts, ligaPokemonNote: v } })} /></Field>
+        <Field label="Descrição — Liga Monotype"><TA value={s.texts.ligaMonotypeAbout} on={(v) => setS({ texts: { ...s.texts, ligaMonotypeAbout: v } })} /></Field>
+        <Field label="Regras — Liga Monotype (uma por linha)"><TA value={s.texts.ligaMonotypeRules} on={(v) => setS({ texts: { ...s.texts, ligaMonotypeRules: v } })} /></Field>
+        <Field label="Pokémon Coringa — Liga Monotype"><TA value={s.texts.ligaMonotypeCoringa} on={(v) => setS({ texts: { ...s.texts, ligaMonotypeCoringa: v } })} /></Field>
+        <Field label="OBS — Liga Monotype"><TA value={s.texts.ligaMonotypeNote} on={(v) => setS({ texts: { ...s.texts, ligaMonotypeNote: v } })} /></Field>
+        <Field label="Aviso de itens de cura (ambas as ligas)"><TA value={s.texts.ligasHealWarning} on={(v) => setS({ texts: { ...s.texts, ligasHealWarning: v } })} /></Field>
       </section>
 
       <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
-        <h3 className="font-pixel text-xs text-cyan-glow">Textos do Modpack</h3>
-        <Field label="Descrição — Minecraft Original">
-          <textarea rows={3} value={s.texts.modpackOriginalDescription} onChange={(e) => setS({ texts: { ...s.texts, modpackOriginalDescription: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
-        </Field>
-        <Field label="Descrição — Minecraft Pirata">
-          <textarea rows={3} value={s.texts.modpackPirataDescription} onChange={(e) => setS({ texts: { ...s.texts, modpackPirataDescription: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
-        </Field>
+        <h3 className="font-pixel text-xs text-cyan-glow">Página Inicial (Home)</h3>
+        <Field label="Título do herói"><IN value={s.texts.homeHeroTitle} on={(v) => setS({ texts: { ...s.texts, homeHeroTitle: v } })} /></Field>
+        <Field label="Subtítulo do herói"><TA value={s.texts.homeHeroSubtitle} on={(v) => setS({ texts: { ...s.texts, homeHeroSubtitle: v } })} /></Field>
+        <Field label="Título da seção 'Explore o mundo'"><IN value={s.texts.homeExploreTitle} on={(v) => setS({ texts: { ...s.texts, homeExploreTitle: v } })} /></Field>
+        <Field label="Link do Discord"><IN value={s.texts.homeDiscordUrl} on={(v) => setS({ texts: { ...s.texts, homeDiscordUrl: v } })} /></Field>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Card 'Como Funciona' — Título"><IN value={s.texts.homeCardComoFuncionaTitle} on={(v) => setS({ texts: { ...s.texts, homeCardComoFuncionaTitle: v } })} /></Field>
+          <Field label="Card 'Como Funciona' — Descrição"><IN value={s.texts.homeCardComoFuncionaDesc} on={(v) => setS({ texts: { ...s.texts, homeCardComoFuncionaDesc: v } })} /></Field>
+          <Field label="Card 'Sobre' — Título"><IN value={s.texts.homeCardSobreTitle} on={(v) => setS({ texts: { ...s.texts, homeCardSobreTitle: v } })} /></Field>
+          <Field label="Card 'Sobre' — Descrição"><IN value={s.texts.homeCardSobreDesc} on={(v) => setS({ texts: { ...s.texts, homeCardSobreDesc: v } })} /></Field>
+          <Field label="Card 'Modpack' — Título"><IN value={s.texts.homeCardModpackTitle} on={(v) => setS({ texts: { ...s.texts, homeCardModpackTitle: v } })} /></Field>
+          <Field label="Card 'Modpack' — Descrição"><IN value={s.texts.homeCardModpackDesc} on={(v) => setS({ texts: { ...s.texts, homeCardModpackDesc: v } })} /></Field>
+          <Field label="Card 'Regras' — Título"><IN value={s.texts.homeCardRegrasTitle} on={(v) => setS({ texts: { ...s.texts, homeCardRegrasTitle: v } })} /></Field>
+          <Field label="Card 'Regras' — Descrição"><IN value={s.texts.homeCardRegrasDesc} on={(v) => setS({ texts: { ...s.texts, homeCardRegrasDesc: v } })} /></Field>
+          <Field label="Card 'Ranks' — Título"><IN value={s.texts.homeCardRanksTitle} on={(v) => setS({ texts: { ...s.texts, homeCardRanksTitle: v } })} /></Field>
+          <Field label="Card 'Ranks' — Descrição"><IN value={s.texts.homeCardRanksDesc} on={(v) => setS({ texts: { ...s.texts, homeCardRanksDesc: v } })} /></Field>
+          <Field label="Card 'Ligas' — Título"><IN value={s.texts.homeCardLigasTitle} on={(v) => setS({ texts: { ...s.texts, homeCardLigasTitle: v } })} /></Field>
+          <Field label="Card 'Ligas' — Descrição"><IN value={s.texts.homeCardLigasDesc} on={(v) => setS({ texts: { ...s.texts, homeCardLigasDesc: v } })} /></Field>
+        </div>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Aviso / Notícia na Home</h3>
+        <label className="flex items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={s.texts.newsEnabled}
+            onChange={(e) => setS({ texts: { ...s.texts, newsEnabled: e.target.checked } })}
+          />
+          <span className="font-pixel text-[10px] text-muted-foreground">Exibir aviso na home</span>
+        </label>
+        <Field label="Título do aviso"><IN value={s.texts.newsTitle} on={(v) => setS({ texts: { ...s.texts, newsTitle: v } })} /></Field>
+        <Field label="Mensagem do aviso"><TA value={s.texts.newsBody} on={(v) => setS({ texts: { ...s.texts, newsBody: v } })} /></Field>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Página 'Como Funciona'</h3>
+        <Field label="Título"><IN value={s.texts.comoFuncionaTitle} on={(v) => setS({ texts: { ...s.texts, comoFuncionaTitle: v } })} /></Field>
+        <Field label="Subtítulo"><IN value={s.texts.comoFuncionaSubtitle} on={(v) => setS({ texts: { ...s.texts, comoFuncionaSubtitle: v } })} /></Field>
+        <Field label="Intro — Título"><IN value={s.texts.comoFuncionaIntroTitle} on={(v) => setS({ texts: { ...s.texts, comoFuncionaIntroTitle: v } })} /></Field>
+        <Field label="Intro — Corpo"><TA value={s.texts.comoFuncionaIntroBody} on={(v) => setS({ texts: { ...s.texts, comoFuncionaIntroBody: v } })} /></Field>
+        <Field label="Formas de Ganhar Pontos (uma por linha)"><TA value={s.texts.comoFuncionaPontos} on={(v) => setS({ texts: { ...s.texts, comoFuncionaPontos: v } })} /></Field>
+        <Field label="Eventos Especiais (uma por linha)"><TA value={s.texts.comoFuncionaEventos} on={(v) => setS({ texts: { ...s.texts, comoFuncionaEventos: v } })} /></Field>
+        <Field label="Sistema Competitivo (uma por linha)"><TA value={s.texts.comoFuncionaCompetitivo} on={(v) => setS({ texts: { ...s.texts, comoFuncionaCompetitivo: v } })} /></Field>
+        <Field label="Premiação Final (uma por linha)"><TA value={s.texts.comoFuncionaPremiacao} on={(v) => setS({ texts: { ...s.texts, comoFuncionaPremiacao: v } })} /></Field>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <Field label="Data de Lançamento"><IN value={s.texts.comoFuncionaLaunchDate} on={(v) => setS({ texts: { ...s.texts, comoFuncionaLaunchDate: v } })} /></Field>
+          <Field label="Horário"><IN value={s.texts.comoFuncionaLaunchTime} on={(v) => setS({ texts: { ...s.texts, comoFuncionaLaunchTime: v } })} /></Field>
+          <Field label="Slogan"><IN value={s.texts.comoFuncionaLaunchTagline} on={(v) => setS({ texts: { ...s.texts, comoFuncionaLaunchTagline: v } })} /></Field>
+        </div>
+        <Field label="Texto de agradecimento"><TA value={s.texts.comoFuncionaThanks} on={(v) => setS({ texts: { ...s.texts, comoFuncionaThanks: v } })} /></Field>
+        <Field label="Despedida"><IN value={s.texts.comoFuncionaFarewell} on={(v) => setS({ texts: { ...s.texts, comoFuncionaFarewell: v } })} /></Field>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Página de Regras</h3>
+        <Field label="Texto de introdução"><TA value={s.texts.regrasIntro} on={(v) => setS({ texts: { ...s.texts, regrasIntro: v } })} /></Field>
+        <Field label="Faixa de destaque"><TA value={s.texts.regrasBanner} on={(v) => setS({ texts: { ...s.texts, regrasBanner: v } })} /></Field>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Regra 1 — Título"><IN value={s.texts.regrasRule1Title} on={(v) => setS({ texts: { ...s.texts, regrasRule1Title: v } })} /></Field>
+          <Field label="Regra 1 — Descrição"><TA value={s.texts.regrasRule1Desc} on={(v) => setS({ texts: { ...s.texts, regrasRule1Desc: v } })} /></Field>
+          <Field label="Regra 2 — Título"><IN value={s.texts.regrasRule2Title} on={(v) => setS({ texts: { ...s.texts, regrasRule2Title: v } })} /></Field>
+          <Field label="Regra 2 — Descrição"><TA value={s.texts.regrasRule2Desc} on={(v) => setS({ texts: { ...s.texts, regrasRule2Desc: v } })} /></Field>
+          <Field label="Regra 3 — Título"><IN value={s.texts.regrasRule3Title} on={(v) => setS({ texts: { ...s.texts, regrasRule3Title: v } })} /></Field>
+          <Field label="Regra 3 — Descrição"><TA value={s.texts.regrasRule3Desc} on={(v) => setS({ texts: { ...s.texts, regrasRule3Desc: v } })} /></Field>
+        </div>
+        <Field label="Tom da comunidade"><TA value={s.texts.regrasTone} on={(v) => setS({ texts: { ...s.texts, regrasTone: v } })} /></Field>
+        <Field label="Rodapé"><IN value={s.texts.regrasFooter} on={(v) => setS({ texts: { ...s.texts, regrasFooter: v } })} /></Field>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Página do Modpack</h3>
+        <Field label="Título"><IN value={s.texts.modpackTitle} on={(v) => setS({ texts: { ...s.texts, modpackTitle: v } })} /></Field>
+        <Field label="Subtítulo"><IN value={s.texts.modpackSubtitle} on={(v) => setS({ texts: { ...s.texts, modpackSubtitle: v } })} /></Field>
+        <Field label="Descrição — Minecraft Original"><TA value={s.texts.modpackOriginalDescription} on={(v) => setS({ texts: { ...s.texts, modpackOriginalDescription: v } })} /></Field>
+        <Field label="Descrição — Minecraft Pirata"><TA value={s.texts.modpackPirataDescription} on={(v) => setS({ texts: { ...s.texts, modpackPirataDescription: v } })} /></Field>
+        <Field label="Link Modpack Original"><IN value={s.texts.modpackOriginalUrl} on={(v) => setS({ texts: { ...s.texts, modpackOriginalUrl: v } })} /></Field>
+        <Field label="Link Modpack Pirata"><IN value={s.texts.modpackPirataUrl} on={(v) => setS({ texts: { ...s.texts, modpackPirataUrl: v } })} /></Field>
+        <Field label="Link Launcher Modrinth"><IN value={s.texts.modrinthUrl} on={(v) => setS({ texts: { ...s.texts, modrinthUrl: v } })} /></Field>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Página 'Sobre Nós'</h3>
+        <Field label="Título"><IN value={s.texts.sobreTitle} on={(v) => setS({ texts: { ...s.texts, sobreTitle: v } })} /></Field>
+        <Field label="Subtítulo"><IN value={s.texts.sobreSubtitle} on={(v) => setS({ texts: { ...s.texts, sobreSubtitle: v } })} /></Field>
+        <Field label="Nome do criador"><IN value={s.texts.sobreCreatorName} on={(v) => setS({ texts: { ...s.texts, sobreCreatorName: v } })} /></Field>
+        <Field label="Avatar do criador (URL)"><IN value={s.texts.sobreCreatorAvatar} on={(v) => setS({ texts: { ...s.texts, sobreCreatorAvatar: v } })} /></Field>
+        <Field label="Descrição do criador"><TA value={s.texts.sobreCreatorDescription} on={(v) => setS({ texts: { ...s.texts, sobreCreatorDescription: v } })} /></Field>
+        <Field label="Destaque 1"><IN value={s.texts.sobreHighlight1} on={(v) => setS({ texts: { ...s.texts, sobreHighlight1: v } })} /></Field>
+        <Field label="Destaque 2"><IN value={s.texts.sobreHighlight2} on={(v) => setS({ texts: { ...s.texts, sobreHighlight2: v } })} /></Field>
+        <Field label="Destaque 3"><IN value={s.texts.sobreHighlight3} on={(v) => setS({ texts: { ...s.texts, sobreHighlight3: v } })} /></Field>
+        <Field label="Despedida"><IN value={s.texts.sobreFarewell} on={(v) => setS({ texts: { ...s.texts, sobreFarewell: v } })} /></Field>
       </section>
 
     </div>
+  );
+}
+
+function IN({ value, on }: { value: string; on: (v: string) => void }) {
+  return (
+    <input
+      value={value}
+      onChange={(e) => on(e.target.value)}
+      className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+    />
+  );
+}
+
+function TA({ value, on, rows = 3 }: { value: string; on: (v: string) => void; rows?: number }) {
+  return (
+    <textarea
+      rows={rows}
+      value={value}
+      onChange={(e) => on(e.target.value)}
+      className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+    />
   );
 }
 
