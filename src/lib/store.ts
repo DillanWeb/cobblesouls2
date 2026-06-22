@@ -29,7 +29,20 @@ export type Settings = {
   ranksCount: number;
   ligaTitles: Record<Liga, string>;
   serverIp: string;
+  texts: SiteTexts;
 };
+
+export type SiteTexts = {
+  ligaPokemonAbout: string;
+  ligaPokemonNote: string;
+  ligaMonotypeAbout: string;
+  ligaMonotypeNote: string;
+  ligaMonotypeCoringa: string;
+  ligasHealWarning: string;
+  modpackOriginalDescription: string;
+  modpackPirataDescription: string;
+};
+
 
 export type State = {
   ranking: Player[];
