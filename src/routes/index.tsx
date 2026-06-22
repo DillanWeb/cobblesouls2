@@ -1,10 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Copy, Check, MessageCircle, Sparkles, Trophy, Scroll, Info, Heart } from "lucide-react";
+import { Copy, Check, MessageCircle, Sparkles, Trophy, Scroll, Info, Heart, Bell } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
-
-
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,6 +19,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   const [copied, setCopied] = useState(false);
   const { settings } = useStore();
+  const t = settings.texts;
   const serverIp = settings.serverIp || "play.cobblesouls.com.br";
   const copyIp = async () => {
     try {
@@ -34,12 +33,12 @@ function Home() {
   };
 
   const cards = [
-    { to: "/como-funciona", icon: Info, title: "Como Funciona", desc: "Entenda a temporada, pontos e prêmios." },
-    { to: "/sobre", icon: Heart, title: "Sobre Nós", desc: "Nossa missão e objetivo com a comunidade." },
-    { to: "/modpack", icon: Sparkles, title: "Modpack", desc: "Original Modrinth ou pirata via pasta." },
-    { to: "/regras", icon: Scroll, title: "Regras", desc: "Conduta, cheats, construção e mais." },
-    { to: "/ranks", icon: Trophy, title: "Ranks", desc: "Pontos acumulados por jogador" },
-    { to: "/ligas", icon: Trophy, title: "Ligas", desc: "LIGA POKEMON E LIGA MONOTYPE" },
+    { to: "/como-funciona", icon: Info, title: t.homeCardComoFuncionaTitle, desc: t.homeCardComoFuncionaDesc },
+    { to: "/sobre", icon: Heart, title: t.homeCardSobreTitle, desc: t.homeCardSobreDesc },
+    { to: "/modpack", icon: Sparkles, title: t.homeCardModpackTitle, desc: t.homeCardModpackDesc },
+    { to: "/regras", icon: Scroll, title: t.homeCardRegrasTitle, desc: t.homeCardRegrasDesc },
+    { to: "/ranks", icon: Trophy, title: t.homeCardRanksTitle, desc: t.homeCardRanksDesc },
+    { to: "/ligas", icon: Trophy, title: t.homeCardLigasTitle, desc: t.homeCardLigasDesc },
   ] as const;
 
   return (
@@ -51,9 +50,9 @@ function Home() {
             alt="CobbleSouls"
             className="mx-auto h-44 w-44 sm:h-56 sm:w-56 rounded-full animate-float animate-pulse-glow"
           />
-          <h1 className="mt-8 font-pixel text-3xl sm:text-5xl text-primary text-glow">CobbleSouls</h1>
-          <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-            O servidor brasileiro de Cobblemon onde treinadores forjam suas almas em batalhas épicas.
+          <h1 className="mt-8 font-pixel text-3xl sm:text-5xl text-primary text-glow">{t.homeHeroTitle}</h1>
+          <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto whitespace-pre-line">
+            {t.homeHeroSubtitle}
           </p>
 
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -66,7 +65,7 @@ function Home() {
               {copied ? <Check size={18} className="text-green-400" /> : <Copy size={18} className="text-primary group-hover:scale-110 transition-transform" />}
             </button>
             <a
-              href="https://discord.gg/QDMGHhsrSw"
+              href={t.homeDiscordUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-3 rounded-md bg-[#5865F2] px-6 py-4 text-white font-pixel text-[11px] hover:bg-[#4752c4] transition-colors box-glow"
@@ -77,8 +76,20 @@ function Home() {
         </div>
       </section>
 
+      {t.newsEnabled && t.newsBody && (
+        <section className="mx-auto max-w-5xl px-4 -mt-6">
+          <div className="rounded-xl border border-cyan-glow/50 bg-card/80 p-5 box-glow flex items-start gap-4">
+            <div className="rounded-md bg-primary/20 p-3 shrink-0"><Bell className="text-cyan-glow" size={22} /></div>
+            <div>
+              <h2 className="font-pixel text-[11px] text-cyan-glow mb-2">{t.newsTitle}</h2>
+              <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">{t.newsBody}</p>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="mx-auto max-w-7xl px-4 py-16">
-        <h2 className="font-pixel text-xl text-center text-primary text-glow mb-12">Explore o mundo</h2>
+        <h2 className="font-pixel text-xl text-center text-primary text-glow mb-12">{t.homeExploreTitle}</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {cards.map((c) => (
             <Link

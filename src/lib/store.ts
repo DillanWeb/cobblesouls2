@@ -33,14 +33,78 @@ export type Settings = {
 };
 
 export type SiteTexts = {
+  // Home
+  homeHeroTitle: string;
+  homeHeroSubtitle: string;
+  homeExploreTitle: string;
+  homeDiscordUrl: string;
+  homeCardComoFuncionaTitle: string;
+  homeCardComoFuncionaDesc: string;
+  homeCardSobreTitle: string;
+  homeCardSobreDesc: string;
+  homeCardModpackTitle: string;
+  homeCardModpackDesc: string;
+  homeCardRegrasTitle: string;
+  homeCardRegrasDesc: string;
+  homeCardRanksTitle: string;
+  homeCardRanksDesc: string;
+  homeCardLigasTitle: string;
+  homeCardLigasDesc: string;
+  newsEnabled: boolean;
+  newsTitle: string;
+  newsBody: string;
+  // Como Funciona
+  comoFuncionaTitle: string;
+  comoFuncionaSubtitle: string;
+  comoFuncionaIntroTitle: string;
+  comoFuncionaIntroBody: string;
+  comoFuncionaPontos: string;
+  comoFuncionaEventos: string;
+  comoFuncionaCompetitivo: string;
+  comoFuncionaPremiacao: string;
+  comoFuncionaLaunchDate: string;
+  comoFuncionaLaunchTime: string;
+  comoFuncionaLaunchTagline: string;
+  comoFuncionaThanks: string;
+  comoFuncionaFarewell: string;
+  // Regras
+  regrasIntro: string;
+  regrasBanner: string;
+  regrasRule1Title: string;
+  regrasRule1Desc: string;
+  regrasRule2Title: string;
+  regrasRule2Desc: string;
+  regrasRule3Title: string;
+  regrasRule3Desc: string;
+  regrasTone: string;
+  regrasFooter: string;
+  // Ligas
   ligaPokemonAbout: string;
   ligaPokemonNote: string;
+  ligaPokemonRules: string;
   ligaMonotypeAbout: string;
   ligaMonotypeNote: string;
+  ligaMonotypeRules: string;
   ligaMonotypeCoringa: string;
   ligasHealWarning: string;
+  // Modpack
+  modpackTitle: string;
+  modpackSubtitle: string;
   modpackOriginalDescription: string;
   modpackPirataDescription: string;
+  modpackOriginalUrl: string;
+  modpackPirataUrl: string;
+  modrinthUrl: string;
+  // Sobre
+  sobreTitle: string;
+  sobreSubtitle: string;
+  sobreCreatorName: string;
+  sobreCreatorAvatar: string;
+  sobreCreatorDescription: string;
+  sobreHighlight1: string;
+  sobreHighlight2: string;
+  sobreHighlight3: string;
+  sobreFarewell: string;
 };
 
 
@@ -66,22 +130,91 @@ const seedBracket = (n = 8): Bracket => ({
 });
 
 const defaultTexts = (): SiteTexts => ({
+  homeHeroTitle: "CobbleSouls",
+  homeHeroSubtitle: "O servidor brasileiro de Cobblemon onde treinadores forjam suas almas em batalhas épicas.",
+  homeExploreTitle: "Explore o mundo",
+  homeDiscordUrl: "https://discord.gg/QDMGHhsrSw",
+  homeCardComoFuncionaTitle: "Como Funciona",
+  homeCardComoFuncionaDesc: "Entenda a temporada, pontos e prêmios.",
+  homeCardSobreTitle: "Sobre Nós",
+  homeCardSobreDesc: "Nossa missão e objetivo com a comunidade.",
+  homeCardModpackTitle: "Modpack",
+  homeCardModpackDesc: "Original Modrinth ou pirata via pasta.",
+  homeCardRegrasTitle: "Regras",
+  homeCardRegrasDesc: "Conduta, cheats, construção e mais.",
+  homeCardRanksTitle: "Ranks",
+  homeCardRanksDesc: "Pontos acumulados por jogador",
+  homeCardLigasTitle: "Ligas",
+  homeCardLigasDesc: "LIGA POKEMON E LIGA MONOTYPE",
+  newsEnabled: false,
+  newsTitle: "Aviso",
+  newsBody: "",
+  comoFuncionaTitle: "Como Funciona o CobbleSouls",
+  comoFuncionaSubtitle: "Progressão, torneios e competição saudável.",
+  comoFuncionaIntroTitle: "O QUE É O COBBLESOULS?",
+  comoFuncionaIntroBody:
+    "O CobbleSouls é um servidor focado em progressão, torneios e competição saudável. Durante a temporada, os jogadores acumulam pontos através de diversas atividades, disputam eventos e competem para alcançar o topo do ranking geral.",
+  comoFuncionaPontos:
+    "Completar a Pokédex\nCapturar Pokémon\nCapturar Shinys\nParticipar de torneios\nEventos e desafios do servidor\nAtividades especiais da temporada",
+  comoFuncionaEventos:
+    "Shiny Boost\nTaxa de Captura 2x\nItens Raros\nPoções de XP\nSpawn de Pokémon Raros\nEventos Temáticos",
+  comoFuncionaCompetitivo:
+    "Torneios concedem pontos\nRanking geral acumulativo\nTroféus exclusivos para campeões\nHistórico de campeões registrado dentro do jogo",
+  comoFuncionaPremiacao:
+    "Ao final da temporada, o jogador com mais pontos será coroado Campeão da Temporada.\nPremiação: R$ 50,00 paga diretamente do meu bolso. (Não sou rico não 😅)",
+  comoFuncionaLaunchDate: "30 DE JUNHO",
+  comoFuncionaLaunchTime: "EM BREVE",
+  comoFuncionaLaunchTagline: "Sua jornada começa aqui.",
+  comoFuncionaThanks: "Agradeço de coração a todos que decidiram participar e acreditar nesse projeto.",
+  comoFuncionaFarewell: "Nos vemos no CobbleSouls! ⚡❤️",
+  regrasIntro:
+    "Não existe nenhuma regra excepcional que deve ser seguida.\nNo geral, tenham bom senso. Todos querem jogar para se divertir, tente não estragar isso.",
+  regrasBanner:
+    "✦ PARA MANTER A ORDEM E O PROPÓSITO DE UM JOGO DIVERTIDO, ✦\nTEMOS APENAS AS SEGUINTES REGRAS BÁSICAS:",
+  regrasRule1Title: "Não use Cheat / Não trapaceie",
+  regrasRule1Desc: "Qualquer tipo de vantagem indevida é proibida. Jogue limpo!",
+  regrasRule2Title: "Não estrague o jogo de outro jogador",
+  regrasRule2Desc: "Respeite os outros jogadores e não atrapalhe a diversão de ninguém.",
+  regrasRule3Title: "Sem roubo",
+  regrasRule3Desc: "Não roube itens, Pokémon ou qualquer coisa que não seja sua.",
+  regrasTone:
+    "Matar o amiguinho na casa dele uma ou duas vezes ainda tá na esportiva, mas explodir a casa do mano já é pesar demais a mão.\n\n✦ BOM SENSO, RESPEITO E DIVERSÃO ACIMA DE TUDO! ✦",
+  regrasFooter: "Vamos jogar, competir e nos divertir! | Seja um verdadeiro treinador!",
   ligaPokemonAbout:
     "A Liga Pokémon é um campeonato competitivo aberto, onde os jogadores montam suas melhores equipes e disputam batalhas oficiais em busca do título da temporada. Estratégia, preparo e consistência serão essenciais para alcançar o topo.",
   ligaPokemonNote:
     "OBS: O torneio segue o formato competitivo oficial. Monte seu melhor time, ajuste sua estratégia e prove que você é o treinador mais forte da temporada!",
+  ligaPokemonRules:
+    "Monte livremente sua equipe para cada confronto.\nBatalhas em formato oficial de torneios.\nO campeão será coroado ao final da temporada.",
   ligaMonotypeAbout:
     "A Liga Monotype é um campeonato competitivo onde cada jogador deve usar apenas Pokémon do seu elemento sorteado no início da temporada. Estratégia, conhecimento e dedicação serão essenciais para conquistar o título!",
   ligaMonotypeNote:
     "OBS: O torneio será no modo Doubles (ou Batalhas Duplas), com 2 Pokémon na equipe (não 2 players). Monte sua dupla, crie estratégias e conquiste a vitória juntos!",
+  ligaMonotypeRules:
+    "Use apenas Pokémon do seu elemento sorteado.\nBatalhas em formato oficial de torneios.\nO campeão será coroado ao final da temporada.",
   ligaMonotypeCoringa:
     "Pokémon Coringa: você pode ter 1 Pokémon coringa de qualquer tipo! Equipe: 5 do elemento sorteado + 1 coringa. Você também pode BANIR 1 tipo de elemento que não gosta.",
   ligasHealWarning:
     "Em nenhum dos torneios será permitido o uso de itens de cura.",
+  modpackTitle: "Modpack",
+  modpackSubtitle: "Escolha sua versão e prepare seu .minecraft para a aventura.",
   modpackOriginalDescription:
     "A instalação do ModPack é realizada através do Launcher Modrinth. Baixe o arquivo e importe no Modrinth para começar a jogar.",
   modpackPirataDescription:
     "Instalação manual. Basta arrastar todas as pastas para o seu .minecraft.",
+  modpackOriginalUrl: "https://drive.google.com/file/d/1J_jFWZNu7az_uZZ21-tVYbH2tp80yod2/view?usp=sharing",
+  modpackPirataUrl: "https://drive.google.com/file/d/1rvKK4TPonq8yb-aKOOq4_dV1dBwMxXMR/view?usp=sharing",
+  modrinthUrl: "https://modrinth.com/app",
+  sobreTitle: "Sobre Nós",
+  sobreSubtitle: "Conheça quem criou o CobbleSouls.",
+  sobreCreatorName: "DiZin",
+  sobreCreatorAvatar: "https://mc-heads.net/avatar/DiZinGrZ/128",
+  sobreCreatorDescription:
+    "O CobbleSouls foi feito por DiZin, pensado para trazer uma experiência competitiva divertida, organizada e cheia de personalidade para a comunidade. A proposta é reunir eventos, ligas e disputas marcantes em um só lugar.",
+  sobreHighlight1: "Feito por DiZin com foco em competição, eventos e diversão.",
+  sobreHighlight2: "Um projeto criado para unir Pokémon e Minecraft em uma temporada marcante.",
+  sobreHighlight3: "Cada detalhe foi pensado para entregar uma experiência única para a comunidade.",
+  sobreFarewell: "Nos vemos no CobbleSouls! ⚡❤️",
 });
 
 const defaultSettings = (): Settings => ({

@@ -31,21 +31,15 @@ export const Route = createFileRoute("/ligas")({
   component: LigasPage,
 });
 
-const ligaContent: Record<
+const ligaStaticContent: Record<
   Liga,
   {
     aboutTitle: string;
-    rules: string[];
     steps: { icon: typeof Key; title: string; text: string }[];
   }
 > = {
   pokemon: {
     aboutTitle: "O que é a Liga Pokémon?",
-    rules: [
-      "Monte livremente sua equipe para cada confronto.",
-      "Batalhas em formato oficial de torneios.",
-      "O campeão será coroado ao final da temporada.",
-    ],
     steps: [
       { icon: Key, title: "1. Início da Temporada", text: "Os participantes entram na competição e se preparam para os confrontos." },
       { icon: Sparkles, title: "2. Montagem do Time", text: "Cada jogador monta sua equipe e ajusta sua estratégia para o torneio." },
@@ -56,11 +50,6 @@ const ligaContent: Record<
   },
   monotype: {
     aboutTitle: "O que é a Liga Monotype?",
-    rules: [
-      "Use apenas Pokémon do seu elemento sorteado.",
-      "Batalhas em formato oficial de torneios.",
-      "O campeão será coroado ao final da temporada.",
-    ],
     steps: [
       { icon: Key, title: "1. Início da Temporada", text: "Cada jogador recebe 1 chave para sortear seu elemento Pokémon." },
       { icon: Sparkles, title: "2. Roleta de Elemento", text: "Seu elemento será único e definirá os Pokémon que você pode usar. Você pode BANIR 1 tipo de elemento que não gosta!" },
@@ -78,7 +67,7 @@ function LigasPage() {
   const bracket = state.brackets[tab];
   const players = state.ranking;
   const title = state.settings.ligaTitles[tab];
-  const content = ligaContent[tab];
+  const content = ligaStaticContent[tab];
 
   return (
     <PageShell title="Ligas" subtitle="Compita, evolua e entre para o Hall da Fama.">
@@ -113,7 +102,7 @@ function LigaDescription({
   texts,
 }: {
   liga: Liga;
-  content: (typeof ligaContent)[Liga];
+  content: (typeof ligaStaticContent)[Liga];
   texts: import("@/lib/store").SiteTexts;
 }) {
   const aboutText = liga === "pokemon" ? texts.ligaPokemonAbout : texts.ligaMonotypeAbout;
@@ -150,12 +139,13 @@ function LigaDescription({
             <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow">Regras Principais</h3>
           </div>
           <ul className="space-y-3">
-            {content.rules.map((rule) => (
-              <li key={rule} className="flex gap-3 text-sm sm:text-base text-muted-foreground">
-                <Users className="text-primary shrink-0 mt-0.5" size={16} />
-                <span>{rule}</span>
-              </li>
-            ))}
+            {(liga === "pokemon" ? texts.ligaPokemonRules : texts.ligaMonotypeRules)
+              .split("\n").map((l) => l.trim()).filter(Boolean).map((rule: string) => (
+                <li key={rule} className="flex gap-3 text-sm sm:text-base text-muted-foreground">
+                  <Users className="text-primary shrink-0 mt-0.5" size={16} />
+                  <span>{rule}</span>
+                </li>
+              ))}
           </ul>
         </article>
       </div>
@@ -174,7 +164,7 @@ function LigaDescription({
       <div className="rounded-xl border border-border/60 bg-card/70 p-5 box-glow">
         <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow text-center mb-5">Como Funciona</h3>
         <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
-          {content.steps.map((step) => (
+          {content.steps.map((step: { icon: typeof Key; title: string; text: string }) => (
             <article key={step.title} className="rounded-md border border-border/50 bg-background/40 p-4 h-full">
               <div className="flex items-center gap-2 mb-3">
                 <step.icon className="text-cyan-glow" size={18} />
