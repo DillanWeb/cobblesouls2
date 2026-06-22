@@ -506,9 +506,45 @@ function SettingsEditor() {
         </Field>
       </section>
 
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Textos das Ligas</h3>
+        <p className="text-[10px] text-muted-foreground">
+          Editado aqui, atualiza em tempo real para todos os visitantes.
+        </p>
+        <Field label="Descrição — Liga Pokémon">
+          <textarea rows={4} value={s.texts.ligaPokemonAbout} onChange={(e) => setS({ texts: { ...s.texts, ligaPokemonAbout: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
+        </Field>
+        <Field label="OBS — Liga Pokémon">
+          <textarea rows={3} value={s.texts.ligaPokemonNote} onChange={(e) => setS({ texts: { ...s.texts, ligaPokemonNote: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
+        </Field>
+        <Field label="Descrição — Liga Monotype">
+          <textarea rows={4} value={s.texts.ligaMonotypeAbout} onChange={(e) => setS({ texts: { ...s.texts, ligaMonotypeAbout: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
+        </Field>
+        <Field label="Pokémon Coringa — Liga Monotype">
+          <textarea rows={3} value={s.texts.ligaMonotypeCoringa} onChange={(e) => setS({ texts: { ...s.texts, ligaMonotypeCoringa: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
+        </Field>
+        <Field label="OBS — Liga Monotype">
+          <textarea rows={3} value={s.texts.ligaMonotypeNote} onChange={(e) => setS({ texts: { ...s.texts, ligaMonotypeNote: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
+        </Field>
+        <Field label="Aviso de itens de cura (ambas as ligas)">
+          <textarea rows={2} value={s.texts.ligasHealWarning} onChange={(e) => setS({ texts: { ...s.texts, ligasHealWarning: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
+        </Field>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Textos do Modpack</h3>
+        <Field label="Descrição — Minecraft Original">
+          <textarea rows={3} value={s.texts.modpackOriginalDescription} onChange={(e) => setS({ texts: { ...s.texts, modpackOriginalDescription: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
+        </Field>
+        <Field label="Descrição — Minecraft Pirata">
+          <textarea rows={3} value={s.texts.modpackPirataDescription} onChange={(e) => setS({ texts: { ...s.texts, modpackPirataDescription: e.target.value } })} className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary" />
+        </Field>
+      </section>
+
     </div>
   );
 }
+
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

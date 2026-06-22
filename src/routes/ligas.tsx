@@ -35,16 +35,12 @@ const ligaContent: Record<
   Liga,
   {
     aboutTitle: string;
-    aboutText: string;
     rules: string[];
     steps: { icon: typeof Key; title: string; text: string }[];
-    note: string;
   }
 > = {
   pokemon: {
     aboutTitle: "O que é a Liga Pokémon?",
-    aboutText:
-      "A Liga Pokémon é um campeonato competitivo aberto, onde os jogadores montam suas melhores equipes e disputam batalhas oficiais em busca do título da temporada. Estratégia, preparo e consistência serão essenciais para alcançar o topo.",
     rules: [
       "Monte livremente sua equipe para cada confronto.",
       "Batalhas em formato oficial de torneios.",
@@ -57,13 +53,9 @@ const ligaContent: Record<
       { icon: Crown, title: "4. Final da Temporada", text: "Ao fim da liga, o melhor treinador é coroado campeão." },
       { icon: Calendar, title: "5. Nova Temporada", text: "Uma nova edição começa com novos confrontos e novos desafiantes." },
     ],
-    note:
-      "OBS: O torneio segue o formato competitivo oficial. Monte seu melhor time, ajuste sua estratégia e prove que você é o treinador mais forte da temporada!",
   },
   monotype: {
     aboutTitle: "O que é a Liga Monotype?",
-    aboutText:
-      "A Liga Monotype é um campeonato competitivo onde cada jogador deve usar apenas Pokémon do seu elemento sorteado no início da temporada. Estratégia, conhecimento e dedicação serão essenciais para conquistar o título!",
     rules: [
       "Use apenas Pokémon do seu elemento sorteado.",
       "Batalhas em formato oficial de torneios.",
@@ -71,15 +63,14 @@ const ligaContent: Record<
     ],
     steps: [
       { icon: Key, title: "1. Início da Temporada", text: "Cada jogador recebe 1 chave para sortear seu elemento Pokémon." },
-      { icon: Sparkles, title: "2. Roleta de Elemento", text: "Seu elemento será único e definirá os Pokémon que você pode usar." },
+      { icon: Sparkles, title: "2. Roleta de Elemento", text: "Seu elemento será único e definirá os Pokémon que você pode usar. Você pode BANIR 1 tipo de elemento que não gosta!" },
       { icon: Swords, title: "3. Liga Monotype", text: "Participe dos torneios usando apenas Pokémon do seu elemento e lute pelo título de campeão!" },
       { icon: Crown, title: "4. Fim da Temporada", text: "Após o término da Liga, todos os jogadores se preparam para uma nova jornada." },
       { icon: Calendar, title: "5. Nova Roleta de Elemento", text: "Todos roletam um novo elemento para a próxima temporada competitiva." },
     ],
-    note:
-      "OBS: O torneio será no modo Doubles (ou Batalhas Duplas), com 2 Pokémon por batalha. Monte seu time, escolha as melhores combinações e mostre que você é o melhor treinador!",
   },
 };
+
 
 function LigasPage() {
   const [tab, setTab] = useState<Liga>("pokemon");
@@ -105,7 +96,7 @@ function LigasPage() {
         ))}
       </div>
 
-      <LigaDescription liga={tab} content={content} />
+      <LigaDescription liga={tab} content={content} texts={state.settings.texts} />
 
       <h2 className="font-pixel text-sm sm:text-base text-cyan-glow text-glow text-center mt-12 mb-8 flex items-center justify-center gap-2">
         <Star className="text-yellow-400" size={18} /> {title}
@@ -119,10 +110,14 @@ function LigasPage() {
 function LigaDescription({
   liga,
   content,
+  texts,
 }: {
   liga: Liga;
   content: (typeof ligaContent)[Liga];
+  texts: import("@/lib/store").SiteTexts;
 }) {
+  const aboutText = liga === "pokemon" ? texts.ligaPokemonAbout : texts.ligaMonotypeAbout;
+  const note = liga === "pokemon" ? texts.ligaPokemonNote : texts.ligaMonotypeNote;
   return (
     <section className="max-w-6xl mx-auto space-y-6">
       <header className="text-center space-y-2">
@@ -141,8 +136,8 @@ function LigaDescription({
           </div>
           <div>
             <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow mb-3">{content.aboutTitle}</h3>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              {content.aboutText}
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
+              {aboutText}
             </p>
           </div>
         </article>
@@ -165,6 +160,17 @@ function LigaDescription({
         </article>
       </div>
 
+      {liga === "monotype" && (
+        <div className="rounded-xl border border-cyan-glow/40 bg-card/70 p-5 box-glow flex items-start gap-4">
+          <div className="rounded-md bg-primary/15 p-3 shrink-0">
+            <Sparkles className="text-cyan-glow" size={22} />
+          </div>
+          <p className="text-sm sm:text-base text-foreground leading-relaxed whitespace-pre-line">
+            {texts.ligaMonotypeCoringa}
+          </p>
+        </div>
+      )}
+
       <div className="rounded-xl border border-border/60 bg-card/70 p-5 box-glow">
         <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow text-center mb-5">Como Funciona</h3>
         <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
@@ -180,15 +186,25 @@ function LigaDescription({
         </div>
       </div>
 
+      <div className="rounded-xl border border-red-500/50 bg-red-500/10 p-5 box-glow flex items-start gap-4">
+        <div className="rounded-full bg-red-500/20 p-3 shrink-0">
+          <Shield className="text-red-400" size={22} />
+        </div>
+        <p className="text-sm sm:text-base text-red-200 leading-relaxed whitespace-pre-line">
+          {texts.ligasHealWarning}
+        </p>
+      </div>
+
       <div className="rounded-xl border border-primary/40 bg-card/80 p-5 box-glow flex items-start gap-4">
         <div className="rounded-full bg-primary/15 p-3 shrink-0">
           <Trophy className="text-yellow-400" size={22} />
         </div>
-        <p className="text-sm sm:text-base text-foreground leading-relaxed">{content.note}</p>
+        <p className="text-sm sm:text-base text-foreground leading-relaxed whitespace-pre-line">{note}</p>
       </div>
     </section>
   );
 }
+
 
 function roundLabel(matchCount: number): string {
   if (matchCount === 1) return "Final";
