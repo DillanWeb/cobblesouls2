@@ -102,7 +102,7 @@ function LigaDescription({
   texts,
 }: {
   liga: Liga;
-  content: (typeof ligaContent)[Liga];
+  content: (typeof ligaStaticContent)[Liga];
   texts: import("@/lib/store").SiteTexts;
 }) {
   const aboutText = liga === "pokemon" ? texts.ligaPokemonAbout : texts.ligaMonotypeAbout;
@@ -139,12 +139,13 @@ function LigaDescription({
             <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow">Regras Principais</h3>
           </div>
           <ul className="space-y-3">
-            {content.rules.map((rule) => (
-              <li key={rule} className="flex gap-3 text-sm sm:text-base text-muted-foreground">
-                <Users className="text-primary shrink-0 mt-0.5" size={16} />
-                <span>{rule}</span>
-              </li>
-            ))}
+            {(liga === "pokemon" ? texts.ligaPokemonRules : texts.ligaMonotypeRules)
+              .split("\n").map((l) => l.trim()).filter(Boolean).map((rule: string) => (
+                <li key={rule} className="flex gap-3 text-sm sm:text-base text-muted-foreground">
+                  <Users className="text-primary shrink-0 mt-0.5" size={16} />
+                  <span>{rule}</span>
+                </li>
+              ))}
           </ul>
         </article>
       </div>
@@ -163,7 +164,7 @@ function LigaDescription({
       <div className="rounded-xl border border-border/60 bg-card/70 p-5 box-glow">
         <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow text-center mb-5">Como Funciona</h3>
         <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
-          {content.steps.map((step) => (
+          {content.steps.map((step: { icon: typeof Key; title: string; text: string }) => (
             <article key={step.title} className="rounded-md border border-border/50 bg-background/40 p-4 h-full">
               <div className="flex items-center gap-2 mb-3">
                 <step.icon className="text-cyan-glow" size={18} />
