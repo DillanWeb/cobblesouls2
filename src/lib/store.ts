@@ -65,6 +65,25 @@ const seedBracket = (n = 8): Bracket => ({
   matchPoints: {},
 });
 
+const defaultTexts = (): SiteTexts => ({
+  ligaPokemonAbout:
+    "A Liga Pokémon é um campeonato competitivo aberto, onde os jogadores montam suas melhores equipes e disputam batalhas oficiais em busca do título da temporada. Estratégia, preparo e consistência serão essenciais para alcançar o topo.",
+  ligaPokemonNote:
+    "OBS: O torneio segue o formato competitivo oficial. Monte seu melhor time, ajuste sua estratégia e prove que você é o treinador mais forte da temporada!",
+  ligaMonotypeAbout:
+    "A Liga Monotype é um campeonato competitivo onde cada jogador deve usar apenas Pokémon do seu elemento sorteado no início da temporada. Estratégia, conhecimento e dedicação serão essenciais para conquistar o título!",
+  ligaMonotypeNote:
+    "OBS: O torneio será no modo Doubles (ou Batalhas Duplas), com 2 Pokémon na equipe (não 2 players). Monte sua dupla, crie estratégias e conquiste a vitória juntos!",
+  ligaMonotypeCoringa:
+    "Pokémon Coringa: você pode ter 1 Pokémon coringa de qualquer tipo! Equipe: 5 do elemento sorteado + 1 coringa. Você também pode BANIR 1 tipo de elemento que não gosta.",
+  ligasHealWarning:
+    "Em nenhum dos torneios será permitido o uso de itens de cura.",
+  modpackOriginalDescription:
+    "A instalação do ModPack é realizada através do Launcher Modrinth. Baixe o arquivo e importe no Modrinth para começar a jogar.",
+  modpackPirataDescription:
+    "Instalação manual. Basta arrastar todas as pastas para o seu .minecraft.",
+});
+
 const defaultSettings = (): Settings => ({
   logoUrl: defaultLogo.url,
   ranksTitle: "Ganhadores de Evento",
@@ -75,7 +94,9 @@ const defaultSettings = (): Settings => ({
     monotype: "Chave do Torneio — Liga Monotype",
   },
   serverIp: "play.cobblesouls.com.br",
+  texts: defaultTexts(),
 });
+
 
 const defaultState = (): State => ({
   ranking: seedRanking(),
