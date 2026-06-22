@@ -125,6 +125,8 @@ function normalize(parsed: any): State {
       logoUrl: parsed.settings?.logoUrl || def.settings.logoUrl,
       serverIp: parsed.settings?.serverIp || def.settings.serverIp,
       ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
+      texts: { ...def.settings.texts, ...(parsed.settings?.texts ?? {}) },
+
     },
   };
 }
