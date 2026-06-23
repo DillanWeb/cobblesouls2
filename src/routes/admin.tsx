@@ -614,7 +614,92 @@ function SettingsEditor() {
         <Field label="Despedida"><IN value={s.texts.sobreFarewell} on={(v) => setS({ texts: { ...s.texts, sobreFarewell: v } })} /></Field>
       </section>
 
+      <ContributorsEditor />
+
     </div>
+  );
+}
+
+function ContributorsEditor() {
+  const state = useStore();
+  const list = state.contributors;
+  const update = (id: string, patch: Partial<typeof list[number]>) =>
+    store.set((s) => ({
+      ...s,
+      contributors: s.contributors.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+    }));
+  const remove = (id: string) =>
+    store.set((s) => ({ ...s, contributors: s.contributors.filter((c) => c.id !== id) }));
+  const add = () =>
+    store.set((s) => ({
+      ...s,
+      contributors: [
+        ...s.contributors,
+        { id: store.uid(), name: "Novo Apoiador" },
+      ],
+    }));
+  const skin = (n: string) => `https://mc-heads.net/avatar/${encodeURIComponent(n || "Steve")}/64`;
+
+  return (
+    <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h3 className="font-pixel text-xs text-cyan-glow">Contribuições — Apoiadores do servidor</h3>
+          <p className="text-[10px] text-muted-foreground mt-1">
+            Aparece na aba "Sobre Nós". Usa a cabeça da skin do Minecraft pelo nick (mc-heads.net).
+          </p>
+        </div>
+        <button
+          onClick={add}
+          className="font-pixel text-[10px] px-4 py-2 rounded-md bg-primary/20 text-primary inline-flex items-center gap-2"
+        >
+          <Plus size={14} /> Adicionar apoiador
+        </button>
+      </div>
+      {list.length === 0 && (
+        <p className="text-xs text-muted-foreground italic">Nenhum apoiador adicionado ainda.</p>
+      )}
+      <div className="space-y-2">
+        {list.map((c) => (
+          <div
+            key={c.id}
+            className="grid grid-cols-[56px_1fr_1fr_1fr_auto] gap-3 items-center rounded-md bg-background/40 border border-border/60 p-2"
+          >
+            <img
+              src={c.avatar || skin(c.name)}
+              alt={c.name}
+              className="h-12 w-12 rounded-sm pixel-border"
+              style={{ imageRendering: "pixelated" }}
+            />
+            <input
+              value={c.name}
+              onChange={(e) => update(c.id, { name: e.target.value })}
+              placeholder="Nick (Minecraft)"
+              className="rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+            <input
+              value={c.avatar || ""}
+              onChange={(e) => update(c.id, { avatar: e.target.value || undefined })}
+              placeholder="URL avatar (opcional)"
+              className="rounded-md bg-input px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-primary"
+            />
+            <input
+              value={c.note || ""}
+              onChange={(e) => update(c.id, { note: e.target.value || undefined })}
+              placeholder="Nota (opcional)"
+              className="rounded-md bg-input px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-primary"
+            />
+            <button
+              onClick={() => remove(c.id)}
+              className="text-destructive hover:opacity-80 p-2"
+              aria-label="Remover"
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
