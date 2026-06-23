@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Copy, Check, MessageCircle, Sparkles, Trophy, Scroll, Info, Heart, Bell } from "lucide-react";
+import { Copy, Check, MessageCircle, Sparkles, Trophy, Scroll, Info, Heart, Bell, Play } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
+import { HeroBackground } from "@/components/HeroBackground";
+import coliseum from "@/assets/coliseum.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,24 +45,36 @@ function Home() {
 
   return (
     <main>
-      <section className="gradient-hero relative overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:py-24 text-center">
+      <HeroBackground image={coliseum.url} minHeight="min-h-[90vh]">
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:py-28 text-center flex flex-col items-center justify-center min-h-[90vh]">
           <img
             src={settings.logoUrl}
             alt="CobbleSouls"
-            className="mx-auto h-44 w-44 sm:h-56 sm:w-56 rounded-full animate-float animate-pulse-glow"
+            className="mx-auto h-40 w-40 sm:h-52 sm:w-52 rounded-full animate-float animate-pulse-glow animate-fade-in-slow"
           />
-          <h1 className="mt-8 font-pixel text-3xl sm:text-5xl text-primary text-glow">{t.homeHeroTitle}</h1>
-          <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto whitespace-pre-line">
+          <h1
+            className="mt-8 font-pixel text-3xl sm:text-5xl text-primary text-glow animate-fade-up"
+            style={{ animationDelay: "0.15s" }}
+          >
+            {t.homeHeroTitle}
+          </h1>
+          <p
+            className="mt-5 text-base sm:text-lg text-foreground/90 max-w-2xl mx-auto whitespace-pre-line animate-fade-up"
+            style={{ animationDelay: "0.35s" }}
+          >
             {t.homeHeroSubtitle}
           </p>
 
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div
+            className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up"
+            style={{ animationDelay: "0.55s" }}
+          >
             <button
               onClick={copyIp}
-              className="group inline-flex items-center gap-3 rounded-md bg-card px-6 py-4 box-glow hover:bg-secondary transition-colors"
+              className="group inline-flex items-center gap-3 rounded-md glass-strong px-6 py-4 btn-glow"
             >
-              <span className="font-pixel text-[10px] text-muted-foreground">IP</span>
+              <Play size={18} className="text-cyan-glow" />
+              <span className="font-pixel text-[10px] text-muted-foreground">JOGAR</span>
               <span className="font-mono text-base sm:text-lg text-cyan-glow text-glow">{serverIp}</span>
               {copied ? <Check size={18} className="text-green-400" /> : <Copy size={18} className="text-primary group-hover:scale-110 transition-transform" />}
             </button>
@@ -68,17 +82,17 @@ function Home() {
               href={t.homeDiscordUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-3 rounded-md bg-[#5865F2] px-6 py-4 text-white font-pixel text-[11px] hover:bg-[#4752c4] transition-colors box-glow"
+              className="inline-flex items-center gap-3 rounded-md bg-[#5865F2] px-6 py-4 text-white font-pixel text-[11px] hover:bg-[#4752c4] transition-colors btn-glow"
             >
               <MessageCircle size={20} /> Entrar no Discord
             </a>
           </div>
         </div>
-      </section>
+      </HeroBackground>
 
       {t.newsEnabled && t.newsBody && (
-        <section className="mx-auto max-w-5xl px-4 -mt-6">
-          <div className="rounded-xl border border-cyan-glow/50 bg-card/80 p-5 box-glow flex items-start gap-4">
+        <section className="mx-auto max-w-5xl px-4 -mt-10 relative z-10">
+          <div className="rounded-xl glass-strong p-5 flex items-start gap-4 animate-fade-up">
             <div className="rounded-md bg-primary/20 p-3 shrink-0"><Bell className="text-cyan-glow" size={22} /></div>
             <div>
               <h2 className="font-pixel text-[11px] text-cyan-glow mb-2">{t.newsTitle}</h2>
@@ -88,14 +102,15 @@ function Home() {
         </section>
       )}
 
-      <section className="mx-auto max-w-7xl px-4 py-16">
+      <section className="mx-auto max-w-7xl px-4 py-20">
         <h2 className="font-pixel text-xl text-center text-primary text-glow mb-12">{t.homeExploreTitle}</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {cards.map((c) => (
+          {cards.map((c, i) => (
             <Link
               key={c.to}
               to={c.to}
-              className="group rounded-lg bg-card p-6 box-glow hover:-translate-y-1 transition-all"
+              className="group rounded-lg glass-strong p-6 hover-lift animate-fade-up"
+              style={{ animationDelay: `${i * 0.08}s` }}
             >
               <c.icon className="text-cyan-glow mb-4 group-hover:scale-110 transition-transform" size={32} />
               <h3 className="font-pixel text-xs text-primary mb-2">{c.title}</h3>

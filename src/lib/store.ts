@@ -22,6 +22,13 @@ export type Bracket = {
   matchPoints: Record<string, number>;
 };
 
+export type Contributor = {
+  id: string;
+  name: string;
+  avatar?: string;
+  note?: string;
+};
+
 export type Settings = {
   logoUrl: string;
   ranksTitle: string;
@@ -112,6 +119,7 @@ export type State = {
   ranking: Player[];
   brackets: Record<Liga, Bracket>;
   settings: Settings;
+  contributors: Contributor[];
 };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -235,6 +243,7 @@ const defaultState = (): State => ({
   ranking: seedRanking(),
   brackets: { pokemon: seedBracket(8), monotype: seedBracket(8) },
   settings: defaultSettings(),
+  contributors: [],
 });
 
 function normalizeBracket(b: any): Bracket {
@@ -261,6 +270,7 @@ function normalize(parsed: any): State {
       texts: { ...def.settings.texts, ...(parsed.settings?.texts ?? {}) },
 
     },
+    contributors: Array.isArray(parsed.contributors) ? parsed.contributors : def.contributors,
   };
 }
 

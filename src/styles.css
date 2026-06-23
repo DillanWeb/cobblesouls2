@@ -92,8 +92,67 @@
   }
   .animate-float { animation: float 4s ease-in-out infinite; }
   .animate-pulse-glow { animation: pulse-glow 2.5s ease-in-out infinite; }
+  .animate-ken-burns { animation: kenBurns 26s ease-in-out infinite alternate; }
+  .animate-fade-up { animation: fadeUp 0.9s ease-out both; }
+  .animate-fade-in-slow { animation: fadeInSlow 1.2s ease-out both; }
+  .animate-particle { animation: particleFloat linear infinite; opacity: 0; }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid rgba(0, 180, 255, 0.22);
+    box-shadow: 0 0 20px rgba(0, 150, 255, 0.15);
+  }
+  .glass-strong {
+    background: rgba(10, 20, 45, 0.55);
+    backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(0, 180, 255, 0.28);
+    box-shadow: 0 8px 32px rgba(0, 30, 80, 0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .hover-lift {
+    transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0, 200, 255, 0.55);
+    box-shadow: 0 12px 40px rgba(0, 150, 255, 0.25), 0 0 24px rgba(0,180,255,0.3);
+  }
+  .hover-tilt {
+    transition: transform .4s ease, box-shadow .4s ease, border-color .4s ease;
+  }
+  .hover-tilt:hover {
+    transform: translateY(-4px) perspective(800px) rotateX(2deg) rotateY(-2deg);
+    box-shadow: 0 18px 50px rgba(0, 150, 255, 0.35), 0 0 30px rgba(0,180,255,0.35);
+    border-color: rgba(0, 200, 255, 0.6);
+  }
+  .btn-glow {
+    transition: all .3s ease;
+    box-shadow: 0 0 0 rgba(0,180,255,0);
+  }
+  .btn-glow:hover {
+    box-shadow: 0 0 22px rgba(0, 180, 255, 0.55), 0 0 8px rgba(120,210,255,0.4);
+    transform: translateY(-2px);
+  }
 }
 
+@keyframes kenBurns {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.08) translate(-1%, -1%); }
+}
+@keyframes fadeUp {
+  0% { opacity: 0; transform: translateY(24px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInSlow {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes particleFloat {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: 0.8; }
+  50%  { opacity: 0.5; }
+  100% { transform: translateY(-120px) translateX(20px); opacity: 0; }
+}
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-12px); }

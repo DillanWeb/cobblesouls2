@@ -11,7 +11,6 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
 import {
   useStore,
   store,
@@ -20,6 +19,8 @@ import {
   type Bracket as BracketT,
   type Player,
 } from "@/lib/store";
+import { HeroBackground } from "@/components/HeroBackground";
+import arena from "@/assets/arena.jpg.asset.json";
 
 export const Route = createFileRoute("/ligas")({
   head: () => ({
@@ -70,29 +71,45 @@ function LigasPage() {
   const content = ligaStaticContent[tab];
 
   return (
-    <PageShell title="Ligas" subtitle="Compita, evolua e entre para o Hall da Fama.">
-      <div className="flex justify-center gap-2 mb-10 flex-wrap">
-        {(["pokemon", "monotype"] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`font-pixel text-[10px] px-6 py-3 rounded-md transition-all ${
-              tab === t ? "bg-primary text-primary-foreground box-glow" : "bg-card text-muted-foreground hover:text-primary"
-            }`}
+    <main>
+      <HeroBackground image={arena.url} minHeight="min-h-[55vh]">
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:py-28 text-center flex flex-col items-center justify-center min-h-[55vh]">
+          <h1 className="font-pixel text-3xl sm:text-5xl text-primary text-glow animate-fade-up">
+            Ligas Oficiais
+          </h1>
+          <p
+            className="mt-5 text-base sm:text-lg text-foreground/90 max-w-2xl mx-auto animate-fade-up"
+            style={{ animationDelay: "0.2s" }}
           >
-            {t === "pokemon" ? "🔴 Liga Pokémon" : "⚔️ Liga Monotype"}
-          </button>
-        ))}
+            Enfrente os líderes e torne-se um campeão.
+          </p>
+        </div>
+      </HeroBackground>
+
+      <div className="mx-auto max-w-7xl px-4 py-12">
+        <div className="flex justify-center gap-2 mb-10 flex-wrap">
+          {(["pokemon", "monotype"] as const).map((tt) => (
+            <button
+              key={tt}
+              onClick={() => setTab(tt)}
+              className={`font-pixel text-[10px] px-6 py-3 rounded-md transition-all ${
+                tab === tt ? "bg-primary text-primary-foreground btn-glow" : "glass text-muted-foreground hover:text-primary"
+              }`}
+            >
+              {tt === "pokemon" ? "🔴 Liga Pokémon" : "⚔️ Liga Monotype"}
+            </button>
+          ))}
+        </div>
+
+        <LigaDescription liga={tab} content={content} texts={state.settings.texts} />
+
+        <h2 className="font-pixel text-sm sm:text-base text-cyan-glow text-glow text-center mt-12 mb-8 flex items-center justify-center gap-2">
+          <Star className="text-yellow-400" size={18} /> {title}
+        </h2>
+
+        <BracketView bracket={bracket} players={players} />
       </div>
-
-      <LigaDescription liga={tab} content={content} texts={state.settings.texts} />
-
-      <h2 className="font-pixel text-sm sm:text-base text-cyan-glow text-glow text-center mt-12 mb-8 flex items-center justify-center gap-2">
-        <Star className="text-yellow-400" size={18} /> {title}
-      </h2>
-
-      <BracketView bracket={bracket} players={players} />
-    </PageShell>
+    </main>
   );
 }
 
