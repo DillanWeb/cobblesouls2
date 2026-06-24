@@ -74,7 +74,7 @@ function Home() {
               className="group inline-flex items-center gap-3 rounded-md glass-strong px-6 py-4 btn-glow"
             >
               <Play size={18} className="text-cyan-glow" />
-              <span className="font-pixel text-[10px] text-muted-foreground">JOGAR</span>
+              <span className="font-pixel text-[10px] text-muted-foreground">{"\n"}</span>
               <span className="font-mono text-base sm:text-lg text-cyan-glow text-glow">{serverIp}</span>
               {copied ? <Check size={18} className="text-green-400" /> : <Copy size={18} className="text-primary group-hover:scale-110 transition-transform" />}
             </button>
