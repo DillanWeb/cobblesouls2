@@ -17,8 +17,6 @@ export const Route = createFileRoute("/sobre")({
   component: SobrePage,
 });
 
-const skinUrl = (name: string) =>
-  `https://mc-heads.net/avatar/${encodeURIComponent(name || "Steve")}/96`;
 
 function SobrePage() {
   const state = useStore();
