@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { PageShell } from "@/components/PageShell";
 import { BracketView, resolvePlayerAt } from "./ligas";
 import { PlayerPicker } from "@/components/PlayerPicker";
+import { SkinAvatar } from "@/components/SkinAvatar";
 import {
   isAuthed, login, logout, store, useStore, matchesPerRound,
   type Liga, type Player,
@@ -148,7 +149,7 @@ function RankingEditor({ players }: { players: Player[] }) {
       {sorted.map((p, i) => (
         <div key={p.id} className="grid grid-cols-[40px_60px_1fr_120px_120px_auto] gap-3 items-center rounded-md bg-card border border-border/60 p-3">
           <span className="font-pixel text-xs text-cyan-glow text-center">#{i + 1}</span>
-          <img src={store.avatar(p)} alt={p.name} className="h-10 w-10 rounded-sm pixel-border" style={{ imageRendering: "pixelated" }} />
+          <SkinAvatar name={p.name} url={p.avatar} size={64} className="h-10 w-10 rounded-sm pixel-border" />
           <input
             value={p.name}
             onChange={(e) => update(p.id, { name: e.target.value })}
@@ -638,7 +639,7 @@ function ContributorsEditor() {
         { id: store.uid(), name: "Novo Apoiador" },
       ],
     }));
-  const skin = (n: string) => `https://mc-heads.net/avatar/${encodeURIComponent(n || "Steve")}/64`;
+  
 
   return (
     <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
@@ -665,11 +666,11 @@ function ContributorsEditor() {
             key={c.id}
             className="grid grid-cols-[56px_1fr_1fr_1fr_auto] gap-3 items-center rounded-md bg-background/40 border border-border/60 p-2"
           >
-            <img
-              src={c.avatar || skin(c.name)}
-              alt={c.name}
+            <SkinAvatar
+              name={c.name}
+              url={c.avatar}
+              size={64}
               className="h-12 w-12 rounded-sm pixel-border"
-              style={{ imageRendering: "pixelated" }}
             />
             <input
               value={c.name}

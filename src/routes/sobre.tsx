@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Sparkles, Hammer, Gamepad2, Star, Coins, Trophy, Shield, Calendar } from "lucide-react";
-import { useStore, store } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
+import { SkinAvatar } from "@/components/SkinAvatar";
 import arena from "@/assets/arena.jpg.asset.json";
 
 export const Route = createFileRoute("/sobre")({
@@ -16,8 +17,6 @@ export const Route = createFileRoute("/sobre")({
   component: SobrePage,
 });
 
-const skinUrl = (name: string) =>
-  `https://mc-heads.net/avatar/${encodeURIComponent(name || "Steve")}/96`;
 
 function SobrePage() {
   const state = useStore();
@@ -56,12 +55,11 @@ function SobrePage() {
         {/* Two-column: text left, feature cards right */}
         <section className="grid lg:grid-cols-[1.3fr_1fr] gap-6">
           <article className="rounded-xl glass-strong p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 animate-fade-up">
-            <img
-              src={t.sobreCreatorAvatar}
-              alt={t.sobreCreatorName}
+            <SkinAvatar
+              name={t.sobreCreatorName}
+              url={t.sobreCreatorAvatar}
+              size={128}
               className="h-24 w-24 rounded-md pixel-border shrink-0"
-              style={{ imageRendering: "pixelated" }}
-              loading="lazy"
             />
             <div>
               <div className="inline-flex items-center gap-2 mb-3 rounded-md bg-primary/15 px-3 py-2">
@@ -129,12 +127,11 @@ function SobrePage() {
                   className="rounded-lg glass p-4 hover-tilt flex flex-col items-center text-center animate-fade-up"
                   style={{ animationDelay: `${i * 0.05}s` }}
                 >
-                  <img
-                    src={c.avatar || skinUrl(c.name)}
-                    alt={c.name}
+                  <SkinAvatar
+                    name={c.name}
+                    url={c.avatar}
+                    size={96}
                     className="h-16 w-16 rounded-md pixel-border mb-3"
-                    style={{ imageRendering: "pixelated" }}
-                    loading="lazy"
                   />
                   <p className="font-pixel text-[10px] text-cyan-glow truncate w-full">{c.name}</p>
                   {c.note && (
@@ -155,5 +152,3 @@ function SobrePage() {
   );
 }
 
-// silence unused import warning if store isn't referenced later
-void store;
