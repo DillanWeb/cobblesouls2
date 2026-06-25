@@ -20,6 +20,7 @@ import {
   type Player,
 } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
+import { SkinAvatar } from "@/components/SkinAvatar";
 import arena from "@/assets/arena.jpg.asset.json";
 
 export const Route = createFileRoute("/ligas")({
