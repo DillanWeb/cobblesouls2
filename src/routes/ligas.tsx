@@ -353,11 +353,11 @@ function Side({
         : "text-foreground";
   return (
     <div className={`px-3 py-2 text-xs font-pixel truncate flex items-center gap-2 ${tint}`}>
-      <img
-        src={store.avatar(p)}
-        alt=""
+      <SkinAvatar
+        name={p.name}
+        url={p.avatar}
+        size={32}
         className="h-5 w-5 rounded-sm shrink-0"
-        style={{ imageRendering: "pixelated" }}
       />
       <span className="truncate flex-1">{p.name}</span>
       {pts !== undefined && (
