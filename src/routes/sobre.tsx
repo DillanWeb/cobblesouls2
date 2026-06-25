@@ -17,7 +17,7 @@ export const Route = createFileRoute("/sobre")({
 });
 
 const skinUrl = (name: string) =>
-  `https://mc-heads.net/avatar/${encodeURIComponent(name || "Steve")}/96`;
+  `https://crafthead.net/helm/${encodeURIComponent(name || "Steve")}/96`;
 
 function SobrePage() {
   const state = useStore();

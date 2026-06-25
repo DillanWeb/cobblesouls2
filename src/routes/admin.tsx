@@ -638,7 +638,7 @@ function ContributorsEditor() {
         { id: store.uid(), name: "Novo Apoiador" },
       ],
     }));
-  const skin = (n: string) => `https://mc-heads.net/avatar/${encodeURIComponent(n || "Steve")}/64`;
+  const skin = (n: string) => `https://crafthead.net/helm/${encodeURIComponent(n || "Steve")}/64`;
 
   return (
     <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
@@ -646,7 +646,7 @@ function ContributorsEditor() {
         <div>
           <h3 className="font-pixel text-xs text-cyan-glow">Contribuições — Apoiadores do servidor</h3>
           <p className="text-[10px] text-muted-foreground mt-1">
-            Aparece na aba "Sobre Nós". Usa a cabeça da skin do Minecraft pelo nick (mc-heads.net).
+            Aparece na aba "Sobre Nós". Usa a cabeça da skin do Minecraft pelo nick (crafthead.net).
           </p>
         </div>
         <button
