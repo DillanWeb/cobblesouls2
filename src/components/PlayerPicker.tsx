@@ -36,11 +36,11 @@ export function PlayerPicker({
         {players.map((p) => (
           <SelectItem key={p.id} value={p.id}>
             <span className="inline-flex items-center gap-2">
-              <img
-                src={store.avatar(p)}
-                alt=""
+              <SkinAvatar
+                name={p.name}
+                url={p.avatar}
+                size={32}
                 className="h-5 w-5 rounded-sm"
-                style={{ imageRendering: "pixelated" }}
               />
               <span className="text-xs">{p.name}</span>
             </span>
