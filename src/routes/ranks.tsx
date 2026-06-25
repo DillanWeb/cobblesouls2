@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy, Medal, Award } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
-import { store, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
+import { SkinAvatar } from "@/components/SkinAvatar";
 
 export const Route = createFileRoute("/ranks")({
   head: () => ({
