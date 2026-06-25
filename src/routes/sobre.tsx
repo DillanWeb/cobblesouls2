@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Sparkles, Hammer, Gamepad2, Star, Coins, Trophy, Shield, Calendar } from "lucide-react";
-import { useStore, store } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
+import { SkinAvatar } from "@/components/SkinAvatar";
 import arena from "@/assets/arena.jpg.asset.json";
 
 export const Route = createFileRoute("/sobre")({
