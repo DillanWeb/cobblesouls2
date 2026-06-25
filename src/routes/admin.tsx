@@ -639,7 +639,7 @@ function ContributorsEditor() {
         { id: store.uid(), name: "Novo Apoiador" },
       ],
     }));
-  const skin = (n: string) => `https://mc-heads.net/avatar/${encodeURIComponent(n || "Steve")}/64`;
+  
 
   return (
     <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
