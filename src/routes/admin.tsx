@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { PageShell } from "@/components/PageShell";
 import { BracketView, resolvePlayerAt } from "./ligas";
 import { PlayerPicker } from "@/components/PlayerPicker";
+import { SkinAvatar } from "@/components/SkinAvatar";
 import {
   isAuthed, login, logout, store, useStore, matchesPerRound,
   type Liga, type Player,
