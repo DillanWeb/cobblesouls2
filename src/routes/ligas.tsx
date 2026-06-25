@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import {
   useStore,
-  store,
+  
   matchesPerRound,
   type Liga,
   type Bracket as BracketT,
