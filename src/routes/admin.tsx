@@ -666,11 +666,11 @@ function ContributorsEditor() {
             key={c.id}
             className="grid grid-cols-[56px_1fr_1fr_1fr_auto] gap-3 items-center rounded-md bg-background/40 border border-border/60 p-2"
           >
-            <img
-              src={c.avatar || skin(c.name)}
-              alt={c.name}
+            <SkinAvatar
+              name={c.name}
+              url={c.avatar}
+              size={64}
               className="h-12 w-12 rounded-sm pixel-border"
-              style={{ imageRendering: "pixelated" }}
             />
             <input
               value={c.name}
