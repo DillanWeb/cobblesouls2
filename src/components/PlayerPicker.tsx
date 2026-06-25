@@ -5,7 +5,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { store, type Player } from "@/lib/store";
+import { type Player } from "@/lib/store";
+import { SkinAvatar } from "@/components/SkinAvatar";
 
 export function PlayerPicker({
   value,
