@@ -130,12 +130,11 @@ function SobrePage() {
                   className="rounded-lg glass p-4 hover-tilt flex flex-col items-center text-center animate-fade-up"
                   style={{ animationDelay: `${i * 0.05}s` }}
                 >
-                  <img
-                    src={c.avatar || skinUrl(c.name)}
-                    alt={c.name}
+                  <SkinAvatar
+                    name={c.name}
+                    url={c.avatar}
+                    size={96}
                     className="h-16 w-16 rounded-md pixel-border mb-3"
-                    style={{ imageRendering: "pixelated" }}
-                    loading="lazy"
                   />
                   <p className="font-pixel text-[10px] text-cyan-glow truncate w-full">{c.name}</p>
                   {c.note && (
