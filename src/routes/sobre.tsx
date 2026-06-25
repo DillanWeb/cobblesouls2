@@ -156,5 +156,3 @@ function SobrePage() {
   );
 }
 
-// silence unused import warning if store isn't referenced later
-void store;
