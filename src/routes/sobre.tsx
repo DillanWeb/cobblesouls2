@@ -57,12 +57,11 @@ function SobrePage() {
         {/* Two-column: text left, feature cards right */}
         <section className="grid lg:grid-cols-[1.3fr_1fr] gap-6">
           <article className="rounded-xl glass-strong p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 animate-fade-up">
-            <img
-              src={t.sobreCreatorAvatar}
-              alt={t.sobreCreatorName}
+            <SkinAvatar
+              name={t.sobreCreatorName}
+              url={t.sobreCreatorAvatar}
+              size={128}
               className="h-24 w-24 rounded-md pixel-border shrink-0"
-              style={{ imageRendering: "pixelated" }}
-              loading="lazy"
             />
             <div>
               <div className="inline-flex items-center gap-2 mb-3 rounded-md bg-primary/15 px-3 py-2">
