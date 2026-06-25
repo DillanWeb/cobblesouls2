@@ -124,7 +124,7 @@ export type State = {
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const skinUrl = (name: string) =>
-  `https://mc-heads.net/avatar/${encodeURIComponent(name || "Steve")}/64`;
+  `https://crafthead.net/helm/${encodeURIComponent(name || "Steve")}/64`;
 
 const seedRanking = (): Player[] =>
   ["DiZinGrZ", "PixelKing", "BlazeAce", "AzulOnda", "ThunderBr",
@@ -216,7 +216,7 @@ const defaultTexts = (): SiteTexts => ({
   sobreTitle: "Sobre Nós",
   sobreSubtitle: "Conheça quem criou o CobbleSouls.",
   sobreCreatorName: "DiZin",
-  sobreCreatorAvatar: "https://mc-heads.net/avatar/DiZinGrZ/128",
+  sobreCreatorAvatar: "https://crafthead.net/helm/DiZinGrZ/128",
   sobreCreatorDescription:
     "O CobbleSouls foi feito por DiZin, pensado para trazer uma experiência competitiva divertida, organizada e cheia de personalidade para a comunidade. A proposta é reunir eventos, ligas e disputas marcantes em um só lugar.",
   sobreHighlight1: "Feito por DiZin com foco em competição, eventos e diversão.",
