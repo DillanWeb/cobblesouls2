@@ -290,11 +290,11 @@ function ChampionCard({ player }: { player: Player | null }) {
       <Trophy className="text-yellow-400" />
       {player ? (
         <>
-          <img
-            src={store.avatar(player)}
-            alt={player.name}
+          <SkinAvatar
+            name={player.name}
+            url={player.avatar}
+            size={64}
             className="h-10 w-10 rounded-sm"
-            style={{ imageRendering: "pixelated" }}
           />
           <span className="font-pixel text-[10px] text-yellow-300">{player.name}</span>
         </>
