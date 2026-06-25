@@ -13,14 +13,13 @@ import {
 } from "lucide-react";
 import {
   useStore,
-  
+  store,
   matchesPerRound,
   type Liga,
   type Bracket as BracketT,
   type Player,
 } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
-import { SkinAvatar } from "@/components/SkinAvatar";
 import arena from "@/assets/arena.jpg.asset.json";
 
 export const Route = createFileRoute("/ligas")({
@@ -290,11 +289,11 @@ function ChampionCard({ player }: { player: Player | null }) {
       <Trophy className="text-yellow-400" />
       {player ? (
         <>
-          <SkinAvatar
-            name={player.name}
-            url={player.avatar}
-            size={64}
+          <img
+            src={store.avatar(player)}
+            alt={player.name}
             className="h-10 w-10 rounded-sm"
+            style={{ imageRendering: "pixelated" }}
           />
           <span className="font-pixel text-[10px] text-yellow-300">{player.name}</span>
         </>
@@ -353,11 +352,11 @@ function Side({
         : "text-foreground";
   return (
     <div className={`px-3 py-2 text-xs font-pixel truncate flex items-center gap-2 ${tint}`}>
-      <SkinAvatar
-        name={p.name}
-        url={p.avatar}
-        size={32}
+      <img
+        src={store.avatar(p)}
+        alt=""
         className="h-5 w-5 rounded-sm shrink-0"
+        style={{ imageRendering: "pixelated" }}
       />
       <span className="truncate flex-1">{p.name}</span>
       {pts !== undefined && (

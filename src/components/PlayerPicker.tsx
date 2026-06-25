@@ -5,8 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { type Player } from "@/lib/store";
-import { SkinAvatar } from "@/components/SkinAvatar";
+import { store, type Player } from "@/lib/store";
 
 export function PlayerPicker({
   value,
@@ -36,11 +35,11 @@ export function PlayerPicker({
         {players.map((p) => (
           <SelectItem key={p.id} value={p.id}>
             <span className="inline-flex items-center gap-2">
-              <SkinAvatar
-                name={p.name}
-                url={p.avatar}
-                size={32}
+              <img
+                src={store.avatar(p)}
+                alt=""
                 className="h-5 w-5 rounded-sm"
+                style={{ imageRendering: "pixelated" }}
               />
               <span className="text-xs">{p.name}</span>
             </span>
@@ -64,11 +63,11 @@ function PickerLabel({
   if (!p) return <span className="text-muted-foreground text-xs">{placeholder}</span>;
   return (
     <span className="inline-flex items-center gap-2">
-      <SkinAvatar
-        name={p.name}
-        url={p.avatar}
-        size={32}
+      <img
+        src={store.avatar(p)}
+        alt=""
         className="h-5 w-5 rounded-sm"
+        style={{ imageRendering: "pixelated" }}
       />
       <span className="text-xs">{p.name}</span>
     </span>

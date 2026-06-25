@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy, Medal, Award } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
-import { useStore } from "@/lib/store";
-import { SkinAvatar } from "@/components/SkinAvatar";
+import { store, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/ranks")({
   head: () => ({
@@ -44,11 +43,11 @@ function RanksPage() {
             <span className={`font-pixel text-xl w-8 text-center ${i === 0 ? "text-yellow-300" : i === 1 ? "text-slate-200" : i === 2 ? "text-amber-500" : "text-muted-foreground"}`}>
               {i + 1}
             </span>
-            <SkinAvatar
-              name={p.name}
-              url={p.avatar}
-              size={64}
+            <img
+              src={store.avatar(p)}
+              alt={p.name}
               className="h-10 w-10 rounded-sm pixel-border"
+              style={{ imageRendering: "pixelated" }}
             />
             <span className="flex-1 font-pixel text-xs sm:text-sm text-foreground truncate">{p.name}</span>
             <span className="font-pixel text-[10px] text-cyan-glow hidden sm:inline">{p.points} pts</span>
