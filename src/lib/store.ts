@@ -29,6 +29,50 @@ export type Contributor = {
   note?: string;
 };
 
+// ===== Nations League =====
+export type NationsMatch = {
+  id: string;
+  homeId: string | null;
+  awayId: string | null;
+  homeScore?: number;
+  awayScore?: number;
+  tiebreakWinnerId?: string | null;
+  played: boolean;
+};
+
+export type NationsGroup = {
+  id: string;
+  name: string;
+  playerIds: (string | null)[];
+  matches: NationsMatch[];
+};
+
+export type NationsKoRound = {
+  id: string;
+  name: string;
+  matches: NationsMatch[];
+};
+
+export type NationsKO = {
+  generated: boolean;
+  rounds: NationsKoRound[];
+  thirdPlace: NationsMatch | null;
+};
+
+export type NationsLeague = {
+  name: string;
+  subtitle: string;
+  description: string;
+  groupsCount: number;
+  playersPerGroup: number;
+  qualifyPerGroup: number;
+  tiebreakRule: string;
+  includeRoundOf16: boolean;
+  includeThirdPlace: boolean;
+  groups: NationsGroup[];
+  ko: NationsKO;
+};
+
 export type Settings = {
   logoUrl: string;
   ranksTitle: string;
@@ -120,6 +164,7 @@ export type State = {
   brackets: Record<Liga, Bracket>;
   settings: Settings;
   contributors: Contributor[];
+  nations: NationsLeague;
 };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -136,6 +181,149 @@ const seedBracket = (n = 8): Bracket => ({
   winners: {},
   matchPoints: {},
 });
+
+// ===== Nations League helpers =====
+const GROUP_LETTERS = "ABCDEFGHIJKLMNOP";
+
+export function generateRoundRobin(playerIds: (string | null)[]): NationsMatch[] {
+  const matches: NationsMatch[] = [];
+  for (let i = 0; i < playerIds.length; i++) {
+    for (let j = i + 1; j < playerIds.length; j++) {
+      matches.push({
+        id: uid(),
+        homeId: playerIds[i] ?? null,
+        awayId: playerIds[j] ?? null,
+        played: false,
+      });
+    }
+  }
+  return matches;
+}
+
+export function buildEmptyGroups(count: number, perGroup: number): NationsGroup[] {
+  const c = Math.max(1, Math.min(16, Math.floor(count)));
+  const p = Math.max(2, Math.min(16, Math.floor(perGroup)));
+  return Array.from({ length: c }, (_, i) => {
+    const playerIds = Array.from({ length: p }, () => null as string | null);
+    return {
+      id: uid(),
+      name: `Grupo ${GROUP_LETTERS[i] ?? i + 1}`,
+      playerIds,
+      matches: generateRoundRobin(playerIds),
+    };
+  });
+}
+
+export function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export function resolveMatchWinner(m: NationsMatch): string | null {
+  if (!m.homeId || !m.awayId) return null;
+  if (m.homeScore === undefined || m.awayScore === undefined) return null;
+  if (m.homeScore > m.awayScore) return m.homeId;
+  if (m.awayScore > m.homeScore) return m.awayId;
+  return m.tiebreakWinnerId ?? null;
+}
+
+export type Standing = {
+  playerId: string | null;
+  played: number;
+  wins: number;
+  losses: number;
+  points: number;
+};
+
+export function computeStandings(group: NationsGroup): Standing[] {
+  const map = new Map<string, Standing>();
+  for (const pid of group.playerIds) {
+    if (!pid) continue;
+    map.set(pid, { playerId: pid, played: 0, wins: 0, losses: 0, points: 0 });
+  }
+  for (const m of group.matches) {
+    const winner = resolveMatchWinner(m);
+    if (!winner) continue;
+    const loser = winner === m.homeId ? m.awayId : m.homeId;
+    const w = winner ? map.get(winner) : null;
+    const l = loser ? map.get(loser) : null;
+    if (w) { w.played++; w.wins++; w.points += 2; }
+    if (l) { l.played++; l.losses++; }
+  }
+  return [...map.values()].sort(
+    (a, b) => b.points - a.points || b.wins - a.wins || a.played - b.played,
+  );
+}
+
+function koRoundName(matchCount: number, includeR16: boolean): string {
+  if (matchCount === 1) return "Final";
+  if (matchCount === 2) return "Semifinais";
+  if (matchCount === 4) return "Quartas de Final";
+  if (matchCount === 8 && includeR16) return "Oitavas de Final";
+  return `Rodada (${matchCount} jogos)`;
+}
+
+export function buildKnockoutFromGroups(
+  groups: NationsGroup[],
+  qualifyPerGroup: number,
+  includeR16: boolean,
+  includeThirdPlace: boolean,
+): NationsKO {
+  // qualified[g] = array of playerIds ordered by standing
+  const qualified: (string | null)[][] = groups.map((g) => {
+    const st = computeStandings(g);
+    return Array.from({ length: qualifyPerGroup }, (_, i) => st[i]?.playerId ?? null);
+  });
+  // Flatten into seeding: 1A,2B,1B,2A,1C,2D,1D,2C ... simple zig-zag
+  const seeds: (string | null)[] = [];
+  const G = groups.length;
+  for (let g = 0; g < G; g += 2) {
+    for (let pos = 0; pos < qualifyPerGroup; pos++) {
+      const a = qualified[g]?.[pos] ?? null;
+      const b = qualified[g + 1]?.[qualifyPerGroup - 1 - pos] ?? null;
+      seeds.push(a, b);
+    }
+  }
+  // Pad to power of 2
+  let size = 2;
+  while (size < seeds.length) size *= 2;
+  while (seeds.length < size) seeds.push(null);
+
+  // Build rounds
+  const rounds: NationsKoRound[] = [];
+  let currentIds: (string | null)[] = seeds;
+  while (currentIds.length >= 2) {
+    const matchCount = currentIds.length / 2;
+    if (matchCount === 8 && !includeR16) {
+      // skip R16: collapse to quarters by picking first 8 seeds only
+      currentIds = currentIds.slice(0, 8);
+      continue;
+    }
+    const matches: NationsMatch[] = [];
+    for (let i = 0; i < matchCount; i++) {
+      matches.push({
+        id: uid(),
+        homeId: currentIds[i * 2] ?? null,
+        awayId: currentIds[i * 2 + 1] ?? null,
+        played: false,
+      });
+    }
+    rounds.push({
+      id: uid(),
+      name: koRoundName(matchCount, includeR16),
+      matches,
+    });
+    currentIds = Array.from({ length: matchCount }, () => null);
+  }
+  const thirdPlace: NationsMatch | null = includeThirdPlace
+    ? { id: uid(), homeId: null, awayId: null, played: false }
+    : null;
+  return { generated: true, rounds, thirdPlace };
+}
 
 const defaultTexts = (): SiteTexts => ({
   homeHeroTitle: "CobbleSouls",
@@ -239,17 +427,61 @@ const defaultSettings = (): Settings => ({
 });
 
 
+const defaultNations = (): NationsLeague => {
+  const groupsCount = 4;
+  const playersPerGroup = 4;
+  return {
+    name: "CobbleSouls Nations League",
+    subtitle: "Competição inspirada na Copa do Mundo",
+    description:
+      "Fase de grupos com sistema de pontos (2 por vitória), mata-mata e grande final.",
+    groupsCount,
+    playersPerGroup,
+    qualifyPerGroup: 2,
+    tiebreakRule: "Em caso de empate na partida, faz-se uma batalha extra (melhor de 1) para decidir o vencedor.",
+    includeRoundOf16: false,
+    includeThirdPlace: true,
+    groups: buildEmptyGroups(groupsCount, playersPerGroup),
+    ko: { generated: false, rounds: [], thirdPlace: null },
+  };
+};
+
 const defaultState = (): State => ({
   ranking: seedRanking(),
   brackets: { pokemon: seedBracket(8), monotype: seedBracket(8) },
   settings: defaultSettings(),
   contributors: [],
+  nations: defaultNations(),
 });
 
 function normalizeBracket(b: any): Bracket {
   if (Array.isArray(b)) return { slots: b, winners: {}, matchPoints: {} };
   if (b && Array.isArray(b.slots)) return { slots: b.slots, winners: b.winners ?? {}, matchPoints: b.matchPoints ?? {} };
   return seedBracket(8);
+}
+
+function normalizeNations(n: any): NationsLeague {
+  const def = defaultNations();
+  if (!n || typeof n !== "object") return def;
+  return {
+    name: typeof n.name === "string" ? n.name : def.name,
+    subtitle: typeof n.subtitle === "string" ? n.subtitle : def.subtitle,
+    description: typeof n.description === "string" ? n.description : def.description,
+    groupsCount: Number(n.groupsCount) || def.groupsCount,
+    playersPerGroup: Number(n.playersPerGroup) || def.playersPerGroup,
+    qualifyPerGroup: Number(n.qualifyPerGroup) || def.qualifyPerGroup,
+    tiebreakRule: typeof n.tiebreakRule === "string" ? n.tiebreakRule : def.tiebreakRule,
+    includeRoundOf16: !!n.includeRoundOf16,
+    includeThirdPlace: n.includeThirdPlace !== false,
+    groups: Array.isArray(n.groups) && n.groups.length ? n.groups : def.groups,
+    ko: n.ko && typeof n.ko === "object"
+      ? {
+          generated: !!n.ko.generated,
+          rounds: Array.isArray(n.ko.rounds) ? n.ko.rounds : [],
+          thirdPlace: n.ko.thirdPlace ?? null,
+        }
+      : def.ko,
+  };
 }
 
 function normalize(parsed: any): State {
@@ -268,9 +500,9 @@ function normalize(parsed: any): State {
       serverIp: parsed.settings?.serverIp || def.settings.serverIp,
       ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
       texts: { ...def.settings.texts, ...(parsed.settings?.texts ?? {}) },
-
     },
     contributors: Array.isArray(parsed.contributors) ? parsed.contributors : def.contributors,
+    nations: normalizeNations(parsed.nations),
   };
 }
 

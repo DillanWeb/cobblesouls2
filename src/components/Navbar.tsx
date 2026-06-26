@@ -9,6 +9,7 @@ const links = [
   { to: "/regras", label: "Regras" },
   { to: "/ranks", label: "Ranks" },
   { to: "/ligas", label: "Ligas" },
+  { to: "/nations", label: "Nations" },
   { to: "/como-funciona", label: "Como Funciona" },
   { to: "/sobre", label: "Sobre Nós" },
 ] as const;
