@@ -9,7 +9,7 @@ import { RouletteDraw, type RouletteSlot } from "@/components/RouletteDraw";
 import {
   isAuthed, login, logout, store, useStore, matchesPerRound,
   buildEmptyGroups, generateRoundRobin, computeStandings, resolveMatchWinner,
-  buildKnockoutFromGroups, shuffle,
+  buildKnockoutFromGroups,
   type Liga, type Player, type NationsMatch, type NationsGroup,
 } from "@/lib/store";
 
