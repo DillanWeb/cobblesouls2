@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as RanksRouteImport } from './routes/ranks'
+import { Route as NationsRouteImport } from './routes/nations'
 import { Route as ModpackRouteImport } from './routes/modpack'
 import { Route as LigasRouteImport } from './routes/ligas'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
@@ -31,6 +32,11 @@ const RegrasRoute = RegrasRouteImport.update({
 const RanksRoute = RanksRouteImport.update({
   id: '/ranks',
   path: '/ranks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NationsRoute = NationsRouteImport.update({
+  id: '/nations',
+  path: '/nations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ModpackRoute = ModpackRouteImport.update({
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/como-funciona': typeof ComoFuncionaRoute
   '/ligas': typeof LigasRoute
   '/modpack': typeof ModpackRoute
+  '/nations': typeof NationsRoute
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/como-funciona': typeof ComoFuncionaRoute
   '/ligas': typeof LigasRoute
   '/modpack': typeof ModpackRoute
+  '/nations': typeof NationsRoute
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/como-funciona': typeof ComoFuncionaRoute
   '/ligas': typeof LigasRoute
   '/modpack': typeof ModpackRoute
+  '/nations': typeof NationsRoute
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/como-funciona'
     | '/ligas'
     | '/modpack'
+    | '/nations'
     | '/ranks'
     | '/regras'
     | '/sobre'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/como-funciona'
     | '/ligas'
     | '/modpack'
+    | '/nations'
     | '/ranks'
     | '/regras'
     | '/sobre'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/como-funciona'
     | '/ligas'
     | '/modpack'
+    | '/nations'
     | '/ranks'
     | '/regras'
     | '/sobre'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   ComoFuncionaRoute: typeof ComoFuncionaRoute
   LigasRoute: typeof LigasRoute
   ModpackRoute: typeof ModpackRoute
+  NationsRoute: typeof NationsRoute
   RanksRoute: typeof RanksRoute
   RegrasRoute: typeof RegrasRoute
   SobreRoute: typeof SobreRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/ranks'
       fullPath: '/ranks'
       preLoaderRoute: typeof RanksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nations': {
+      id: '/nations'
+      path: '/nations'
+      fullPath: '/nations'
+      preLoaderRoute: typeof NationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/modpack': {
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComoFuncionaRoute: ComoFuncionaRoute,
   LigasRoute: LigasRoute,
   ModpackRoute: ModpackRoute,
+  NationsRoute: NationsRoute,
   RanksRoute: RanksRoute,
   RegrasRoute: RegrasRoute,
   SobreRoute: SobreRoute,
