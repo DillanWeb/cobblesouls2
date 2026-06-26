@@ -66,7 +66,7 @@ function LoginForm({ onOk }: { onOk: () => void }) {
   );
 }
 
-type Tab = "ranking" | "pokemon" | "monotype" | "settings";
+type Tab = "ranking" | "pokemon" | "monotype" | "nations" | "settings";
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const state = useStore();
