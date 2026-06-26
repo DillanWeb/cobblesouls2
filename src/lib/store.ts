@@ -284,17 +284,61 @@ const defaultSettings = (): Settings => ({
 });
 
 
+const defaultNations = (): NationsLeague => {
+  const groupsCount = 4;
+  const playersPerGroup = 4;
+  return {
+    name: "CobbleSouls Nations League",
+    subtitle: "Competição inspirada na Copa do Mundo",
+    description:
+      "Fase de grupos com sistema de pontos (2 por vitória), mata-mata e grande final.",
+    groupsCount,
+    playersPerGroup,
+    qualifyPerGroup: 2,
+    tiebreakRule: "Em caso de empate na partida, faz-se uma batalha extra (melhor de 1) para decidir o vencedor.",
+    includeRoundOf16: false,
+    includeThirdPlace: true,
+    groups: buildEmptyGroups(groupsCount, playersPerGroup),
+    ko: { generated: false, rounds: [], thirdPlace: null },
+  };
+};
+
 const defaultState = (): State => ({
   ranking: seedRanking(),
   brackets: { pokemon: seedBracket(8), monotype: seedBracket(8) },
   settings: defaultSettings(),
   contributors: [],
+  nations: defaultNations(),
 });
 
 function normalizeBracket(b: any): Bracket {
   if (Array.isArray(b)) return { slots: b, winners: {}, matchPoints: {} };
   if (b && Array.isArray(b.slots)) return { slots: b.slots, winners: b.winners ?? {}, matchPoints: b.matchPoints ?? {} };
   return seedBracket(8);
+}
+
+function normalizeNations(n: any): NationsLeague {
+  const def = defaultNations();
+  if (!n || typeof n !== "object") return def;
+  return {
+    name: typeof n.name === "string" ? n.name : def.name,
+    subtitle: typeof n.subtitle === "string" ? n.subtitle : def.subtitle,
+    description: typeof n.description === "string" ? n.description : def.description,
+    groupsCount: Number(n.groupsCount) || def.groupsCount,
+    playersPerGroup: Number(n.playersPerGroup) || def.playersPerGroup,
+    qualifyPerGroup: Number(n.qualifyPerGroup) || def.qualifyPerGroup,
+    tiebreakRule: typeof n.tiebreakRule === "string" ? n.tiebreakRule : def.tiebreakRule,
+    includeRoundOf16: !!n.includeRoundOf16,
+    includeThirdPlace: n.includeThirdPlace !== false,
+    groups: Array.isArray(n.groups) && n.groups.length ? n.groups : def.groups,
+    ko: n.ko && typeof n.ko === "object"
+      ? {
+          generated: !!n.ko.generated,
+          rounds: Array.isArray(n.ko.rounds) ? n.ko.rounds : [],
+          thirdPlace: n.ko.thirdPlace ?? null,
+        }
+      : def.ko,
+  };
 }
 
 function normalize(parsed: any): State {
@@ -313,9 +357,9 @@ function normalize(parsed: any): State {
       serverIp: parsed.settings?.serverIp || def.settings.serverIp,
       ligaTitles: { ...def.settings.ligaTitles, ...(parsed.settings?.ligaTitles ?? {}) },
       texts: { ...def.settings.texts, ...(parsed.settings?.texts ?? {}) },
-
     },
     contributors: Array.isArray(parsed.contributors) ? parsed.contributors : def.contributors,
+    nations: normalizeNations(parsed.nations),
   };
 }
 
