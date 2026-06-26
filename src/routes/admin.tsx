@@ -741,3 +741,634 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     </label>
   );
 }
+
+// =========================================================
+// BracketDrawButton — sorteia jogadores aleatórios para os slots da 1ª rodada
+// =========================================================
+function BracketDrawButton({ liga }: { liga: Liga }) {
+  const state = useStore();
+  const bracket = state.brackets[liga];
+  const players = state.ranking;
+  const [open, setOpen] = useState(false);
+
+  const slots: RouletteSlot[] = bracket.slots.map((_, i) => ({
+    key: String(i),
+    label: `Slot #${i + 1}`,
+  }));
+
+  const handleComplete = (assignments: Record<string, string | null>) => {
+    store.set((s) => {
+      const b = s.brackets[liga];
+      return {
+        ...s,
+        brackets: {
+          ...s.brackets,
+          [liga]: {
+            ...b,
+            slots: b.slots.map((sl, i) => ({ ...sl, playerId: assignments[String(i)] ?? null })),
+            winners: {},
+            matchPoints: {},
+          },
+        },
+      };
+    });
+    toast.success("1ª rodada sorteada!");
+  };
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="font-pixel text-[10px] px-3 py-2 rounded-md bg-cyan-glow/20 text-cyan-glow inline-flex items-center gap-2 box-glow"
+      >
+        <Shuffle size={14} /> Sortear 1ª Rodada (Roleta)
+      </button>
+      <RouletteDraw
+        open={open}
+        onClose={() => setOpen(false)}
+        title={`Sorteio da 1ª Rodada — ${liga === "pokemon" ? "Liga Pokémon" : "Liga Monotype"}`}
+        pool={players}
+        slots={slots}
+        onComplete={handleComplete}
+      />
+    </>
+  );
+}
+
+// =========================================================
+// NationsEditor
+// =========================================================
+function NationsEditor() {
+  const state = useStore();
+  const nl = state.nations;
+  const players = state.ranking;
+  const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+  const [drawOpen, setDrawOpen] = useState(false);
+
+  const updateNL = (patch: Partial<typeof nl>) =>
+    store.set((s) => ({ ...s, nations: { ...s.nations, ...patch } }));
+
+  const rebuildGroups = (groupsCount: number, perGroup: number) => {
+    store.set((s) => ({
+      ...s,
+      nations: {
+        ...s.nations,
+        groupsCount,
+        playersPerGroup: perGroup,
+        groups: buildEmptyGroups(groupsCount, perGroup),
+        ko: { generated: false, rounds: [], thirdPlace: null },
+      },
+    }));
+  };
+
+  const setGroupName = (gid: string, name: string) =>
+    store.set((s) => ({
+      ...s,
+      nations: {
+        ...s.nations,
+        groups: s.nations.groups.map((g) => (g.id === gid ? { ...g, name } : g)),
+      },
+    }));
+
+  const setGroupPlayer = (gid: string, slotIdx: number, playerId: string | null) =>
+    store.set((s) => ({
+      ...s,
+      nations: {
+        ...s.nations,
+        groups: s.nations.groups.map((g) => {
+          if (g.id !== gid) return g;
+          const playerIds = g.playerIds.map((x, i) => (i === slotIdx ? playerId : x));
+          return { ...g, playerIds, matches: generateRoundRobin(playerIds) };
+        }),
+      },
+    }));
+
+  const setMatchScore = (
+    gid: string,
+    mid: string,
+    field: "homeScore" | "awayScore",
+    value: number,
+  ) =>
+    store.set((s) => ({
+      ...s,
+      nations: {
+        ...s.nations,
+        groups: s.nations.groups.map((g) =>
+          g.id !== gid
+            ? g
+            : {
+                ...g,
+                matches: g.matches.map((m) =>
+                  m.id !== mid ? m : { ...m, [field]: value, played: true },
+                ),
+              },
+        ),
+      },
+    }));
+
+  const setMatchTiebreak = (gid: string, mid: string, winnerId: string | null) =>
+    store.set((s) => ({
+      ...s,
+      nations: {
+        ...s.nations,
+        groups: s.nations.groups.map((g) =>
+          g.id !== gid
+            ? g
+            : { ...g, matches: g.matches.map((m) => (m.id !== mid ? m : { ...m, tiebreakWinnerId: winnerId })) },
+        ),
+      },
+    }));
+
+  const setKoScore = (
+    roundIdx: number,
+    mid: string,
+    field: "homeScore" | "awayScore",
+    value: number,
+  ) =>
+    store.set((s) => {
+      const ko = s.nations.ko;
+      const rounds = ko.rounds.map((r, i) =>
+        i !== roundIdx
+          ? r
+          : { ...r, matches: r.matches.map((m) => (m.id !== mid ? m : { ...m, [field]: value, played: true })) },
+      );
+      // propagate winners forward
+      for (let i = 0; i < rounds.length - 1; i++) {
+        const next = rounds[i + 1];
+        rounds[i + 1] = {
+          ...next,
+          matches: next.matches.map((nm, idx) => ({
+            ...nm,
+            homeId: resolveMatchWinner(rounds[i].matches[idx * 2]) ?? nm.homeId,
+            awayId: resolveMatchWinner(rounds[i].matches[idx * 2 + 1]) ?? nm.awayId,
+          })),
+        };
+      }
+      return { ...s, nations: { ...s.nations, ko: { ...ko, rounds } } };
+    });
+
+  const setKoTiebreak = (roundIdx: number, mid: string, winnerId: string | null) =>
+    store.set((s) => {
+      const ko = s.nations.ko;
+      const rounds = ko.rounds.map((r, i) =>
+        i !== roundIdx
+          ? r
+          : { ...r, matches: r.matches.map((m) => (m.id !== mid ? m : { ...m, tiebreakWinnerId: winnerId })) },
+      );
+      return { ...s, nations: { ...s.nations, ko: { ...ko, rounds } } };
+    });
+
+  const setThirdPlaceScore = (
+    field: "homeScore" | "awayScore",
+    value: number,
+  ) =>
+    store.set((s) => {
+      const tp = s.nations.ko.thirdPlace;
+      if (!tp) return s;
+      return {
+        ...s,
+        nations: {
+          ...s.nations,
+          ko: { ...s.nations.ko, thirdPlace: { ...tp, [field]: value, played: true } },
+        },
+      };
+    });
+
+  const drawGroups = () => setDrawOpen(true);
+
+  const drawSlots: RouletteSlot[] = nl.groups.flatMap((g, gi) =>
+    g.playerIds.map((_, si) => ({
+      key: `${gi}:${si}`,
+      label: `${g.name} — Vaga ${si + 1}`,
+    })),
+  );
+
+  const handleDrawComplete = (assignments: Record<string, string | null>) => {
+    store.set((s) => {
+      const groups = s.nations.groups.map((g, gi) => {
+        const playerIds = g.playerIds.map((_, si) => assignments[`${gi}:${si}`] ?? null);
+        return { ...g, playerIds, matches: generateRoundRobin(playerIds) };
+      });
+      return {
+        ...s,
+        nations: {
+          ...s.nations,
+          groups,
+          ko: { generated: false, rounds: [], thirdPlace: null },
+        },
+      };
+    });
+    toast.success("Grupos sorteados!");
+  };
+
+  const generateKO = () => {
+    store.set((s) => ({
+      ...s,
+      nations: {
+        ...s.nations,
+        ko: buildKnockoutFromGroups(
+          s.nations.groups,
+          s.nations.qualifyPerGroup,
+          s.nations.includeRoundOf16,
+          s.nations.includeThirdPlace,
+        ),
+      },
+    }));
+    toast.success("Mata-mata gerado!");
+  };
+
+  // auto-fill thirdPlace homeId/awayId from semifinal losers if both decided
+  useMemo(() => {
+    const ko = state.nations.ko;
+    if (!ko.thirdPlace) return null;
+    const semis = ko.rounds.find((r) => r.matches.length === 2);
+    if (!semis) return null;
+    const losers = semis.matches.map((m) => {
+      const w = resolveMatchWinner(m);
+      if (!w || !m.homeId || !m.awayId) return null;
+      return w === m.homeId ? m.awayId : m.homeId;
+    });
+    if (losers[0] && losers[1] &&
+        (losers[0] !== ko.thirdPlace.homeId || losers[1] !== ko.thirdPlace.awayId)) {
+      store.set((s) => ({
+        ...s,
+        nations: {
+          ...s.nations,
+          ko: {
+            ...s.nations.ko,
+            thirdPlace: {
+              ...s.nations.ko.thirdPlace!,
+              homeId: losers[0],
+              awayId: losers[1],
+            },
+          },
+        },
+      }));
+    }
+    return null;
+  }, [state.nations.ko]);
+
+  return (
+    <div className="space-y-8">
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow inline-flex items-center gap-2">
+          <Globe2 size={16} /> Identidade da competição
+        </h3>
+        <Field label="Nome da competição">
+          <IN value={nl.name} on={(v) => updateNL({ name: v })} />
+        </Field>
+        <Field label="Subtítulo">
+          <IN value={nl.subtitle} on={(v) => updateNL({ subtitle: v })} />
+        </Field>
+        <Field label="Descrição / regulamento curto">
+          <TA value={nl.description} on={(v) => updateNL({ description: v })} />
+        </Field>
+        <Field label="Critério de desempate em partidas empatadas">
+          <TA value={nl.tiebreakRule} on={(v) => updateNL({ tiebreakRule: v })} />
+        </Field>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <h3 className="font-pixel text-xs text-cyan-glow">Formato</h3>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <Field label="Quantidade de grupos">
+            <input
+              type="number"
+              min={1}
+              max={16}
+              value={nl.groupsCount}
+              onChange={(e) => {
+                const n = Math.max(1, Math.min(16, Number(e.target.value) || 1));
+                rebuildGroups(n, nl.playersPerGroup);
+              }}
+              className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Jogadores por grupo">
+            <input
+              type="number"
+              min={2}
+              max={16}
+              value={nl.playersPerGroup}
+              onChange={(e) => {
+                const n = Math.max(2, Math.min(16, Number(e.target.value) || 2));
+                rebuildGroups(nl.groupsCount, n);
+              }}
+              className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Classificados por grupo">
+            <input
+              type="number"
+              min={1}
+              max={Math.max(1, nl.playersPerGroup - 1)}
+              value={nl.qualifyPerGroup}
+              onChange={(e) =>
+                updateNL({ qualifyPerGroup: Math.max(1, Math.min(nl.playersPerGroup, Number(e.target.value) || 1)) })
+              }
+              className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+        </div>
+        <div className="flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={nl.includeRoundOf16}
+              onChange={(e) => updateNL({ includeRoundOf16: e.target.checked })}
+            />
+            <span className="font-pixel text-[10px] text-muted-foreground">Incluir Oitavas de Final</span>
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={nl.includeThirdPlace}
+              onChange={(e) => updateNL({ includeThirdPlace: e.target.checked })}
+            />
+            <span className="font-pixel text-[10px] text-muted-foreground">Disputa de 3º Lugar</span>
+          </label>
+        </div>
+        <p className="text-[10px] text-muted-foreground">
+          Alterar quantidade de grupos ou jogadores por grupo reinicia a fase de grupos e o mata-mata.
+        </p>
+      </section>
+
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <h3 className="font-pixel text-xs text-cyan-glow">Sorteio dos Grupos</h3>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={drawGroups}
+              className="font-pixel text-[10px] px-4 py-2 rounded-md bg-primary/20 text-primary inline-flex items-center gap-2 box-glow"
+            >
+              <Shuffle size={14} /> Sortear grupos (roleta)
+            </button>
+            <button
+              onClick={() => {
+                store.set((s) => ({
+                  ...s,
+                  nations: {
+                    ...s.nations,
+                    groups: s.nations.groups.map((g) => ({
+                      ...g,
+                      playerIds: g.playerIds.map(() => null),
+                      matches: generateRoundRobin(g.playerIds.map(() => null)),
+                    })),
+                    ko: { generated: false, rounds: [], thirdPlace: null },
+                  },
+                }));
+                toast.success("Grupos limpos.");
+              }}
+              className="font-pixel text-[10px] px-4 py-2 rounded-md bg-secondary text-muted-foreground inline-flex items-center gap-2"
+            >
+              <Trash2 size={14} /> Limpar grupos
+            </button>
+          </div>
+        </div>
+        <p className="text-[10px] text-muted-foreground">
+          O sorteio usa os jogadores do ranking e distribui aleatoriamente entre os grupos.
+        </p>
+      </section>
+
+      {/* Grupos */}
+      <div className="space-y-6">
+        {nl.groups.map((g) => (
+          <GroupAdminCard
+            key={g.id}
+            group={g}
+            players={players}
+            byId={byId}
+            onName={(name) => setGroupName(g.id, name)}
+            onPlayer={(idx, pid) => setGroupPlayer(g.id, idx, pid)}
+            onScore={(mid, f, v) => setMatchScore(g.id, mid, f, v)}
+            onTiebreak={(mid, w) => setMatchTiebreak(g.id, mid, w)}
+          />
+        ))}
+      </div>
+
+      {/* Mata-mata controls */}
+      <section className="rounded-xl bg-card border border-border/60 p-6 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <h3 className="font-pixel text-xs text-cyan-glow">Mata-mata</h3>
+          <button
+            onClick={generateKO}
+            className="font-pixel text-[10px] px-4 py-2 rounded-md bg-cyan-glow/20 text-cyan-glow inline-flex items-center gap-2 box-glow"
+          >
+            <Trophy size={14} /> Gerar / Regerar mata-mata
+          </button>
+        </div>
+        {!nl.ko.generated && (
+          <p className="text-xs text-muted-foreground italic">
+            Termine a fase de grupos e clique em "Gerar mata-mata" para criar o chaveamento.
+          </p>
+        )}
+        {nl.ko.generated && nl.ko.rounds.map((r, ri) => (
+          <div key={r.id} className="space-y-2">
+            <h4 className="font-pixel text-[11px] text-primary">{r.name}</h4>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {r.matches.map((m) => (
+                <KOMatchEditor
+                  key={m.id}
+                  match={m}
+                  byId={byId}
+                  onScore={(f, v) => setKoScore(ri, m.id, f, v)}
+                  onTiebreak={(w) => setKoTiebreak(ri, m.id, w)}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+        {nl.ko.generated && nl.ko.thirdPlace && (
+          <div className="space-y-2">
+            <h4 className="font-pixel text-[11px] text-yellow-300 inline-flex items-center gap-2">
+              <Trophy size={14} /> Disputa de 3º Lugar
+            </h4>
+            <KOMatchEditor
+              match={nl.ko.thirdPlace}
+              byId={byId}
+              onScore={(f, v) => setThirdPlaceScore(f, v)}
+              onTiebreak={(w) =>
+                store.set((s) => ({
+                  ...s,
+                  nations: {
+                    ...s.nations,
+                    ko: {
+                      ...s.nations.ko,
+                      thirdPlace: s.nations.ko.thirdPlace
+                        ? { ...s.nations.ko.thirdPlace, tiebreakWinnerId: w }
+                        : null,
+                    },
+                  },
+                }))
+              }
+            />
+          </div>
+        )}
+      </section>
+
+      <RouletteDraw
+        open={drawOpen}
+        onClose={() => setDrawOpen(false)}
+        title="Sorteio dos Grupos — Nations League"
+        pool={players}
+        slots={drawSlots}
+        onComplete={handleDrawComplete}
+      />
+    </div>
+  );
+}
+
+function GroupAdminCard({
+  group,
+  players,
+  byId,
+  onName,
+  onPlayer,
+  onScore,
+  onTiebreak,
+}: {
+  group: NationsGroup;
+  players: Player[];
+  byId: Map<string, Player>;
+  onName: (n: string) => void;
+  onPlayer: (idx: number, pid: string | null) => void;
+  onScore: (mid: string, field: "homeScore" | "awayScore", value: number) => void;
+  onTiebreak: (mid: string, winnerId: string | null) => void;
+}) {
+  const standings = computeStandings(group);
+  return (
+    <div className="rounded-xl bg-card border border-border/60 p-5 space-y-4 box-glow">
+      <input
+        value={group.name}
+        onChange={(e) => onName(e.target.value)}
+        className="rounded-md bg-input px-2 py-1.5 text-sm font-pixel text-primary outline-none focus:ring-1 focus:ring-primary"
+      />
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        {group.playerIds.map((pid, i) => (
+          <div key={i} className="rounded-md bg-background/40 border border-border/40 p-2">
+            <span className="font-pixel text-[10px] text-cyan-glow">Vaga {i + 1}</span>
+            <div className="mt-1">
+              <PlayerPicker value={pid} onChange={(id) => onPlayer(i, id)} players={players} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Standings preview */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="text-muted-foreground border-b border-border/40">
+              <th className="text-left font-pixel text-[10px] py-1">#</th>
+              <th className="text-left font-pixel text-[10px] py-1">Jogador</th>
+              <th className="text-center font-pixel text-[10px] py-1">J</th>
+              <th className="text-center font-pixel text-[10px] py-1">V</th>
+              <th className="text-center font-pixel text-[10px] py-1">D</th>
+              <th className="text-center font-pixel text-[10px] py-1">Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {standings.map((s, i) => {
+              const p = s.playerId ? byId.get(s.playerId) : null;
+              return (
+                <tr key={s.playerId ?? i} className="border-b border-border/20">
+                  <td className="py-1 font-pixel text-[10px]">{i + 1}</td>
+                  <td className="py-1 truncate">{p?.name ?? "—"}</td>
+                  <td className="text-center">{s.played}</td>
+                  <td className="text-center text-emerald-300">{s.wins}</td>
+                  <td className="text-center text-red-300">{s.losses}</td>
+                  <td className="text-center font-pixel text-cyan-glow">{s.points}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Match editors */}
+      <div className="space-y-2">
+        {group.matches.map((m) => (
+          <GroupMatchEditor
+            key={m.id}
+            match={m}
+            byId={byId}
+            onScore={(f, v) => onScore(m.id, f, v)}
+            onTiebreak={(w) => onTiebreak(m.id, w)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GroupMatchEditor({
+  match,
+  byId,
+  onScore,
+  onTiebreak,
+}: {
+  match: NationsMatch;
+  byId: Map<string, Player>;
+  onScore: (field: "homeScore" | "awayScore", value: number) => void;
+  onTiebreak: (winnerId: string | null) => void;
+}) {
+  const home = match.homeId ? byId.get(match.homeId) : null;
+  const away = match.awayId ? byId.get(match.awayId) : null;
+  const tie =
+    match.homeScore !== undefined &&
+    match.awayScore !== undefined &&
+    match.homeScore === match.awayScore;
+  return (
+    <div className="rounded-md bg-background/40 border border-border/40 p-2 space-y-2">
+      <div className="grid grid-cols-[1fr_60px_24px_60px_1fr] gap-2 items-center">
+        <span className="font-pixel text-[10px] truncate text-right">{home?.name ?? "?"}</span>
+        <input
+          type="number"
+          value={match.homeScore ?? ""}
+          onChange={(e) => onScore("homeScore", Number(e.target.value) || 0)}
+          className="rounded bg-input px-2 py-1 text-sm font-pixel text-center outline-none focus:ring-1 focus:ring-primary"
+        />
+        <span className="text-muted-foreground text-center">×</span>
+        <input
+          type="number"
+          value={match.awayScore ?? ""}
+          onChange={(e) => onScore("awayScore", Number(e.target.value) || 0)}
+          className="rounded bg-input px-2 py-1 text-sm font-pixel text-center outline-none focus:ring-1 focus:ring-primary"
+        />
+        <span className="font-pixel text-[10px] truncate">{away?.name ?? "?"}</span>
+      </div>
+      {tie && match.homeId && match.awayId && (
+        <div className="flex items-center gap-2">
+          <span className="font-pixel text-[10px] text-yellow-300 shrink-0">Desempate:</span>
+          <select
+            value={match.tiebreakWinnerId ?? ""}
+            onChange={(e) => onTiebreak(e.target.value || null)}
+            className="flex-1 rounded bg-input px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option value="">— escolher vencedor —</option>
+            <option value={match.homeId}>{home?.name}</option>
+            <option value={match.awayId}>{away?.name}</option>
+          </select>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function KOMatchEditor({
+  match,
+  byId,
+  onScore,
+  onTiebreak,
+}: {
+  match: NationsMatch;
+  byId: Map<string, Player>;
+  onScore: (field: "homeScore" | "awayScore", value: number) => void;
+  onTiebreak: (winnerId: string | null) => void;
+}) {
+  return (
+    <GroupMatchEditor match={match} byId={byId} onScore={onScore} onTiebreak={onTiebreak} />
+  );
+}
+
