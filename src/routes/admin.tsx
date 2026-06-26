@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Lock, LogOut, Plus, Trash2, Save, Upload, Settings as SettingsIcon, Trophy } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Lock, LogOut, Plus, Trash2, Save, Upload, Settings as SettingsIcon, Trophy, Shuffle, Globe2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/PageShell";
 import { BracketView, resolvePlayerAt } from "./ligas";
 import { PlayerPicker } from "@/components/PlayerPicker";
+import { RouletteDraw, type RouletteSlot } from "@/components/RouletteDraw";
 import {
   isAuthed, login, logout, store, useStore, matchesPerRound,
-  type Liga, type Player,
+  buildEmptyGroups, generateRoundRobin, computeStandings, resolveMatchWinner,
+  buildKnockoutFromGroups, shuffle,
+  type Liga, type Player, type NationsMatch, type NationsGroup,
 } from "@/lib/store";
 
 export const Route = createFileRoute("/admin")({
