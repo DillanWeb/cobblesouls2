@@ -85,6 +85,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             ["ranking", "Ranking"],
             ["pokemon", "Chave Pokémon"],
             ["monotype", "Chave Monotype"],
+            ["nations", "Nations League"],
             ["settings", "Configurações"],
           ] as [Tab, string][]).map(([t, label]) => (
             <button
@@ -109,6 +110,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {tab === "ranking" && <RankingEditor players={state.ranking} />}
       {tab === "pokemon" && <BracketEditor liga="pokemon" />}
       {tab === "monotype" && <BracketEditor liga="monotype" />}
+      {tab === "nations" && <NationsEditor />}
       {tab === "settings" && <SettingsEditor />}
     </PageShell>
   );
