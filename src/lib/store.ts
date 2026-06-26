@@ -29,6 +29,50 @@ export type Contributor = {
   note?: string;
 };
 
+// ===== Nations League =====
+export type NationsMatch = {
+  id: string;
+  homeId: string | null;
+  awayId: string | null;
+  homeScore?: number;
+  awayScore?: number;
+  tiebreakWinnerId?: string | null;
+  played: boolean;
+};
+
+export type NationsGroup = {
+  id: string;
+  name: string;
+  playerIds: (string | null)[];
+  matches: NationsMatch[];
+};
+
+export type NationsKoRound = {
+  id: string;
+  name: string;
+  matches: NationsMatch[];
+};
+
+export type NationsKO = {
+  generated: boolean;
+  rounds: NationsKoRound[];
+  thirdPlace: NationsMatch | null;
+};
+
+export type NationsLeague = {
+  name: string;
+  subtitle: string;
+  description: string;
+  groupsCount: number;
+  playersPerGroup: number;
+  qualifyPerGroup: number;
+  tiebreakRule: string;
+  includeRoundOf16: boolean;
+  includeThirdPlace: boolean;
+  groups: NationsGroup[];
+  ko: NationsKO;
+};
+
 export type Settings = {
   logoUrl: string;
   ranksTitle: string;
