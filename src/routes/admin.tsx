@@ -273,9 +273,12 @@ function BracketEditor({ liga }: { liga: Liga }) {
 
       {/* Round 0 — entrada de jogadores */}
       <div>
-        <h3 className="font-pixel text-[11px] text-cyan-glow mb-4">
-          1ª Rodada — Jogadores iniciais ({bracket.slots.length} slots)
-        </h3>
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <h3 className="font-pixel text-[11px] text-cyan-glow">
+            1ª Rodada — Jogadores iniciais ({bracket.slots.length} slots)
+          </h3>
+          <BracketDrawButton liga={liga} />
+        </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-2">
           {bracket.slots.map((s, i) => (
             <div key={s.id} className="rounded-md bg-card border border-border/60 p-3 box-glow">
