@@ -518,11 +518,13 @@ function normalize(parsed: any): State {
 
 // ---- Singleton in-memory store synced with Supabase ----
 const ROW_ID = "singleton";
+const CLIENT_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 let currentState: State = defaultState();
 const listeners = new Set<(s: State) => void>();
 let initialized = false;
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPush: State | null = null;
+let lastPushAt = 0;
 
 function notify() {
   for (const l of listeners) l(currentState);
@@ -543,9 +545,11 @@ async function fetchRemote(): Promise<State | null> {
 }
 
 async function pushRemote(s: State) {
+  lastPushAt = Date.now();
+  const payload = { ...(s as any), __clientId: CLIENT_ID, __ts: lastPushAt };
   const { error } = await supabase
     .from("site_state")
-    .upsert({ id: ROW_ID, data: s as any, updated_at: new Date().toISOString() });
+    .upsert({ id: ROW_ID, data: payload as any, updated_at: new Date().toISOString() });
   if (error) console.error("[store] push failed", error);
 }
 
@@ -582,7 +586,16 @@ async function ensureInit() {
       (payload) => {
         const row: any = payload.new ?? payload.old;
         if (!row || row.id !== ROW_ID) return;
-        const incoming = normalize(row.data);
+        const raw = row.data ?? {};
+        // Ignore echoes of our own writes — they can arrive after the local
+        // state has already advanced (e.g. while the user is still typing) and
+        // would otherwise reset controlled inputs and jump the caret.
+        if (raw && raw.__clientId === CLIENT_ID) return;
+        // Also ignore stragglers that arrive shortly after we pushed.
+        if (Date.now() - lastPushAt < 1500) return;
+        // Drop if pending local changes haven't been flushed yet.
+        if (pendingPush) return;
+        const incoming = normalize(raw);
         currentState = incoming;
         notify();
       },
