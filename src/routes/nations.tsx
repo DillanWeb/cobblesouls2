@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Trophy, Users, Swords, Crown, Medal } from "lucide-react";
+import { Trophy, Users, Swords, Crown, Medal, Shield } from "lucide-react";
 import {
   useStore,
   store,
@@ -12,7 +12,7 @@ import {
   type NationsKoRound,
 } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
-import arena from "@/assets/arena.jpg.asset.json";
+import arena from "@/assets/nations-trophy.png.asset.json";
 
 export const Route = createFileRoute("/nations")({
   head: () => ({
