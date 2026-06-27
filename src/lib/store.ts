@@ -67,6 +67,8 @@ export type NationsLeague = {
   playersPerGroup: number;
   qualifyPerGroup: number;
   tiebreakRule: string;
+  winPoints: number;
+  lossPoints: number;
   includeRoundOf16: boolean;
   includeThirdPlace: boolean;
   groups: NationsGroup[];
@@ -239,7 +241,11 @@ export type Standing = {
   points: number;
 };
 
-export function computeStandings(group: NationsGroup): Standing[] {
+export function computeStandings(
+  group: NationsGroup,
+  winPoints = 2,
+  lossPoints = 0,
+): Standing[] {
   const map = new Map<string, Standing>();
   for (const pid of group.playerIds) {
     if (!pid) continue;
@@ -251,8 +257,8 @@ export function computeStandings(group: NationsGroup): Standing[] {
     const loser = winner === m.homeId ? m.awayId : m.homeId;
     const w = winner ? map.get(winner) : null;
     const l = loser ? map.get(loser) : null;
-    if (w) { w.played++; w.wins++; w.points += 2; }
-    if (l) { l.played++; l.losses++; }
+    if (w) { w.played++; w.wins++; w.points += winPoints; }
+    if (l) { l.played++; l.losses++; l.points += lossPoints; }
   }
   return [...map.values()].sort(
     (a, b) => b.points - a.points || b.wins - a.wins || a.played - b.played,
@@ -439,6 +445,8 @@ const defaultNations = (): NationsLeague => {
     playersPerGroup,
     qualifyPerGroup: 2,
     tiebreakRule: "Em caso de empate na partida, faz-se uma batalha extra (melhor de 1) para decidir o vencedor.",
+    winPoints: 2,
+    lossPoints: 0,
     includeRoundOf16: false,
     includeThirdPlace: true,
     groups: buildEmptyGroups(groupsCount, playersPerGroup),
@@ -471,6 +479,8 @@ function normalizeNations(n: any): NationsLeague {
     playersPerGroup: Number(n.playersPerGroup) || def.playersPerGroup,
     qualifyPerGroup: Number(n.qualifyPerGroup) || def.qualifyPerGroup,
     tiebreakRule: typeof n.tiebreakRule === "string" ? n.tiebreakRule : def.tiebreakRule,
+    winPoints: Number.isFinite(Number(n.winPoints)) ? Number(n.winPoints) : def.winPoints,
+    lossPoints: Number.isFinite(Number(n.lossPoints)) ? Number(n.lossPoints) : def.lossPoints,
     includeRoundOf16: !!n.includeRoundOf16,
     includeThirdPlace: n.includeThirdPlace !== false,
     groups: Array.isArray(n.groups) && n.groups.length ? n.groups : def.groups,

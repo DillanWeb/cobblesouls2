@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Trophy, Users, Swords, Crown, Medal } from "lucide-react";
+import { Trophy, Users, Swords, Crown, Medal, Shield } from "lucide-react";
 import {
   useStore,
   store,
@@ -12,7 +12,7 @@ import {
   type NationsKoRound,
 } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
-import arena from "@/assets/arena.jpg.asset.json";
+import arena from "@/assets/nations-trophy.png.asset.json";
 
 export const Route = createFileRoute("/nations")({
   head: () => ({
@@ -105,7 +105,7 @@ function Overview() {
         <Info
           icon={Swords}
           label="Pontuação"
-          value="Vitória: 2 · Derrota: 0"
+          value={`Vitória: ${nl.winPoints} · Derrota: ${nl.lossPoints}`}
         />
       </div>
 
@@ -128,6 +128,24 @@ function Overview() {
           {nl.includeThirdPlace && <li>• Disputa de 3º Lugar</li>}
           <li>• Grande Final</li>
         </ul>
+      </div>
+
+      <div className="rounded-xl border border-red-400/50 bg-red-500/10 p-4 flex items-center gap-3">
+        <div className="h-9 w-9 rounded-full bg-red-500/20 border border-red-400/50 flex items-center justify-center shrink-0">
+          <Shield className="text-red-300" size={18} />
+        </div>
+        <p className="text-sm text-foreground">
+          Em nenhum dos torneios será permitido o uso de itens de cura.
+        </p>
+      </div>
+
+      <div className="rounded-xl border border-cyan-glow/50 bg-cyan-glow/5 p-4 flex items-center gap-3">
+        <div className="h-9 w-9 rounded-full bg-cyan-glow/20 border border-cyan-glow/50 flex items-center justify-center shrink-0">
+          <Trophy className="text-yellow-400" size={18} />
+        </div>
+        <p className="text-sm text-foreground">
+          <span className="font-pixel text-[10px] text-cyan-glow">OBS:</span> O torneio segue o formato competitivo oficial. Monte seu melhor time, ajuste sua estratégia e prove que você é o treinador mais forte da temporada!
+        </p>
       </div>
     </section>
   );
@@ -175,7 +193,8 @@ function GroupsView({
 }
 
 function GroupCard({ group, byId }: { group: NationsGroup; byId: Map<string, Player> }) {
-  const standings = computeStandings(group);
+  const nl = useStore().nations;
+  const standings = computeStandings(group, nl.winPoints, nl.lossPoints);
   const playerLabel = (id: string | null | undefined) => {
     if (!id) return "—";
     const p = byId.get(id);

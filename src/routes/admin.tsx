@@ -1070,6 +1070,24 @@ function NationsEditor() {
             />
           </Field>
         </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Pontos por Vitória">
+            <input
+              type="number"
+              value={nl.winPoints}
+              onChange={(e) => updateNL({ winPoints: Number(e.target.value) || 0 })}
+              className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Pontos por Derrota">
+            <input
+              type="number"
+              value={nl.lossPoints}
+              onChange={(e) => updateNL({ lossPoints: Number(e.target.value) || 0 })}
+              className="w-full rounded-md bg-input px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+        </div>
         <div className="flex flex-wrap gap-4 text-sm">
           <label className="flex items-center gap-2">
             <input
