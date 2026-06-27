@@ -193,7 +193,8 @@ function GroupsView({
 }
 
 function GroupCard({ group, byId }: { group: NationsGroup; byId: Map<string, Player> }) {
-  const standings = computeStandings(group);
+  const nl = useStore().nations;
+  const standings = computeStandings(group, nl.winPoints, nl.lossPoints);
   const playerLabel = (id: string | null | undefined) => {
     if (!id) return "—";
     const p = byId.get(id);
