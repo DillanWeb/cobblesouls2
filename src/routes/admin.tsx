@@ -1252,7 +1252,7 @@ function NationsEditor() {
         open={drawOpen}
         onClose={() => setDrawOpen(false)}
         title="Sorteio dos Grupos — Nations League"
-        pool={players}
+        pool={selectedPool}
         slots={drawSlots}
         onComplete={handleDrawComplete}
       />
