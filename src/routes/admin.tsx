@@ -950,7 +950,15 @@ function NationsEditor() {
       };
     });
 
-  const drawGroups = () => setDrawOpen(true);
+  const drawGroups = () => {
+    if (selectedPool.length < totalSlots) {
+      toast.error(
+        `Selecione pelo menos ${totalSlots} jogadores (marcados: ${selectedPool.length}).`,
+      );
+      return;
+    }
+    setDrawOpen(true);
+  };
 
   const drawSlots: RouletteSlot[] = nl.groups.flatMap((g, gi) =>
     g.playerIds.map((_, si) => ({
