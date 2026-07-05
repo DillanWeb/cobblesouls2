@@ -319,9 +319,12 @@ function Match({
   // Color sides by admin-entered match points. Higher = green, lower = red.
   let aState: "win" | "loss" | "neutral" = "neutral";
   let bState: "win" | "loss" | "neutral" = "neutral";
-  if (aPts !== undefined && bPts !== undefined && aPts !== bPts) {
-    aState = aPts > bPts ? "win" : "loss";
-    bState = bPts > aPts ? "win" : "loss";
+  const has = aPts !== undefined || bPts !== undefined;
+  const aVal = aPts ?? 0;
+  const bVal = bPts ?? 0;
+  if (has && aVal !== bVal) {
+    aState = aVal > bVal ? "win" : "loss";
+    bState = bVal > aVal ? "win" : "loss";
   }
   return (
     <div className={`rounded-md border bg-card/70 overflow-hidden box-glow ${empty ? "border-border/40" : "border-primary/40"}`}>
