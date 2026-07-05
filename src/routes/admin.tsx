@@ -804,6 +804,22 @@ function NationsEditor() {
   const players = state.ranking;
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const [drawOpen, setDrawOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const totalSlots = nl.groupsCount * nl.playersPerGroup;
+  const selectedPool = useMemo(
+    () => players.filter((p) => selectedIds.has(p.id)),
+    [players, selectedIds],
+  );
+  const toggleSel = (id: string) =>
+    setSelectedIds((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const selectAll = () => setSelectedIds(new Set(players.map((p) => p.id)));
+  const selectNone = () => setSelectedIds(new Set());
 
   const updateNL = (patch: Partial<typeof nl>) =>
     store.set((s) => ({ ...s, nations: { ...s.nations, ...patch } }));
@@ -934,7 +950,15 @@ function NationsEditor() {
       };
     });
 
-  const drawGroups = () => setDrawOpen(true);
+  const drawGroups = () => {
+    if (selectedPool.length < totalSlots) {
+      toast.error(
+        `Selecione pelo menos ${totalSlots} jogadores (marcados: ${selectedPool.length}).`,
+      );
+      return;
+    }
+    setDrawOpen(true);
+  };
 
   const drawSlots: RouletteSlot[] = nl.groups.flatMap((g, gi) =>
     g.playerIds.map((_, si) => ({
@@ -1143,9 +1167,68 @@ function NationsEditor() {
             </button>
           </div>
         </div>
-        <p className="text-[10px] text-muted-foreground">
-          O sorteio usa os jogadores do ranking e distribui aleatoriamente entre os grupos.
-        </p>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <p className="font-pixel text-[10px] text-cyan-glow">
+              Participantes da roleta
+              <span className="ml-2 text-muted-foreground">
+                ({selectedPool.length}/{totalSlots} necessários · {players.length} no ranking)
+              </span>
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={selectAll}
+                className="font-pixel text-[9px] px-3 py-1.5 rounded-md bg-secondary text-muted-foreground hover:text-primary"
+              >
+                Selecionar todos
+              </button>
+              <button
+                onClick={selectNone}
+                className="font-pixel text-[9px] px-3 py-1.5 rounded-md bg-secondary text-muted-foreground hover:text-primary"
+              >
+                Limpar seleção
+              </button>
+            </div>
+          </div>
+          {players.length === 0 ? (
+            <p className="text-[10px] text-muted-foreground italic">
+              Nenhum jogador no ranking. Adicione jogadores na aba Ranking.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-72 overflow-y-auto rounded-md border border-border/40 bg-background/40 p-3">
+              {players.map((p) => {
+                const checked = selectedIds.has(p.id);
+                return (
+                  <label
+                    key={p.id}
+                    className={`flex items-center gap-2 rounded px-2 py-1.5 cursor-pointer transition-colors ${
+                      checked
+                        ? "bg-primary/20 border border-primary/60"
+                        : "bg-background/60 border border-border/40 hover:border-primary/40"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleSel(p.id)}
+                      className="shrink-0"
+                    />
+                    <img
+                      src={store.avatar(p)}
+                      alt=""
+                      className="h-5 w-5 rounded-sm shrink-0"
+                      style={{ imageRendering: "pixelated" }}
+                    />
+                    <span className="font-pixel text-[10px] truncate">{p.name}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          <p className="text-[10px] text-muted-foreground">
+            Apenas os jogadores marcados entram na roleta e são distribuídos entre os grupos.
+          </p>
+        </div>
       </section>
 
       {/* Grupos */}
@@ -1228,7 +1311,7 @@ function NationsEditor() {
         open={drawOpen}
         onClose={() => setDrawOpen(false)}
         title="Sorteio dos Grupos — Nations League"
-        pool={players}
+        pool={selectedPool}
         slots={drawSlots}
         onComplete={handleDrawComplete}
       />
