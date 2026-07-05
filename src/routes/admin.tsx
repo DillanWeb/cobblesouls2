@@ -750,11 +750,23 @@ function BracketDrawButton({ liga }: { liga: Liga }) {
   const bracket = state.brackets[liga];
   const players = state.ranking;
   const [open, setOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const slots: RouletteSlot[] = bracket.slots.map((_, i) => ({
     key: String(i),
     label: `Slot #${i + 1}`,
   }));
+  const selectedPool = useMemo(
+    () => players.filter((p) => selectedIds.has(p.id)),
+    [players, selectedIds],
+  );
+  const toggleSel = (id: string) =>
+    setSelectedIds((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
 
   const handleComplete = (assignments: Record<string, string | null>) => {
     store.set((s) => {
@@ -775,10 +787,77 @@ function BracketDrawButton({ liga }: { liga: Liga }) {
     toast.success("1ª rodada sorteada!");
   };
 
+  const openDraw = () => {
+    if (selectedPool.length < slots.length) {
+      toast.error(
+        `Selecione pelo menos ${slots.length} jogadores (marcados: ${selectedPool.length}).`,
+      );
+      return;
+    }
+    setOpen(true);
+  };
+
   return (
-    <>
+    <div className="w-full space-y-3">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <p className="font-pixel text-[10px] text-cyan-glow">
+          Participantes da roleta
+          <span className="ml-2 text-muted-foreground">
+            ({selectedPool.length}/{slots.length} necessários · {players.length} no ranking)
+          </span>
+        </p>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setSelectedIds(new Set(players.map((p) => p.id)))}
+            className="font-pixel text-[9px] px-3 py-1.5 rounded-md bg-secondary text-muted-foreground hover:text-primary"
+          >
+            Selecionar todos
+          </button>
+          <button
+            onClick={() => setSelectedIds(new Set())}
+            className="font-pixel text-[9px] px-3 py-1.5 rounded-md bg-secondary text-muted-foreground hover:text-primary"
+          >
+            Limpar seleção
+          </button>
+        </div>
+      </div>
+      {players.length === 0 ? (
+        <p className="text-[10px] text-muted-foreground italic">
+          Nenhum jogador no ranking. Adicione jogadores na aba Ranking.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-64 overflow-y-auto rounded-md border border-border/40 bg-background/40 p-3">
+          {players.map((p) => {
+            const checked = selectedIds.has(p.id);
+            return (
+              <label
+                key={p.id}
+                className={`flex items-center gap-2 rounded px-2 py-1.5 cursor-pointer transition-colors ${
+                  checked
+                    ? "bg-primary/20 border border-primary/60"
+                    : "bg-background/60 border border-border/40 hover:border-primary/40"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleSel(p.id)}
+                  className="shrink-0"
+                />
+                <img
+                  src={store.avatar(p)}
+                  alt=""
+                  className="h-5 w-5 rounded-sm shrink-0"
+                  style={{ imageRendering: "pixelated" }}
+                />
+                <span className="font-pixel text-[10px] truncate">{p.name}</span>
+              </label>
+            );
+          })}
+        </div>
+      )}
       <button
-        onClick={() => setOpen(true)}
+        onClick={openDraw}
         className="font-pixel text-[10px] px-3 py-2 rounded-md bg-cyan-glow/20 text-cyan-glow inline-flex items-center gap-2 box-glow"
       >
         <Shuffle size={14} /> Sortear 1ª Rodada (Roleta)
@@ -787,11 +866,11 @@ function BracketDrawButton({ liga }: { liga: Liga }) {
         open={open}
         onClose={() => setOpen(false)}
         title={`Sorteio da 1ª Rodada — ${liga === "pokemon" ? "Liga Pokémon" : "Liga Monotype"}`}
-        pool={players}
+        pool={selectedPool}
         slots={slots}
         onComplete={handleComplete}
       />
-    </>
+    </div>
   );
 }
 
