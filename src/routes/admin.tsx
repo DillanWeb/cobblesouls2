@@ -381,9 +381,11 @@ function BracketEditor({ liga }: { liga: Liga }) {
                   const bKey = `${r}:${i * 2 + 1}`;
                   const aPts = bracket.matchPoints[aKey];
                   const bPts = bracket.matchPoints[bKey];
-                  const has = aPts !== undefined && bPts !== undefined;
-                  const aWins = has && aPts > bPts;
-                  const bWins = has && bPts > aPts;
+                  const has = aPts !== undefined || bPts !== undefined;
+                  const aVal = aPts ?? 0;
+                  const bVal = bPts ?? 0;
+                  const aWins = has && aVal > bVal;
+                  const bWins = has && bVal > aVal;
                   const tint = (wins: boolean, loses: boolean) =>
                     wins
                       ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-300"
