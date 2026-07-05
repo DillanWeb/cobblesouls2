@@ -804,6 +804,22 @@ function NationsEditor() {
   const players = state.ranking;
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const [drawOpen, setDrawOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const totalSlots = nl.groupsCount * nl.playersPerGroup;
+  const selectedPool = useMemo(
+    () => players.filter((p) => selectedIds.has(p.id)),
+    [players, selectedIds],
+  );
+  const toggleSel = (id: string) =>
+    setSelectedIds((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const selectAll = () => setSelectedIds(new Set(players.map((p) => p.id)));
+  const selectNone = () => setSelectedIds(new Set());
 
   const updateNL = (patch: Partial<typeof nl>) =>
     store.set((s) => ({ ...s, nations: { ...s.nations, ...patch } }));
