@@ -20,6 +20,7 @@ import {
   type Player,
 } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
+import { Reveal } from "@/components/Reveal";
 import arena from "@/assets/arena.jpg.asset.json";
 
 export const Route = createFileRoute("/ligas")({
@@ -27,6 +28,10 @@ export const Route = createFileRoute("/ligas")({
     meta: [
       { title: "Ligas — CobbleSouls" },
       { name: "description", content: "Liga Pokémon e Liga Monotype: chave do torneio e ranking." },
+      { property: "og:title", content: "Ligas Oficiais — CobbleSouls" },
+      { property: "og:description", content: "Acompanhe as chaves eliminatórias da Liga Pokémon e Liga Monotype." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LigasPage,
@@ -72,14 +77,18 @@ function LigasPage() {
 
   return (
     <main>
-      <HeroBackground image={arena.url} minHeight="min-h-[55vh]">
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:py-28 text-center flex flex-col items-center justify-center min-h-[55vh]">
-          <h1 className="font-pixel text-3xl sm:text-5xl text-primary text-glow animate-fade-up">
+      <HeroBackground image={arena.url} minHeight="min-h-[52vh]">
+        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-20 text-center flex flex-col items-center justify-center min-h-[calc(52vh-4.5rem)]">
+          <div className="soul-pill mb-4 animate-fade-up">
+            <span className="h-1.5 w-1.5 rounded-full bg-cap-red shadow-[0_0_8px_var(--cap-red)]" />
+            <span className="font-pixel text-[9px] uppercase tracking-wider text-cyan-glow">Torneios Eliminatórios</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground text-glow animate-fade-up">
             Ligas Oficiais
           </h1>
           <p
-            className="mt-5 text-base sm:text-lg text-foreground/90 max-w-2xl mx-auto animate-fade-up"
-            style={{ animationDelay: "0.2s" }}
+            className="mt-4 text-base sm:text-lg text-foreground/85 max-w-2xl mx-auto animate-fade-up"
+            style={{ animationDelay: "0.15s" }}
           >
             Enfrente os líderes e torne-se um campeão.
           </p>
@@ -87,27 +96,32 @@ function LigasPage() {
       </HeroBackground>
 
       <div className="mx-auto max-w-7xl px-4 py-12">
-        <div className="flex justify-center gap-2 mb-10 flex-wrap">
+        <div className="flex justify-center gap-3 mb-10 flex-wrap">
           {(["pokemon", "monotype"] as const).map((tt) => (
             <button
               key={tt}
               onClick={() => setTab(tt)}
-              className={`font-pixel text-[10px] px-6 py-3 rounded-md transition-all ${
-                tab === tt ? "bg-primary text-primary-foreground btn-glow" : "glass text-muted-foreground hover:text-primary"
+              className={`px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                tab === tt ? "soul-btn-primary" : "soul-btn-ghost text-muted-foreground hover:text-cyan-glow"
               }`}
             >
-              {tt === "pokemon" ? "🔴 Liga Pokémon" : "⚔️ Liga Monotype"}
+              {tt === "pokemon" ? "Liga Pokémon" : "Liga Monotype"}
             </button>
           ))}
         </div>
 
         <LigaDescription liga={tab} content={content} texts={state.settings.texts} />
 
-        <h2 className="font-pixel text-sm sm:text-base text-cyan-glow text-glow text-center mt-12 mb-8 flex items-center justify-center gap-2">
-          <Star className="text-yellow-400" size={18} /> {title}
-        </h2>
+        <div className="mt-14 mb-8 text-center">
+          <span className="font-pixel text-[9px] uppercase tracking-widest text-cyan-glow">Chave Oficial</span>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-foreground text-glow flex items-center justify-center gap-2.5">
+            <Star className="text-gold" size={22} /> {title}
+          </h2>
+        </div>
 
-        <BracketView bracket={bracket} players={players} />
+        <div className="soul-panel rounded-2xl p-5 sm:p-7">
+          <BracketView bracket={bracket} players={players} />
+        </div>
       </div>
     </main>
   );
@@ -126,50 +140,52 @@ function LigaDescription({
   const note = liga === "pokemon" ? texts.ligaPokemonNote : texts.ligaMonotypeNote;
   return (
     <section className="max-w-6xl mx-auto space-y-6">
-      <header className="text-center space-y-2">
-        <h2 className="font-pixel text-base sm:text-lg text-primary text-glow">
+      <header className="text-center space-y-1.5">
+        <span className="font-pixel text-[9px] uppercase tracking-widest text-cyan-glow">
           Explicação de Como Funciona
-        </h2>
-        <p className="font-pixel text-sm sm:text-base text-foreground">
+        </span>
+        <h2 className="text-2xl sm:text-3xl font-bold text-foreground text-glow">
           {liga === "pokemon" ? "Liga Pokémon" : "Liga Monotype"}
-        </p>
+        </h2>
       </header>
 
-      <div className="grid lg:grid-cols-[1.5fr_1fr] gap-4">
-        <article className="rounded-xl border border-border/60 bg-card/70 p-6 box-glow flex items-start gap-4">
-          <div className="rounded-md bg-primary/15 p-3 shrink-0">
-            <Swords className="text-cyan-glow" size={24} />
-          </div>
-          <div>
-            <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow mb-3">{content.aboutTitle}</h3>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
-              {aboutText}
-            </p>
-          </div>
-        </article>
-
-        <article className="rounded-xl border border-border/60 bg-card/70 p-6 box-glow">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="rounded-md bg-primary/15 p-3">
-              <Shield className="text-cyan-glow" size={22} />
+      <Reveal>
+        <div className="grid lg:grid-cols-[1.45fr_1fr] gap-5">
+          <article className="soul-panel rounded-2xl p-6 sm:p-7 flex items-start gap-4">
+            <div className="rounded-xl bg-primary/20 border border-cyan-glow/30 p-3 shrink-0">
+              <Swords className="text-cyan-glow" size={22} />
             </div>
-            <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow">Regras Principais</h3>
-          </div>
-          <ul className="space-y-3">
-            {(liga === "pokemon" ? texts.ligaPokemonRules : texts.ligaMonotypeRules)
-              .split("\n").map((l) => l.trim()).filter(Boolean).map((rule: string) => (
-                <li key={rule} className="flex gap-3 text-sm sm:text-base text-muted-foreground">
-                  <Users className="text-primary shrink-0 mt-0.5" size={16} />
-                  <span>{rule}</span>
-                </li>
-              ))}
-          </ul>
-        </article>
-      </div>
+            <div>
+              <h3 className="text-lg font-bold text-cyan-glow mb-2.5">{content.aboutTitle}</h3>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
+                {aboutText}
+              </p>
+            </div>
+          </article>
+
+          <article className="soul-panel rounded-2xl p-6 sm:p-7">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="rounded-xl bg-primary/20 border border-cyan-glow/30 p-2.5">
+                <Shield className="text-cyan-glow" size={20} />
+              </div>
+              <h3 className="text-lg font-bold text-cyan-glow">Regras Principais</h3>
+            </div>
+            <ul className="space-y-2.5">
+              {(liga === "pokemon" ? texts.ligaPokemonRules : texts.ligaMonotypeRules)
+                .split("\n").map((l) => l.trim()).filter(Boolean).map((rule: string) => (
+                  <li key={rule} className="flex gap-2.5 text-sm text-muted-foreground leading-relaxed">
+                    <Users className="text-cyan-glow shrink-0 mt-0.5" size={16} />
+                    <span>{rule}</span>
+                  </li>
+                ))}
+            </ul>
+          </article>
+        </div>
+      </Reveal>
 
       {liga === "monotype" && (
-        <div className="rounded-xl border border-cyan-glow/40 bg-card/70 p-5 box-glow flex items-start gap-4">
-          <div className="rounded-md bg-primary/15 p-3 shrink-0">
+        <div className="soul-panel rounded-2xl border-cyan-glow/45 p-5 sm:p-6 flex items-start gap-4">
+          <div className="rounded-xl bg-primary/20 border border-cyan-glow/35 p-3 shrink-0">
             <Sparkles className="text-cyan-glow" size={22} />
           </div>
           <p className="text-sm sm:text-base text-foreground leading-relaxed whitespace-pre-line">
@@ -178,33 +194,37 @@ function LigaDescription({
         </div>
       )}
 
-      <div className="rounded-xl border border-border/60 bg-card/70 p-5 box-glow">
-        <h3 className="font-pixel text-[11px] sm:text-xs text-cyan-glow text-center mb-5">Como Funciona</h3>
-        <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
-          {content.steps.map((step: { icon: typeof Key; title: string; text: string }) => (
-            <article key={step.title} className="rounded-md border border-border/50 bg-background/40 p-4 h-full">
-              <div className="flex items-center gap-2 mb-3">
-                <step.icon className="text-cyan-glow" size={18} />
-                <h4 className="font-pixel text-[10px] text-primary leading-snug">{step.title}</h4>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">{step.text}</p>
-            </article>
-          ))}
+      <Reveal>
+        <div className="soul-panel rounded-2xl p-6">
+          <h3 className="font-pixel text-[10px] uppercase tracking-widest text-cyan-glow text-center mb-5">
+            Jornada da Temporada
+          </h3>
+          <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-3.5">
+            {content.steps.map((step: { icon: typeof Key; title: string; text: string }) => (
+              <article key={step.title} className="rounded-xl glass p-4 h-full hover-lift">
+                <div className="flex items-center gap-2 mb-2.5">
+                  <step.icon className="text-cyan-glow shrink-0" size={17} />
+                  <h4 className="text-sm font-bold text-foreground leading-snug">{step.title}</h4>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">{step.text}</p>
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
+      </Reveal>
 
-      <div className="rounded-xl border border-red-500/50 bg-red-500/10 p-5 box-glow flex items-start gap-4">
-        <div className="rounded-full bg-red-500/20 p-3 shrink-0">
-          <Shield className="text-red-400" size={22} />
+      <div className="rounded-2xl border border-cap-red/45 bg-cap-red/10 p-5 flex items-start gap-4">
+        <div className="rounded-xl bg-cap-red/20 border border-cap-red/40 p-2.5 shrink-0">
+          <Shield className="text-cap-red" size={20} />
         </div>
-        <p className="text-sm sm:text-base text-red-200 leading-relaxed whitespace-pre-line">
+        <p className="text-sm sm:text-base text-foreground leading-relaxed whitespace-pre-line">
           {texts.ligasHealWarning}
         </p>
       </div>
 
-      <div className="rounded-xl border border-primary/40 bg-card/80 p-5 box-glow flex items-start gap-4">
-        <div className="rounded-full bg-primary/15 p-3 shrink-0">
-          <Trophy className="text-yellow-400" size={22} />
+      <div className="soul-panel rounded-2xl border-cyan-glow/35 p-5 flex items-start gap-4">
+        <div className="rounded-xl bg-gold/15 border border-gold/40 p-2.5 shrink-0">
+          <Trophy className="text-gold" size={20} />
         </div>
         <p className="text-sm sm:text-base text-foreground leading-relaxed whitespace-pre-line">{note}</p>
       </div>
@@ -285,20 +305,20 @@ export function BracketView({
 
 function ChampionCard({ player }: { player: Player | null }) {
   return (
-    <div className="my-auto rounded-lg border-2 border-yellow-400/60 bg-gradient-to-br from-yellow-500/30 to-yellow-500/5 p-4 text-center box-glow flex flex-col items-center justify-center h-full min-h-[120px] gap-2">
-      <Trophy className="text-yellow-400" />
+    <div className="my-auto rounded-xl border-2 border-gold/65 bg-gradient-to-br from-gold/25 via-gold/10 to-card/70 p-4 text-center box-glow flex flex-col items-center justify-center h-full min-h-[124px] gap-2">
+      <Trophy className="text-gold" />
       {player ? (
         <>
           <img
             src={store.avatar(player)}
             alt={player.name}
-            className="h-10 w-10 rounded-sm"
+            className="h-11 w-11 rounded-md pixel-border"
             style={{ imageRendering: "pixelated" }}
           />
-          <span className="font-pixel text-[10px] text-yellow-300">{player.name}</span>
+          <span className="font-pixel text-[10px] text-gold">{player.name}</span>
         </>
       ) : (
-        <span className="font-pixel text-[10px] text-yellow-300">?</span>
+        <span className="font-pixel text-[10px] text-gold">?</span>
       )}
     </div>
   );
@@ -349,9 +369,9 @@ function Side({
   }
   const tint =
     state === "win"
-      ? "bg-emerald-500/15 text-emerald-300 border-l-2 border-emerald-400"
+      ? "bg-win/15 text-win border-l-2 border-win"
       : state === "loss"
-        ? "bg-red-500/10 text-red-300 border-l-2 border-red-400"
+        ? "bg-loss/12 text-loss border-l-2 border-loss"
         : "text-foreground";
   return (
     <div className={`px-3 py-2 text-xs font-pixel truncate flex items-center gap-2 ${tint}`}>
@@ -365,7 +385,7 @@ function Side({
       {pts !== undefined && (
         <span
           className={`text-[10px] ${
-            state === "win" ? "text-emerald-400" : state === "loss" ? "text-red-400" : "text-cyan-glow"
+            state === "win" ? "text-win" : state === "loss" ? "text-loss" : "text-cyan-glow"
           }`}
         >
           {pts}

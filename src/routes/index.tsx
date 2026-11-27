@@ -1,18 +1,44 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Copy, Check, MessageCircle, Sparkles, Trophy, Scroll, Info, Heart, Bell, Play } from "lucide-react";
+import {
+  Copy,
+  Check,
+  MessageCircle,
+  Play,
+  Compass,
+  ChevronDown,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
+import {
+  PresentationSection,
+  UniverseSection,
+  FeaturesSection,
+  HighlightsSection,
+  CommunitySection,
+  StartStepsSection,
+  FinalCtaSection,
+} from "@/components/HomeSections";
 import coliseum from "@/assets/coliseum.jpg.asset.json";
+import emblem from "@/assets/cobblesouls-emblem.webp.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "CobbleSouls — Servidor Pokémon Minecraft" },
-      { name: "description", content: "Servidor brasileiro de Cobblemon. Ligas, ranks e modpack pronto pra jogar." },
-      { property: "og:title", content: "CobbleSouls" },
-      { property: "og:description", content: "Servidor brasileiro de Cobblemon com ligas e ranks." },
+      { title: "CobbleSouls — Servidor Brasileiro de Cobblemon" },
+      {
+        name: "description",
+        content:
+          "Entre no universo CobbleSouls: servidor brasileiro de Cobblemon com ligas oficiais, Nations League, ranking ao vivo e modpack pronto para jogar.",
+      },
+      { property: "og:title", content: "CobbleSouls — Servidor Brasileiro de Cobblemon" },
+      {
+        property: "og:description",
+        content: "Minecraft + Pokémon + Energia Espiritual. Ligas, Nations League, Ranks e Modpack oficial.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,
@@ -20,105 +46,134 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const [copied, setCopied] = useState(false);
-  const { settings } = useStore();
-  const t = settings.texts;
-  const serverIp = settings.serverIp || "play.cobblesouls.com.br";
+  const state = useStore();
+  const t = state.settings.texts;
+  const serverIp = state.settings.serverIp || "play.cobblesouls.com.br";
+
   const copyIp = async () => {
     try {
       await navigator.clipboard.writeText(serverIp);
       setCopied(true);
       toast.success("IP copiado!", { description: serverIp });
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 2200);
     } catch {
-      toast.error("Não foi possível copiar");
+      toast.error("Não foi possível copiar o IP");
     }
   };
 
-  const cards = [
-    { to: "/como-funciona", icon: Info, title: t.homeCardComoFuncionaTitle, desc: t.homeCardComoFuncionaDesc },
-    { to: "/sobre", icon: Heart, title: t.homeCardSobreTitle, desc: t.homeCardSobreDesc },
-    { to: "/modpack", icon: Sparkles, title: t.homeCardModpackTitle, desc: t.homeCardModpackDesc },
-    { to: "/regras", icon: Scroll, title: t.homeCardRegrasTitle, desc: t.homeCardRegrasDesc },
-    { to: "/ranks", icon: Trophy, title: t.homeCardRanksTitle, desc: t.homeCardRanksDesc },
-    { to: "/ligas", icon: Trophy, title: t.homeCardLigasTitle, desc: t.homeCardLigasDesc },
-  ] as const;
-
   return (
     <main>
-      <HeroBackground image={coliseum.url} minHeight="min-h-[90vh]">
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:py-28 text-center flex flex-col items-center justify-center min-h-[90vh]">
+      {/* HERO SECTION */}
+      <HeroBackground image={coliseum.url} minHeight="min-h-[96vh]">
+        <div className="relative mx-auto flex min-h-[calc(96vh-4.5rem)] max-w-6xl flex-col items-center justify-center px-4 py-12 text-center sm:py-16">
+          <div className="soul-pill mb-5 animate-fade-up">
+            <span className="h-2 w-2 rounded-full bg-cap-red shadow-[0_0_10px_var(--cap-red)]" />
+            <span className="font-pixel text-[9px] uppercase tracking-widest text-cyan-glow">
+              Universo Cobblemon · Temporada Oficial
+            </span>
+          </div>
+
           <img
-            src={settings.logoUrl}
-            alt="CobbleSouls"
-            className="mx-auto h-40 w-40 sm:h-52 sm:w-52 rounded-full animate-float animate-pulse-glow animate-fade-in-slow"
+            src={emblem.url}
+            alt="CobbleSouls — Mascote Alma Azul"
+            className="mx-auto w-full max-w-[330px] sm:max-w-[460px] lg:max-w-[520px] h-auto animate-float animate-pulse-glow select-none"
           />
+
           <h1
-            className="mt-8 font-pixel text-3xl sm:text-5xl text-primary text-glow animate-fade-up"
-            style={{ animationDelay: "0.15s" }}
+            className="mt-4 text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-foreground text-glow animate-fade-up"
+            style={{ animationDelay: "0.12s" }}
           >
             {t.homeHeroTitle}
           </h1>
+
           <p
-            className="mt-5 text-base sm:text-lg text-foreground/90 max-w-2xl mx-auto whitespace-pre-line animate-fade-up"
-            style={{ animationDelay: "0.35s" }}
+            className="mt-4 max-w-2xl text-base sm:text-lg text-foreground/85 leading-relaxed whitespace-pre-line animate-fade-up"
+            style={{ animationDelay: "0.24s" }}
           >
             {t.homeHeroSubtitle}
           </p>
 
+          {/* Copyable Server IP bar */}
+          <button
+            onClick={copyIp}
+            className="mt-7 group inline-flex items-center gap-3 rounded-xl glass-strong px-5 py-2.5 text-sm transition-all hover:border-cyan-glow/70 cursor-pointer animate-fade-up"
+            style={{ animationDelay: "0.32s" }}
+            title="Clique para copiar o IP do servidor"
+          >
+            <span className="font-pixel text-[9px] uppercase text-muted-foreground">IP</span>
+            <span className="h-4 w-px bg-primary/35" />
+            <span className="font-mono text-base sm:text-lg font-semibold text-cyan-glow text-glow-cyan">
+              {serverIp}
+            </span>
+            {copied ? (
+              <Check size={17} className="text-win" />
+            ) : (
+              <Copy size={16} className="text-primary transition-transform group-hover:scale-110" />
+            )}
+          </button>
+
+          {/* 3 Main Action Buttons */}
           <div
-            className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up"
-            style={{ animationDelay: "0.55s" }}
+            className="mt-7 flex w-full max-w-2xl flex-col sm:flex-row items-center justify-center gap-3.5 animate-fade-up"
+            style={{ animationDelay: "0.42s" }}
           >
             <button
               onClick={copyIp}
-              className="group inline-flex items-center gap-3 rounded-md glass-strong px-6 py-4 btn-glow"
+              className="soul-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl px-7 py-4 text-sm font-bold uppercase tracking-wider cursor-pointer"
             >
-              <Play size={18} className="text-cyan-glow" />
-              <span className="font-pixel text-[10px] text-muted-foreground">{"\n"}</span>
-              <span className="font-mono text-base sm:text-lg text-cyan-glow text-glow">{serverIp}</span>
-              {copied ? <Check size={18} className="text-green-400" /> : <Copy size={18} className="text-primary group-hover:scale-110 transition-transform" />}
+              {copied ? <Check size={18} /> : <Play size={18} className="fill-current" />}
+              <span>{copied ? "IP Copiado!" : "Jogar Agora"}</span>
             </button>
+
+            <Link
+              to="/como-funciona"
+              className="soul-btn-ghost w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-4 text-sm font-bold uppercase tracking-wider"
+            >
+              <Compass size={18} className="text-cyan-glow" />
+              <span>Conhecer o Servidor</span>
+            </Link>
+
             <a
               href={t.homeDiscordUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-3 rounded-md bg-[#5865F2] px-6 py-4 text-white font-pixel text-[11px] hover:bg-[#4752c4] transition-colors btn-glow"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-discord px-6 py-4 text-sm font-bold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 btn-glow"
             >
-              <MessageCircle size={20} /> Entrar no Discord
+              <MessageCircle size={18} />
+              <span>Entrar no Discord</span>
             </a>
           </div>
+
+          <a
+            href="#apresentacao"
+            className="mt-10 inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-cyan-glow"
+          >
+            <span>Explorar o universo</span>
+            <ChevronDown size={16} className="animate-bounce" />
+          </a>
         </div>
       </HeroBackground>
 
-      {t.newsEnabled && t.newsBody && (
-        <section className="mx-auto max-w-5xl px-4 -mt-10 relative z-10">
-          <div className="rounded-xl glass-strong p-5 flex items-start gap-4 animate-fade-up">
-            <div className="rounded-md bg-primary/20 p-3 shrink-0"><Bell className="text-cyan-glow" size={22} /></div>
-            <div>
-              <h2 className="font-pixel text-[11px] text-cyan-glow mb-2">{t.newsTitle}</h2>
-              <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">{t.newsBody}</p>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* 1. Apresentação do CobbleSouls */}
+      <PresentationSection />
 
-      <section className="mx-auto max-w-7xl px-4 py-20">
-        <h2 className="font-pixel text-xl text-center text-primary text-glow mb-12">{t.homeExploreTitle}</h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {cards.map((c, i) => (
-            <Link
-              key={c.to}
-              to={c.to}
-              className="group rounded-lg glass-strong p-6 hover-lift animate-fade-up"
-              style={{ animationDelay: `${i * 0.08}s` }}
-            >
-              <c.icon className="text-cyan-glow mb-4 group-hover:scale-110 transition-transform" size={32} />
-              <h3 className="font-pixel text-xs text-primary mb-2">{c.title}</h3>
-              <p className="text-sm text-muted-foreground">{c.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* 2. Conheça o Universo do Servidor */}
+      <UniverseSection />
+
+      {/* 3. Principais Funcionalidades */}
+      <FeaturesSection />
+
+      {/* 4. Destaques e Novidades */}
+      <HighlightsSection />
+
+      {/* 5. Comunidade */}
+      <CommunitySection />
+
+      {/* 6. Como Começar a Jogar */}
+      <StartStepsSection serverIp={serverIp} copied={copied} onCopyIp={copyIp} />
+
+      {/* 7. Chamada Final */}
+      <FinalCtaSection serverIp={serverIp} copied={copied} onCopyIp={copyIp} />
     </main>
   );
 }

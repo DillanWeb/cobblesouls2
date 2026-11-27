@@ -84,11 +84,11 @@ export function RouletteDraw({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-surface-deep/85 backdrop-blur-md p-4"
       onClick={() => !running && onClose()}
     >
       <div
-        className="w-full max-w-2xl rounded-xl bg-card border border-primary/40 box-glow p-6 space-y-4"
+        className="w-full max-w-2xl rounded-2xl soul-panel soul-hud-frame p-6 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -106,7 +106,7 @@ export function RouletteDraw({
         </div>
 
         {!canRun && (
-          <p className="text-xs text-red-300 bg-red-500/10 border border-red-500/40 rounded-md px-3 py-2">
+          <p className="text-xs text-loss bg-loss/10 border border-loss/40 rounded-lg px-3 py-2">
             Jogadores insuficientes no ranking. Necessário {slots.length}, disponível {pool.length}.
           </p>
         )}
@@ -161,7 +161,7 @@ export function RouletteDraw({
                   isActive
                     ? "bg-primary/20 border border-primary/60"
                     : player
-                      ? "bg-emerald-500/10 border border-emerald-500/30"
+                      ? "bg-win/10 border border-win/35"
                       : "bg-background/40 border border-border/40"
                 }`}
               >

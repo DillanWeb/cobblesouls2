@@ -44,18 +44,20 @@ function LoginForm({ onOk }: { onOk: () => void }) {
     }
   };
   return (
-    <PageShell title="Admin" subtitle="Área restrita.">
-      <form onSubmit={submit} className="mx-auto max-w-sm rounded-xl bg-card border border-border/60 p-8 box-glow space-y-4">
-        <Lock className="mx-auto text-cyan-glow" size={36} />
+    <PageShell eyebrow="Área Restrita" title="Admin" subtitle="Acesso exclusivo para gerenciamento do CobbleSouls.">
+      <form onSubmit={submit} className="mx-auto max-w-sm rounded-2xl soul-panel soul-hud-frame p-8 space-y-4">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/20 border border-cyan-glow/35">
+          <Lock className="text-cyan-glow" size={26} />
+        </div>
         <div>
           <label className="font-pixel text-[10px] text-cyan-glow">Login</label>
-          <input value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" className="mt-2 w-full rounded-md bg-input px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary" />
+          <input value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" className="mt-2 w-full rounded-lg border border-border/60 bg-input px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary" />
         </div>
         <div>
           <label className="font-pixel text-[10px] text-cyan-glow">Senha</label>
-          <input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" className="mt-2 w-full rounded-md bg-input px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary" />
+          <input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" className="mt-2 w-full rounded-lg border border-border/60 bg-input px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary" />
         </div>
-        <button disabled={busy} className="w-full rounded-md bg-primary text-primary-foreground font-pixel text-[10px] py-3 hover:bg-cyan-glow transition-colors disabled:opacity-60">
+        <button disabled={busy} className="w-full soul-btn-primary rounded-xl py-3 text-xs font-bold uppercase tracking-wider disabled:opacity-60 cursor-pointer">
           {busy ? "VERIFICANDO..." : "ENTRAR"}
         </button>
         <p className="text-[10px] text-muted-foreground text-center">
@@ -78,8 +80,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   };
 
   return (
-    <PageShell title="Painel Admin" subtitle="Edite ranking, chaves, textos e logo do site.">
-      <div className="flex justify-between flex-wrap gap-3 mb-6">
+    <PageShell eyebrow="Gerenciamento" title="Painel Admin" subtitle="Edite ranking, chaves, textos e logo do site em tempo real.">
+      <div className="soul-panel rounded-2xl p-4 flex justify-between flex-wrap gap-3 mb-6">
         <div className="flex gap-2 flex-wrap">
           {([
             ["ranking", "Ranking"],
@@ -91,17 +93,17 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`font-pixel text-[10px] px-4 py-2 rounded-md ${tab === t ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-primary"}`}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wide transition-all cursor-pointer ${tab === t ? "soul-btn-primary" : "soul-btn-ghost text-muted-foreground hover:text-cyan-glow"}`}
             >
               {label}
             </button>
           ))}
         </div>
         <div className="flex gap-2">
-          <button onClick={saveAll} className="font-pixel text-[10px] px-4 py-2 rounded-md bg-cyan-glow/20 text-cyan-glow inline-flex items-center gap-2 box-glow">
+          <button onClick={saveAll} className="soul-btn-ghost px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wide text-cyan-glow inline-flex items-center gap-2 cursor-pointer">
             <Save size={14} /> Salvar tudo
           </button>
-          <button onClick={onLogout} className="font-pixel text-[10px] px-4 py-2 rounded-md bg-destructive/80 text-white inline-flex items-center gap-2">
+          <button onClick={onLogout} className="px-4 py-2.5 rounded-xl bg-destructive/85 hover:bg-destructive text-destructive-foreground text-xs font-bold uppercase tracking-wide inline-flex items-center gap-2 transition-colors cursor-pointer">
             <LogOut size={14} /> Sair
           </button>
         </div>

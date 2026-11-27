@@ -12,23 +12,24 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Navbar } from "../components/Navbar";
+import { Footer } from "../components/Footer";
 import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+      <div className="soul-panel max-w-md rounded-2xl p-8 text-center">
+        <h1 className="font-pixel text-5xl text-cyan-glow text-glow">404</h1>
+        <h2 className="mt-4 text-xl font-bold text-foreground">Página não encontrada</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          Este portal não existe ou foi movido para outra dimensão.
         </p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="soul-btn-primary inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold"
           >
-            Go home
+            Voltar ao Início
           </Link>
         </div>
       </div>
@@ -45,12 +46,12 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+      <div className="soul-panel max-w-md rounded-2xl p-8 text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          Não foi possível carregar esta página
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Algo deu errado por aqui. Você pode tentar novamente ou voltar ao início.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -58,15 +59,15 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="soul-btn-primary inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold"
           >
-            Try again
+            Tentar novamente
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="soul-btn-ghost inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold"
           >
-            Go home
+            Voltar ao Início
           </a>
         </div>
       </div>
@@ -79,26 +80,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CobbleSouls" },
-      { name: "description", content: "Cobblemon Server Website" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "CobbleSouls" },
-      { property: "og:description", content: "Cobblemon Server Website" },
+      { title: "CobbleSouls — Servidor Brasileiro de Cobblemon" },
+      { name: "description", content: "Entre no universo CobbleSouls: servidor brasileiro de Cobblemon com ligas oficiais, Nations League, ranking em tempo real e modpack pronto." },
+      { property: "og:title", content: "CobbleSouls — Servidor Brasileiro de Cobblemon" },
+      { property: "og:description", content: "Servidor brasileiro de Cobblemon com ligas competitivas, Nations League, ranking e modpack oficial." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "CobbleSouls" },
-      { name: "twitter:description", content: "Cobblemon Server Website" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/xmdiTIWaYcNJuqSfB7kYXWJ4JV02/social-images/social-1782072756248-2.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/xmdiTIWaYcNJuqSfB7kYXWJ4JV02/social-images/social-1782072756248-2.webp" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "CobbleSouls — Servidor Brasileiro de Cobblemon" },
+      { name: "twitter:description", content: "Servidor brasileiro de Cobblemon com ligas competitivas, Nations League, ranking e modpack oficial." },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;500;600;700&family=Press+Start+2P&display=swap",
       },
     ],
   }),
@@ -128,11 +126,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Navbar />
-      <Outlet />
-      <footer className="border-t border-border/40 mt-16 py-8 text-center text-xs text-muted-foreground font-pixel">
-        CobbleSouls © {new Date().getFullYear()}
-      </footer>
+      <div className="flex min-h-screen flex-col">
+        <Navbar />
+        <div className="flex-1 animate-page-enter">
+          <Outlet />
+        </div>
+        <Footer />
+      </div>
       <Toaster />
     </QueryClientProvider>
   );

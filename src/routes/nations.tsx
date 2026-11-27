@@ -12,6 +12,7 @@ import {
   type NationsKoRound,
 } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
+import { Reveal } from "@/components/Reveal";
 import arena from "@/assets/nations-trophy.png.asset.json";
 
 export const Route = createFileRoute("/nations")({
@@ -23,6 +24,10 @@ export const Route = createFileRoute("/nations")({
         content:
           "CobbleSouls Nations League — fase de grupos, mata-mata e grande final, inspirada na Copa do Mundo.",
       },
+      { property: "og:title", content: "Nations League — CobbleSouls" },
+      { property: "og:description", content: "Fase de grupos, classificação automática e mata-mata oficial do CobbleSouls." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: NationsPage,
@@ -39,14 +44,18 @@ function NationsPage() {
 
   return (
     <main>
-      <HeroBackground image={arena.url} minHeight="min-h-[55vh]">
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:py-28 text-center flex flex-col items-center justify-center min-h-[55vh]">
-          <h1 className="font-pixel text-3xl sm:text-5xl text-primary text-glow animate-fade-up">
+      <HeroBackground image={arena.url} minHeight="min-h-[52vh]">
+        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-20 text-center flex flex-col items-center justify-center min-h-[calc(52vh-4.5rem)]">
+          <div className="soul-pill mb-4 animate-fade-up">
+            <span className="h-1.5 w-1.5 rounded-full bg-cap-red shadow-[0_0_8px_var(--cap-red)]" />
+            <span className="font-pixel text-[9px] uppercase tracking-wider text-cyan-glow">Torneio Internacional</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground text-glow animate-fade-up">
             {nl.name}
           </h1>
           <p
-            className="mt-5 text-base sm:text-lg text-foreground/90 max-w-2xl mx-auto animate-fade-up"
-            style={{ animationDelay: "0.2s" }}
+            className="mt-4 text-base sm:text-lg text-foreground/85 max-w-2xl mx-auto animate-fade-up"
+            style={{ animationDelay: "0.15s" }}
           >
             {nl.subtitle}
           </p>
@@ -54,7 +63,7 @@ function NationsPage() {
       </HeroBackground>
 
       <div className="mx-auto max-w-7xl px-4 py-12">
-        <div className="flex justify-center gap-2 mb-10 flex-wrap">
+        <div className="flex justify-center gap-3 mb-10 flex-wrap">
           {(
             [
               ["overview", "Visão Geral"],
@@ -65,10 +74,8 @@ function NationsPage() {
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`font-pixel text-[10px] px-6 py-3 rounded-md transition-all ${
-                tab === t
-                  ? "bg-primary text-primary-foreground btn-glow"
-                  : "glass text-muted-foreground hover:text-primary"
+              className={`px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                tab === t ? "soul-btn-primary" : "soul-btn-ghost text-muted-foreground hover:text-cyan-glow"
               }`}
             >
               {label}
@@ -89,14 +96,16 @@ function Overview() {
   const nl = state.nations;
   return (
     <section className="max-w-5xl mx-auto space-y-6">
-      <div className="rounded-xl border border-border/60 bg-card/70 p-6 box-glow">
-        <h2 className="font-pixel text-sm text-cyan-glow text-glow mb-3 inline-flex items-center gap-2">
-          <Trophy className="text-yellow-400" size={18} /> Sobre a competição
-        </h2>
-        <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-          {nl.description}
-        </p>
-      </div>
+      <Reveal>
+        <div className="soul-panel soul-hud-frame rounded-2xl p-6 sm:p-7">
+          <h2 className="text-xl font-bold text-cyan-glow mb-3 inline-flex items-center gap-2.5">
+            <Trophy className="text-gold" size={20} /> Sobre a competição
+          </h2>
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
+            {nl.description}
+          </p>
+        </div>
+      </Reveal>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Info icon={Users} label="Grupos" value={String(nl.groupsCount)} />
@@ -109,17 +118,17 @@ function Overview() {
         />
       </div>
 
-      <div className="rounded-xl border border-cyan-glow/40 bg-card/70 p-5 box-glow">
-        <h3 className="font-pixel text-[11px] text-cyan-glow mb-2 inline-flex items-center gap-2">
-          <Swords size={16} /> Critério de Desempate
+      <div className="soul-panel rounded-2xl border-cyan-glow/40 p-6">
+        <h3 className="text-base font-bold text-cyan-glow mb-2 inline-flex items-center gap-2">
+          <Swords size={18} /> Critério de Desempate
         </h3>
         <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">
           {nl.tiebreakRule}
         </p>
       </div>
 
-      <div className="rounded-xl border border-border/60 bg-card/70 p-5 box-glow">
-        <h3 className="font-pixel text-[11px] text-cyan-glow mb-3">Formato</h3>
+      <div className="soul-panel rounded-2xl p-6">
+        <h3 className="text-base font-bold text-cyan-glow mb-3">Formato</h3>
         <ul className="grid sm:grid-cols-2 gap-2 text-sm text-muted-foreground">
           <li>• Fase de Grupos (round-robin)</li>
           {nl.includeRoundOf16 && <li>• Oitavas de Final</li>}
@@ -130,18 +139,18 @@ function Overview() {
         </ul>
       </div>
 
-      <div className="rounded-xl border border-red-400/50 bg-red-500/10 p-4 flex items-center gap-3">
-        <div className="h-9 w-9 rounded-full bg-red-500/20 border border-red-400/50 flex items-center justify-center shrink-0">
-          <Shield className="text-red-300" size={18} />
+      <div className="rounded-2xl border border-cap-red/45 bg-cap-red/10 p-5 flex items-center gap-3.5">
+        <div className="h-10 w-10 rounded-xl bg-cap-red/20 border border-cap-red/45 flex items-center justify-center shrink-0">
+          <Shield className="text-cap-red" size={18} />
         </div>
         <p className="text-sm text-foreground">
           Em nenhum dos torneios será permitido o uso de itens de cura.
         </p>
       </div>
 
-      <div className="rounded-xl border border-cyan-glow/50 bg-cyan-glow/5 p-4 flex items-center gap-3">
-        <div className="h-9 w-9 rounded-full bg-cyan-glow/20 border border-cyan-glow/50 flex items-center justify-center shrink-0">
-          <Trophy className="text-yellow-400" size={18} />
+      <div className="soul-panel rounded-2xl border-cyan-glow/40 p-5 flex items-center gap-3.5">
+        <div className="h-10 w-10 rounded-xl bg-gold/15 border border-gold/40 flex items-center justify-center shrink-0">
+          <Trophy className="text-gold" size={18} />
         </div>
         <p className="text-sm text-foreground">
           <span className="font-pixel text-[10px] text-cyan-glow">OBS:</span> O torneio segue o formato competitivo oficial. Monte seu melhor time, ajuste sua estratégia e prove que você é o treinador mais forte da temporada!
@@ -161,10 +170,10 @@ function Info({
   value: string;
 }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-card/70 p-4 box-glow text-center">
-      <Icon className="mx-auto text-cyan-glow mb-2" size={20} />
-      <p className="font-pixel text-[10px] text-muted-foreground">{label}</p>
-      <p className="font-pixel text-xs text-primary mt-1">{value}</p>
+    <div className="soul-card rounded-2xl p-5 text-center">
+      <Icon className="mx-auto text-cyan-glow mb-2.5" size={22} />
+      <p className="font-pixel text-[9px] uppercase text-muted-foreground">{label}</p>
+      <p className="text-base font-bold text-foreground mt-1.5">{value}</p>
     </div>
   );
 }
@@ -201,8 +210,8 @@ function GroupCard({ group, byId }: { group: NationsGroup; byId: Map<string, Pla
     return p?.name ?? "—";
   };
   return (
-    <div className="rounded-xl border border-border/60 bg-card/70 p-5 box-glow space-y-4">
-      <h3 className="font-pixel text-sm text-primary text-glow">{group.name}</h3>
+    <div className="soul-panel rounded-2xl p-5 sm:p-6 space-y-4">
+      <h3 className="text-xl font-bold text-cyan-glow text-glow-cyan">{group.name}</h3>
 
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -224,7 +233,7 @@ function GroupCard({ group, byId }: { group: NationsGroup; byId: Map<string, Pla
                   key={s.playerId ?? i}
                   className={`border-b border-border/20 ${
                     i === 0
-                      ? "text-emerald-300"
+                      ? "text-win"
                       : i === 1
                         ? "text-cyan-glow"
                         : "text-foreground"
@@ -247,8 +256,8 @@ function GroupCard({ group, byId }: { group: NationsGroup; byId: Map<string, Pla
                     )}
                   </td>
                   <td className="text-center">{s.played}</td>
-                  <td className="text-center text-emerald-300">{s.wins}</td>
-                  <td className="text-center text-red-300">{s.losses}</td>
+                  <td className="text-center text-win">{s.wins}</td>
+                  <td className="text-center text-loss">{s.losses}</td>
                   <td className="text-center font-pixel text-cyan-glow">{s.points}</td>
                 </tr>
               );
@@ -284,8 +293,8 @@ function MatchRow({
     !winner || !id
       ? "text-foreground"
       : id === winner
-        ? "text-emerald-300"
-        : "text-red-300";
+        ? "text-win"
+        : "text-loss";
   return (
     <div className="flex items-center gap-2 text-xs bg-background/40 rounded px-2 py-1.5">
       <span className={`flex-1 truncate ${cls(match.homeId)}`}>
@@ -325,8 +334,8 @@ function KOView({ byId }: { byId: Map<string, Player> }) {
         </div>
       </div>
       {ko.thirdPlace && (
-        <div className="max-w-md mx-auto rounded-xl border border-yellow-400/60 bg-card/70 p-5 box-glow">
-          <h3 className="font-pixel text-[11px] text-yellow-300 mb-3 inline-flex items-center gap-2">
+        <div className="max-w-md mx-auto soul-panel rounded-2xl border-gold/55 p-5">
+          <h3 className="font-pixel text-[11px] text-gold mb-3 inline-flex items-center gap-2">
             <Medal size={16} /> Disputa de 3º Lugar
           </h3>
           <KOMatch match={ko.thirdPlace} byId={byId} />
@@ -357,8 +366,8 @@ function KOMatch({ match, byId }: { match: NationsMatch; byId: Map<string, Playe
     const tint = !winner
       ? "text-foreground"
       : id === winner
-        ? "bg-emerald-500/15 text-emerald-300 border-l-2 border-emerald-400"
-        : "bg-red-500/10 text-red-300 border-l-2 border-red-400";
+        ? "bg-win/15 text-win border-l-2 border-win"
+        : "bg-loss/12 text-loss border-l-2 border-loss";
     return (
       <div className={`px-3 py-2 text-xs font-pixel truncate flex items-center gap-2 ${tint}`}>
         {p && (
@@ -397,20 +406,20 @@ function ChampionCol({
   return (
     <div>
       <h3 className="font-pixel text-[10px] text-center text-cyan-glow mb-4">Campeão</h3>
-      <div className="my-auto rounded-lg border-2 border-yellow-400/60 bg-gradient-to-br from-yellow-500/30 to-yellow-500/5 p-4 text-center box-glow flex flex-col items-center justify-center min-h-[120px] gap-2">
-        <Crown className="text-yellow-400" />
+      <div className="my-auto rounded-xl border-2 border-gold/65 bg-gradient-to-br from-gold/25 via-gold/10 to-card/70 p-4 text-center box-glow flex flex-col items-center justify-center min-h-[124px] gap-2">
+        <Crown className="text-gold" />
         {champ ? (
           <>
             <img
               src={store.avatar(champ)}
               alt={champ.name}
-              className="h-12 w-12 rounded-sm"
+              className="h-12 w-12 rounded-md pixel-border"
               style={{ imageRendering: "pixelated" }}
             />
-            <span className="font-pixel text-[10px] text-yellow-300">{champ.name}</span>
+            <span className="font-pixel text-[10px] text-gold">{champ.name}</span>
           </>
         ) : (
-          <span className="font-pixel text-[10px] text-yellow-300">?</span>
+          <span className="font-pixel text-[10px] text-gold">?</span>
         )}
       </div>
     </div>
