@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Menu, X, Play, Check, Copy, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
-import wordmark from "@/assets/cobblesouls-wordmark.png.asset.json";
 import mascot from "@/assets/soul-mascot.webp.asset.json";
 
 const links = [
@@ -59,16 +58,16 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5 group" onClick={() => setOpen(false)}>
+        <Link
+          to="/"
+          aria-label="CobbleSouls — Início"
+          className="flex shrink-0 items-center group"
+          onClick={() => setOpen(false)}
+        >
           <img
             src={mascot.url}
             alt="CobbleSouls"
-            className="h-9 w-auto drop-shadow-[0_0_10px_rgba(0,190,255,0.65)] transition-transform duration-300 group-hover:scale-105"
-          />
-          <img
-            src={wordmark.url}
-            alt="CobbleSouls"
-            className="h-5 sm:h-6 w-auto drop-shadow-[0_0_12px_rgba(0,175,255,0.45)]"
+            className="h-10 w-auto drop-shadow-[0_0_10px_rgba(0,190,255,0.65)] transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
 

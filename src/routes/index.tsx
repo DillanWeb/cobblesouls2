@@ -114,12 +114,12 @@ function Home() {
 
           {/* 3 Main Action Buttons */}
           <div
-            className="mt-7 flex w-full max-w-2xl flex-col sm:flex-row items-center justify-center gap-3.5 animate-fade-up"
+            className="mt-7 flex w-full max-w-3xl flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3.5 animate-fade-up"
             style={{ animationDelay: "0.42s" }}
           >
             <button
               onClick={copyIp}
-              className="soul-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl px-7 py-4 text-sm font-bold uppercase tracking-wider cursor-pointer"
+              className="soul-btn-primary w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2.5 rounded-xl px-7 py-4 text-sm font-bold uppercase tracking-wider cursor-pointer"
             >
               {copied ? <Check size={18} /> : <Play size={18} className="fill-current" />}
               <span>{copied ? "IP Copiado!" : "Jogar Agora"}</span>
@@ -127,7 +127,7 @@ function Home() {
 
             <Link
               to="/como-funciona"
-              className="soul-btn-ghost w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-4 text-sm font-bold uppercase tracking-wider"
+              className="soul-btn-ghost w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-4 text-sm font-bold uppercase tracking-wider"
             >
               <Compass size={18} className="text-cyan-glow" />
               <span>Conhecer o Servidor</span>
@@ -137,7 +137,7 @@ function Home() {
               href={t.homeDiscordUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-discord px-6 py-4 text-sm font-bold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 btn-glow"
+              className="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2.5 rounded-xl bg-discord px-6 py-4 text-sm font-bold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 btn-glow"
             >
               <MessageCircle size={18} />
               <span>Entrar no Discord</span>

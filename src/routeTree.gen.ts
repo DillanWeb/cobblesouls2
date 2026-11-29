@@ -9,49 +9,19 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SobreRouteImport } from './routes/sobre'
-import { Route as RegrasRouteImport } from './routes/regras'
-import { Route as RanksRouteImport } from './routes/ranks'
-import { Route as NationsRouteImport } from './routes/nations'
-import { Route as ModpackRouteImport } from './routes/modpack'
-import { Route as LigasRouteImport } from './routes/ligas'
-import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
+import { Route as LigasRouteImport } from './routes/ligas'
+import { Route as ModpackRouteImport } from './routes/modpack'
+import { Route as NationsRouteImport } from './routes/nations'
+import { Route as RanksRouteImport } from './routes/ranks'
+import { Route as RegrasRouteImport } from './routes/regras'
+import { Route as SobreRouteImport } from './routes/sobre'
 
-const SobreRoute = SobreRouteImport.update({
-  id: '/sobre',
-  path: '/sobre',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RegrasRoute = RegrasRouteImport.update({
-  id: '/regras',
-  path: '/regras',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RanksRoute = RanksRouteImport.update({
-  id: '/ranks',
-  path: '/ranks',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NationsRoute = NationsRouteImport.update({
-  id: '/nations',
-  path: '/nations',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ModpackRoute = ModpackRouteImport.update({
-  id: '/modpack',
-  path: '/modpack',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LigasRoute = LigasRouteImport.update({
-  id: '/ligas',
-  path: '/ligas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
-  id: '/como-funciona',
-  path: '/como-funciona',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -59,9 +29,39 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
+  id: '/como-funciona',
+  path: '/como-funciona',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LigasRoute = LigasRouteImport.update({
+  id: '/ligas',
+  path: '/ligas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModpackRoute = ModpackRouteImport.update({
+  id: '/modpack',
+  path: '/modpack',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NationsRoute = NationsRouteImport.update({
+  id: '/nations',
+  path: '/nations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RanksRoute = RanksRouteImport.update({
+  id: '/ranks',
+  path: '/ranks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegrasRoute = RegrasRouteImport.update({
+  id: '/regras',
+  path: '/regras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -149,53 +149,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sobre': {
-      id: '/sobre'
-      path: '/sobre'
-      fullPath: '/sobre'
-      preLoaderRoute: typeof SobreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/regras': {
-      id: '/regras'
-      path: '/regras'
-      fullPath: '/regras'
-      preLoaderRoute: typeof RegrasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ranks': {
-      id: '/ranks'
-      path: '/ranks'
-      fullPath: '/ranks'
-      preLoaderRoute: typeof RanksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nations': {
-      id: '/nations'
-      path: '/nations'
-      fullPath: '/nations'
-      preLoaderRoute: typeof NationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/modpack': {
-      id: '/modpack'
-      path: '/modpack'
-      fullPath: '/modpack'
-      preLoaderRoute: typeof ModpackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ligas': {
-      id: '/ligas'
-      path: '/ligas'
-      fullPath: '/ligas'
-      preLoaderRoute: typeof LigasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/como-funciona': {
-      id: '/como-funciona'
-      path: '/como-funciona'
-      fullPath: '/como-funciona'
-      preLoaderRoute: typeof ComoFuncionaRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -205,11 +163,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/como-funciona': {
+      id: '/como-funciona'
+      path: '/como-funciona'
+      fullPath: '/como-funciona'
+      preLoaderRoute: typeof ComoFuncionaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ligas': {
+      id: '/ligas'
+      path: '/ligas'
+      fullPath: '/ligas'
+      preLoaderRoute: typeof LigasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modpack': {
+      id: '/modpack'
+      path: '/modpack'
+      fullPath: '/modpack'
+      preLoaderRoute: typeof ModpackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nations': {
+      id: '/nations'
+      path: '/nations'
+      fullPath: '/nations'
+      preLoaderRoute: typeof NationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ranks': {
+      id: '/ranks'
+      path: '/ranks'
+      fullPath: '/ranks'
+      preLoaderRoute: typeof RanksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regras': {
+      id: '/regras'
+      path: '/regras'
+      fullPath: '/regras'
+      preLoaderRoute: typeof RegrasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

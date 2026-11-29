@@ -3,7 +3,6 @@ import { Copy, Check, MessageCircle, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
-import wordmark from "@/assets/cobblesouls-wordmark.png.asset.json";
 import mascot from "@/assets/soul-mascot.webp.asset.json";
 
 const navCol1 = [
@@ -45,13 +44,12 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr]">
           <div className="space-y-4">
-            <Link to="/" className="inline-flex items-center gap-3 group">
+            <Link to="/" aria-label="CobbleSouls — Início" className="inline-flex items-center group">
               <img
                 src={mascot.url}
                 alt="Mascote CobbleSouls"
-                className="h-11 w-auto drop-shadow-[0_0_12px_rgba(0,190,255,0.65)] transition-transform group-hover:scale-105"
+                className="h-12 w-auto drop-shadow-[0_0_12px_rgba(0,190,255,0.65)] transition-transform group-hover:scale-105"
               />
-              <img src={wordmark.url} alt="CobbleSouls" className="h-6 w-auto" />
             </Link>
             <p className="text-sm leading-relaxed text-muted-foreground max-w-sm">
               {settings.texts.homeHeroSubtitle}
