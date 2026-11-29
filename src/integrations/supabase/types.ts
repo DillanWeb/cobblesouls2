@@ -14,6 +14,371 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          deleted_at: string | null
+          description: string
+          icon: string
+          id: string
+          metric: string
+          name: string
+          rarity: string
+          reward: string | null
+          target: number
+        }
+        Insert: {
+          active?: boolean
+          category: string
+          created_at?: string
+          deleted_at?: string | null
+          description: string
+          icon?: string
+          id?: string
+          metric: string
+          name: string
+          rarity?: string
+          reward?: string | null
+          target: number
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          deleted_at?: string | null
+          description?: string
+          icon?: string
+          id?: string
+          metric?: string
+          name?: string
+          rarity?: string
+          reward?: string | null
+          target?: number
+        }
+        Relationships: []
+      }
+      minecraft_players: {
+        Row: {
+          achievements_public: boolean
+          collection_public: boolean
+          favorite_pokemon_id: string | null
+          history_public: boolean
+          id: string
+          joined_at: string | null
+          nickname: string
+          online: boolean | null
+          presence_expires_at: string | null
+          profile_public: boolean
+          source_version: number
+          stats_public: boolean
+          synced_at: string
+        }
+        Insert: {
+          achievements_public?: boolean
+          collection_public?: boolean
+          favorite_pokemon_id?: string | null
+          history_public?: boolean
+          id: string
+          joined_at?: string | null
+          nickname: string
+          online?: boolean | null
+          presence_expires_at?: string | null
+          profile_public?: boolean
+          source_version?: number
+          stats_public?: boolean
+          synced_at?: string
+        }
+        Update: {
+          achievements_public?: boolean
+          collection_public?: boolean
+          favorite_pokemon_id?: string | null
+          history_public?: boolean
+          id?: string
+          joined_at?: string | null
+          nickname?: string
+          online?: boolean | null
+          presence_expires_at?: string | null
+          profile_public?: boolean
+          source_version?: number
+          stats_public?: boolean
+          synced_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "minecraft_players_favorite_pokemon_id_fkey"
+            columns: ["favorite_pokemon_id"]
+            isOneToOne: false
+            referencedRelation: "pokemon_catalog"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_achievements: {
+        Row: {
+          achievement_id: string
+          player_id: string
+          progress: number
+          unlocked_at: string | null
+        }
+        Insert: {
+          achievement_id: string
+          player_id: string
+          progress?: number
+          unlocked_at?: string | null
+        }
+        Update: {
+          achievement_id?: string
+          player_id?: string
+          progress?: number
+          unlocked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_achievements_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_achievements_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "minecraft_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_activities: {
+        Row: {
+          id: string
+          kind: string
+          occurred_at: string
+          player_id: string
+          shared: boolean
+          title: string
+        }
+        Insert: {
+          id: string
+          kind: string
+          occurred_at: string
+          player_id: string
+          shared?: boolean
+          title: string
+        }
+        Update: {
+          id?: string
+          kind?: string
+          occurred_at?: string
+          player_id?: string
+          shared?: boolean
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_activities_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "minecraft_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_collection: {
+        Row: {
+          captured_at: string | null
+          favorite: boolean
+          form: string | null
+          id: string
+          level: number | null
+          player_id: string
+          pokemon_id: string
+          shared: boolean
+        }
+        Insert: {
+          captured_at?: string | null
+          favorite?: boolean
+          form?: string | null
+          id: string
+          level?: number | null
+          player_id: string
+          pokemon_id: string
+          shared?: boolean
+        }
+        Update: {
+          captured_at?: string | null
+          favorite?: boolean
+          form?: string | null
+          id?: string
+          level?: number | null
+          player_id?: string
+          pokemon_id?: string
+          shared?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_collection_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "minecraft_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_collection_pokemon_id_fkey"
+            columns: ["pokemon_id"]
+            isOneToOne: false
+            referencedRelation: "pokemon_catalog"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_stats: {
+        Row: {
+          metrics: Json
+          player_id: string
+        }
+        Insert: {
+          metrics?: Json
+          player_id: string
+        }
+        Update: {
+          metrics?: Json
+          player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_stats_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "minecraft_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pokemon_catalog: {
+        Row: {
+          availability: string
+          details: Json
+          dex_number: number | null
+          generation: number | null
+          has_forms: boolean
+          id: string
+          image_url: string | null
+          installation_id: string
+          legendary: boolean
+          mythical: boolean
+          name: string
+          primary_type: string
+          rarity: string | null
+          regional: boolean
+          secondary_type: string | null
+          source_mod: string
+          updated_at: string
+        }
+        Insert: {
+          availability?: string
+          details?: Json
+          dex_number?: number | null
+          generation?: number | null
+          has_forms?: boolean
+          id: string
+          image_url?: string | null
+          installation_id?: string
+          legendary?: boolean
+          mythical?: boolean
+          name: string
+          primary_type: string
+          rarity?: string | null
+          regional?: boolean
+          secondary_type?: string | null
+          source_mod: string
+          updated_at?: string
+        }
+        Update: {
+          availability?: string
+          details?: Json
+          dex_number?: number | null
+          generation?: number | null
+          has_forms?: boolean
+          id?: string
+          image_url?: string | null
+          installation_id?: string
+          legendary?: boolean
+          mythical?: boolean
+          name?: string
+          primary_type?: string
+          rarity?: string | null
+          regional?: boolean
+          secondary_type?: string | null
+          source_mod?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pokemon_catalog_installation_id_fkey"
+            columns: ["installation_id"]
+            isOneToOne: false
+            referencedRelation: "server_installations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_installations: {
+        Row: {
+          cobblemon_version: string
+          cobbleverse_version: string
+          datapacks: Json
+          fabric_version: string
+          id: string
+          minecraft_version: string
+          mods: Json
+          source_version: number
+          synced_at: string
+        }
+        Insert: {
+          cobblemon_version: string
+          cobbleverse_version: string
+          datapacks?: Json
+          fabric_version: string
+          id?: string
+          minecraft_version: string
+          mods?: Json
+          source_version?: number
+          synced_at?: string
+        }
+        Update: {
+          cobblemon_version?: string
+          cobbleverse_version?: string
+          datapacks?: Json
+          fabric_version?: string
+          id?: string
+          minecraft_version?: string
+          mods?: Json
+          source_version?: number
+          synced_at?: string
+        }
+        Relationships: []
+      }
+      site_content: {
+        Row: {
+          data: Json
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          data?: Json
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          data?: Json
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_state: {
         Row: {
           data: Json
@@ -32,15 +397,67 @@ export type Database = {
         }
         Relationships: []
       }
+      sync_receipts: {
+        Row: {
+          body_hash: string
+          id: string
+          kind: string
+          received_at: string
+          status: string
+        }
+        Insert: {
+          body_hash: string
+          id: string
+          kind: string
+          received_at?: string
+          status?: string
+        }
+        Update: {
+          body_hash?: string
+          id?: string
+          kind?: string
+          received_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      apply_minecraft_snapshot: {
+        Args: { p_event_id: string; p_hash: string; p_payload: Json }
+        Returns: string
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -167,6 +584,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

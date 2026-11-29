@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep public community content separate from retired competitive state so old gameplay data is preserved without exposing parallel systems.
+- Use UUID-keyed, versioned Minecraft snapshots through authenticated server routes; gameplay is never writable from browser clients.
+- Keep catalog provenance and explicit availability per installed content version; never infer server availability from a generic Pokédex.
+- Enforce administrator roles in database RLS and server handlers; never use browser storage or hardcoded credentials for authorization.
+- Separate gameplay tables by privacy scope and default public consent to false; collection and activity reads must check parent consent.
