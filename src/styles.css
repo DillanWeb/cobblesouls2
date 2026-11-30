@@ -362,3 +362,7 @@
   from { background-position: 0 0; }
   to { background-position: 600px 600px; }
 }
+
+.portal-select { width: 100%; min-height: 2.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--input); color: var(--foreground); padding: .5rem .75rem; font-size: .875rem; }
+.portal-select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.pixelated { image-rendering: pixelated; }

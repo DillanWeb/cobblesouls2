@@ -59,6 +59,18 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_account_invites: {
+        Row: {
+          email: string
+        }
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
       minecraft_players: {
         Row: {
           achievements_public: boolean

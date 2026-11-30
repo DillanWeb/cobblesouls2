@@ -12,12 +12,22 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
+import { Route as ConquistasRouteImport } from './routes/conquistas'
+import { Route as EventosRouteImport } from './routes/eventos'
+import { Route as GaleriaRouteImport } from './routes/galeria'
+import { Route as GuiasRouteImport } from './routes/guias'
+import { Route as JogadoresRouteImport } from './routes/jogadores'
 import { Route as LigasRouteImport } from './routes/ligas'
 import { Route as ModpackRouteImport } from './routes/modpack'
 import { Route as NationsRouteImport } from './routes/nations'
+import { Route as PokedexRouteImport } from './routes/pokedex'
 import { Route as RanksRouteImport } from './routes/ranks'
 import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as SuporteRouteImport } from './routes/suporte'
+import { Route as PlayerNicknameRouteImport } from './routes/player.$nickname'
+import { Route as PokedexIndexRouteImport } from './routes/pokedex.index'
+import { Route as PokedexPokemonRouteImport } from './routes/pokedex.$pokemon'
 import { Route as ApiPublicMinecraftSyncRouteImport } from './routes/api/public/minecraft/sync'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +45,31 @@ const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
   path: '/como-funciona',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConquistasRoute = ConquistasRouteImport.update({
+  id: '/conquistas',
+  path: '/conquistas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventosRoute = EventosRouteImport.update({
+  id: '/eventos',
+  path: '/eventos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GaleriaRoute = GaleriaRouteImport.update({
+  id: '/galeria',
+  path: '/galeria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRoute = GuiasRouteImport.update({
+  id: '/guias',
+  path: '/guias',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JogadoresRoute = JogadoresRouteImport.update({
+  id: '/jogadores',
+  path: '/jogadores',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LigasRoute = LigasRouteImport.update({
   id: '/ligas',
   path: '/ligas',
@@ -48,6 +83,11 @@ const ModpackRoute = ModpackRouteImport.update({
 const NationsRoute = NationsRouteImport.update({
   id: '/nations',
   path: '/nations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PokedexRoute = PokedexRouteImport.update({
+  id: '/pokedex',
+  path: '/pokedex',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RanksRoute = RanksRouteImport.update({
@@ -65,6 +105,26 @@ const SobreRoute = SobreRouteImport.update({
   path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SuporteRoute = SuporteRouteImport.update({
+  id: '/suporte',
+  path: '/suporte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayerNicknameRoute = PlayerNicknameRouteImport.update({
+  id: '/player/$nickname',
+  path: '/player/$nickname',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PokedexIndexRoute = PokedexIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PokedexRoute,
+} as any)
+const PokedexPokemonRoute = PokedexPokemonRouteImport.update({
+  id: '/$pokemon',
+  path: '/$pokemon',
+  getParentRoute: () => PokedexRoute,
+} as any)
 const ApiPublicMinecraftSyncRoute = ApiPublicMinecraftSyncRouteImport.update({
   id: '/api/public/minecraft/sync',
   path: '/api/public/minecraft/sync',
@@ -75,24 +135,43 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/conquistas': typeof ConquistasRoute
+  '/eventos': typeof EventosRoute
+  '/galeria': typeof GaleriaRoute
+  '/guias': typeof GuiasRoute
+  '/jogadores': typeof JogadoresRoute
   '/ligas': typeof LigasRoute
   '/modpack': typeof ModpackRoute
   '/nations': typeof NationsRoute
+  '/pokedex': typeof PokedexRouteWithChildren
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
+  '/suporte': typeof SuporteRoute
+  '/player/$nickname': typeof PlayerNicknameRoute
+  '/pokedex/$pokemon': typeof PokedexPokemonRoute
+  '/pokedex/': typeof PokedexIndexRoute
   '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/conquistas': typeof ConquistasRoute
+  '/eventos': typeof EventosRoute
+  '/galeria': typeof GaleriaRoute
+  '/guias': typeof GuiasRoute
+  '/jogadores': typeof JogadoresRoute
   '/ligas': typeof LigasRoute
   '/modpack': typeof ModpackRoute
   '/nations': typeof NationsRoute
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
+  '/suporte': typeof SuporteRoute
+  '/player/$nickname': typeof PlayerNicknameRoute
+  '/pokedex/$pokemon': typeof PokedexPokemonRoute
+  '/pokedex': typeof PokedexIndexRoute
   '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
 }
 export interface FileRoutesById {
@@ -100,12 +179,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/conquistas': typeof ConquistasRoute
+  '/eventos': typeof EventosRoute
+  '/galeria': typeof GaleriaRoute
+  '/guias': typeof GuiasRoute
+  '/jogadores': typeof JogadoresRoute
   '/ligas': typeof LigasRoute
   '/modpack': typeof ModpackRoute
   '/nations': typeof NationsRoute
+  '/pokedex': typeof PokedexRouteWithChildren
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
+  '/suporte': typeof SuporteRoute
+  '/player/$nickname': typeof PlayerNicknameRoute
+  '/pokedex/$pokemon': typeof PokedexPokemonRoute
+  '/pokedex/': typeof PokedexIndexRoute
   '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
 }
 export interface FileRouteTypes {
@@ -114,36 +203,65 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/como-funciona'
+    | '/conquistas'
+    | '/eventos'
+    | '/galeria'
+    | '/guias'
+    | '/jogadores'
     | '/ligas'
     | '/modpack'
     | '/nations'
+    | '/pokedex'
     | '/ranks'
     | '/regras'
     | '/sobre'
+    | '/suporte'
+    | '/player/$nickname'
+    | '/pokedex/$pokemon'
+    | '/pokedex/'
     | '/api/public/minecraft/sync'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/como-funciona'
+    | '/conquistas'
+    | '/eventos'
+    | '/galeria'
+    | '/guias'
+    | '/jogadores'
     | '/ligas'
     | '/modpack'
     | '/nations'
     | '/ranks'
     | '/regras'
     | '/sobre'
+    | '/suporte'
+    | '/player/$nickname'
+    | '/pokedex/$pokemon'
+    | '/pokedex'
     | '/api/public/minecraft/sync'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/como-funciona'
+    | '/conquistas'
+    | '/eventos'
+    | '/galeria'
+    | '/guias'
+    | '/jogadores'
     | '/ligas'
     | '/modpack'
     | '/nations'
+    | '/pokedex'
     | '/ranks'
     | '/regras'
     | '/sobre'
+    | '/suporte'
+    | '/player/$nickname'
+    | '/pokedex/$pokemon'
+    | '/pokedex/'
     | '/api/public/minecraft/sync'
   fileRoutesById: FileRoutesById
 }
@@ -151,12 +269,20 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   ComoFuncionaRoute: typeof ComoFuncionaRoute
+  ConquistasRoute: typeof ConquistasRoute
+  EventosRoute: typeof EventosRoute
+  GaleriaRoute: typeof GaleriaRoute
+  GuiasRoute: typeof GuiasRoute
+  JogadoresRoute: typeof JogadoresRoute
   LigasRoute: typeof LigasRoute
   ModpackRoute: typeof ModpackRoute
   NationsRoute: typeof NationsRoute
+  PokedexRoute: typeof PokedexRouteWithChildren
   RanksRoute: typeof RanksRoute
   RegrasRoute: typeof RegrasRoute
   SobreRoute: typeof SobreRoute
+  SuporteRoute: typeof SuporteRoute
+  PlayerNicknameRoute: typeof PlayerNicknameRoute
   ApiPublicMinecraftSyncRoute: typeof ApiPublicMinecraftSyncRoute
 }
 
@@ -183,6 +309,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComoFuncionaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conquistas': {
+      id: '/conquistas'
+      path: '/conquistas'
+      fullPath: '/conquistas'
+      preLoaderRoute: typeof ConquistasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/eventos': {
+      id: '/eventos'
+      path: '/eventos'
+      fullPath: '/eventos'
+      preLoaderRoute: typeof EventosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/galeria': {
+      id: '/galeria'
+      path: '/galeria'
+      fullPath: '/galeria'
+      preLoaderRoute: typeof GaleriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias': {
+      id: '/guias'
+      path: '/guias'
+      fullPath: '/guias'
+      preLoaderRoute: typeof GuiasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jogadores': {
+      id: '/jogadores'
+      path: '/jogadores'
+      fullPath: '/jogadores'
+      preLoaderRoute: typeof JogadoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ligas': {
       id: '/ligas'
       path: '/ligas'
@@ -202,6 +363,13 @@ declare module '@tanstack/react-router' {
       path: '/nations'
       fullPath: '/nations'
       preLoaderRoute: typeof NationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pokedex': {
+      id: '/pokedex'
+      path: '/pokedex'
+      fullPath: '/pokedex'
+      preLoaderRoute: typeof PokedexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ranks': {
@@ -225,6 +393,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/suporte': {
+      id: '/suporte'
+      path: '/suporte'
+      fullPath: '/suporte'
+      preLoaderRoute: typeof SuporteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player/$nickname': {
+      id: '/player/$nickname'
+      path: '/player/$nickname'
+      fullPath: '/player/$nickname'
+      preLoaderRoute: typeof PlayerNicknameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pokedex/': {
+      id: '/pokedex/'
+      path: '/'
+      fullPath: '/pokedex/'
+      preLoaderRoute: typeof PokedexIndexRouteImport
+      parentRoute: typeof PokedexRoute
+    }
+    '/pokedex/$pokemon': {
+      id: '/pokedex/$pokemon'
+      path: '/$pokemon'
+      fullPath: '/pokedex/$pokemon'
+      preLoaderRoute: typeof PokedexPokemonRouteImport
+      parentRoute: typeof PokedexRoute
+    }
     '/api/public/minecraft/sync': {
       id: '/api/public/minecraft/sync'
       path: '/api/public/minecraft/sync'
@@ -235,16 +431,37 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface PokedexRouteChildren {
+  PokedexPokemonRoute: typeof PokedexPokemonRoute
+  PokedexIndexRoute: typeof PokedexIndexRoute
+}
+
+const PokedexRouteChildren: PokedexRouteChildren = {
+  PokedexPokemonRoute: PokedexPokemonRoute,
+  PokedexIndexRoute: PokedexIndexRoute,
+}
+
+const PokedexRouteWithChildren =
+  PokedexRoute._addFileChildren(PokedexRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   ComoFuncionaRoute: ComoFuncionaRoute,
+  ConquistasRoute: ConquistasRoute,
+  EventosRoute: EventosRoute,
+  GaleriaRoute: GaleriaRoute,
+  GuiasRoute: GuiasRoute,
+  JogadoresRoute: JogadoresRoute,
   LigasRoute: LigasRoute,
   ModpackRoute: ModpackRoute,
   NationsRoute: NationsRoute,
+  PokedexRoute: PokedexRouteWithChildren,
   RanksRoute: RanksRoute,
   RegrasRoute: RegrasRoute,
   SobreRoute: SobreRoute,
+  SuporteRoute: SuporteRoute,
+  PlayerNicknameRoute: PlayerNicknameRoute,
   ApiPublicMinecraftSyncRoute: ApiPublicMinecraftSyncRoute,
 }
 export const routeTree = rootRouteImport

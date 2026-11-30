@@ -14,6 +14,8 @@ export const Route = createFileRoute("/sobre")({
       { property: "og:description", content: "Conheça quem criou o CobbleSouls." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: arena.url },
+      { name: "twitter:image", content: arena.url },
     ],
   }),
   component: SobrePage,

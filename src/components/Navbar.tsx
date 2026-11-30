@@ -58,7 +58,7 @@ export function Navbar() {
           onClick={() => setOpen(false)}
         >
           <img
-            src={mascot.url}
+            src={settings.logoUrl || mascot.url}
             alt="CobbleSouls"
             className="h-10 w-auto drop-shadow-[0_0_10px_rgba(0,190,255,0.65)] transition-transform duration-300 group-hover:scale-105"
           />

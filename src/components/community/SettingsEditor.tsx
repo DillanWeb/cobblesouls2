@@ -198,7 +198,7 @@ function ContributorsEditor() {
         {list.map((c) => (
           <div
             key={c.id}
-            className="grid grid-cols-[56px_1fr_1fr_1fr_auto] gap-3 items-center rounded-md bg-background/40 border border-border/60 p-2"
+            className="grid grid-cols-1 sm:grid-cols-[56px_minmax(0,1fr)_auto] gap-3 items-center rounded-md bg-background/40 border border-border/60 p-2"
           >
             <img
               src={c.avatar || skin(c.name)}
@@ -216,13 +216,13 @@ function ContributorsEditor() {
               value={c.avatar || ""}
               onChange={(e) => update(c.id, { avatar: e.target.value })}
               placeholder="URL avatar (opcional)"
-              className="rounded-md bg-input px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-primary"
+              className="min-w-0 rounded-md bg-input px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-primary"
             />
             <input
               value={c.note || ""}
               onChange={(e) => update(c.id, { note: e.target.value })}
               placeholder="Nota (opcional)"
-              className="rounded-md bg-input px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-primary"
+              className="min-w-0 rounded-md bg-input px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-primary"
             />
             <Button
               onClick={() => remove(c.id)}

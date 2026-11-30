@@ -32,9 +32,9 @@ export const getPlayer=createServerFn({method:'GET'}).inputValidator((v:unknown)
 export const getCollection=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),page:z.number().int().min(0).default(0),sort:z.enum(['name','dex','type','date','favorite']).default('date')}).parse(v)).handler(async({data})=>{
  let q=publicClient().from('player_collection').select('*,pokemon_catalog(id,name,dex_number,image_url,primary_type,secondary_type)',{count:'exact'}).eq('player_id',data.id);
  if(data.sort==='favorite')q=q.order('favorite',{ascending:false});
- if(data.sort==='name')q=q.order('name',{referencedTable:'pokemon_catalog',ascending:true});
- if(data.sort==='dex')q=q.order('dex_number',{referencedTable:'pokemon_catalog',ascending:true});
- if(data.sort==='type')q=q.order('primary_type',{referencedTable:'pokemon_catalog',ascending:true});
+ if(data.sort==='name')q=q.order('pokemon_catalog(name)',{ascending:true});
+ if(data.sort==='dex')q=q.order('pokemon_catalog(dex_number)',{ascending:true});
+ if(data.sort==='type')q=q.order('pokemon_catalog(primary_type)',{ascending:true});
  const r=await q.order('captured_at',{ascending:false,nullsFirst:false}).order('id').range(data.page*48,data.page*48+47);if(r.error)throw new Error('Não foi possível carregar a coleção');return {rows:r.data,total:r.count??0};
 });
 export const getActivities=createServerFn({method:'GET'}).inputValidator((v:unknown)=>z.object({id:z.string().uuid(),page:z.number().int().min(0).default(0)}).parse(v)).handler(async({data})=>{const r=await publicClient().from('player_activities').select('*',{count:'exact'}).eq('player_id',data.id).order('occurred_at',{ascending:false}).range(data.page*30,data.page*30+29);if(r.error)throw new Error('Não foi possível carregar o histórico');return {rows:r.data,total:r.count??0};});

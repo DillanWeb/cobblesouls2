@@ -1,0 +1,11 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Medal } from 'lucide-react';
+import { PageShell } from '@/components/PageShell';
+import { achievementOptions } from '@/lib/community/queries';
+import { categories,rarities } from '@/lib/community/contracts';
+import { communityHead } from '@/lib/community/head';
+import { EmptyState,AchievementCard } from '@/components/community/PortalUI';
+export const Route=createFileRoute('/conquistas')({head:()=>communityHead('Conquistas','Medalhas e objetivos de captura, exploração e evolução no CobbleSouls.'),loader:({context})=>context.queryClient.ensureQueryData(achievementOptions()),component:Achievements});
+function Achievements(){const {data}=useSuspenseQuery(achievementOptions());const [category,setCategory]=useState('');const [rarity,setRarity]=useState('');const filtered=data.filter(a=>(!category||a.category===category)&&(!rarity||a.rarity===rarity));return <PageShell eyebrow="Medalhas da Jornada" title="Conquistas" subtitle="Cada descoberta deixa uma marca."><div className="flex flex-wrap items-end gap-4"><label className="text-sm">Categoria<select className="portal-select mt-2" value={category} onChange={e=>setCategory(e.target.value)}><option value="">Todas</option>{Object.entries(categories).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label className="text-sm">Raridade<select className="portal-select mt-2" value={rarity} onChange={e=>setRarity(e.target.value)}><option value="">Todas</option>{Object.entries(rarities).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><p className="ml-auto text-sm text-muted-foreground flex items-center gap-2"><Medal size={18}/>{filtered.length} conquistas</p></div>{filtered.length?<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">{filtered.map(a=><AchievementCard key={a.id} achievement={a}/>)}</div>:<EmptyState title={data.length?'Nenhuma conquista com esses filtros':'Conquistas aguardando ativação'} description={data.length?'Escolha outra categoria ou raridade.':'Os objetivos serão publicados quando a equipe confirmar os requisitos e a integração.'}/>}</PageShell>;}

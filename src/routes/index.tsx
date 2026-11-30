@@ -39,6 +39,8 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: coliseum.url },
+      { name: "twitter:image", content: coliseum.url },
     ],
   }),
   component: Home,

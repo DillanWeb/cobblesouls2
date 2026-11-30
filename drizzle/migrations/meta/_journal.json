@@ -15,6 +15,13 @@
       "when": 1795962027564,
       "tag": "0001_community_portal_and_minecraft_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795998439334,
+      "tag": "0002_trusted_admin_account_and_live_content",
+      "breakpoints": true
     }
   ]
 }

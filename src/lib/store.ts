@@ -93,6 +93,6 @@ async function flush(){
  if(pending)await flush();
 }
 function schedule(s:State){pending=s;if(timer)clearTimeout(timer);timer=setTimeout(()=>void flush().catch(()=>{}),500);}
-function ensureInit(){if(initialized||typeof window==="undefined")return;initialized=true;void refresh();setInterval(()=>void refresh(),5000);}
+function ensureInit(){if(initialized||typeof window==="undefined")return;initialized=true;void refresh();supabase.channel('site-content',{config:{private:true}}).on('broadcast',{event:'changed'},()=>void refresh()).subscribe(status=>{if(status==='SUBSCRIBED')void refresh();});setInterval(()=>void refresh(),15000);}
 export function useStore(){const [state,setState]=useState(currentState);useEffect(()=>{ensureInit();listeners.add(setState);setState(currentState);return()=>{listeners.delete(setState);};},[]);return state;}
 export const store={get:()=>currentState,set:(fn:(s:State)=>State)=>{currentState=fn(currentState);notify();schedule(currentState);},saveAll:async(s:State)=>{currentState=s;notify();pending=s;if(timer)clearTimeout(timer);await flush();},uid:()=>crypto.randomUUID()};

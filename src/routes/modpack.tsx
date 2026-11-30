@@ -14,6 +14,8 @@ export const Route = createFileRoute("/modpack")({
       { property: "og:description", content: "Instale o modpack do CobbleSouls para Minecraft Original (Modrinth) ou Pirata." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: building.url },
+      { name: "twitter:image", content: building.url },
     ],
   }),
   component: ModpackPage,

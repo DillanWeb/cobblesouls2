@@ -6,5 +6,6 @@
 - [ ] Preparar recepção segura e documentar conexão Fabric/Cobblemon.
 - [ ] Atualizar menu e manter páginas existentes; adicionar eventos, guias, galeria e suporte.
 - [ ] Verificar páginas, segurança e testes.
-- [ ] Conectar dados reais: depende do modpack, exportação do catálogo e mod de integração no Minecraft.
-- [ ] Conceder administração: depende da identificação da conta autorizada.
+- [ ] Conectar dados reais: depende da lista de mods/versões (o pacote completo supera 1 GB), exportação do catálogo e adaptador Fabric no Minecraft.
+- [x] Reservar acesso administrativo para dizinweb@gmail.com após confirmação da conta.
+- [ ] Entrar com a conta indicada: depende do primeiro login do proprietário.

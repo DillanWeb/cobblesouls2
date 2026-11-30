@@ -46,7 +46,7 @@ export function Footer() {
           <div className="space-y-4">
             <Link to="/" aria-label="CobbleSouls — Início" className="inline-flex items-center group">
               <img
-                src={mascot.url}
+                src={settings.logoUrl || mascot.url}
                 alt="Mascote CobbleSouls"
                 className="h-12 w-auto drop-shadow-[0_0_12px_rgba(0,190,255,0.65)] transition-transform group-hover:scale-105"
               />
