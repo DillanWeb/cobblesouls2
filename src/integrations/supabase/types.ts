@@ -71,6 +71,132 @@ export type Database = {
         }
         Relationships: []
       }
+      minecraft_api_limits: {
+        Row: {
+          bucket: string
+          hits: number
+        }
+        Insert: {
+          bucket: string
+          hits?: number
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+        }
+        Relationships: []
+      }
+      minecraft_connections: {
+        Row: {
+          id: string
+          identity_mode: string
+          linked_at: string
+          nickname: string
+          player_uuid: string
+          server_id: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          identity_mode: string
+          linked_at?: string
+          nickname: string
+          player_uuid: string
+          server_id?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          identity_mode?: string
+          linked_at?: string
+          nickname?: string
+          player_uuid?: string
+          server_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      minecraft_link_audit: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          request_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          request_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          request_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      minecraft_link_receipts: {
+        Row: {
+          body_hash: string
+          created_at: string
+          event_id: string
+          result: string
+        }
+        Insert: {
+          body_hash: string
+          created_at?: string
+          event_id: string
+          result: string
+        }
+        Update: {
+          body_hash?: string
+          created_at?: string
+          event_id?: string
+          result?: string
+        }
+        Relationships: []
+      }
+      minecraft_link_requests: {
+        Row: {
+          attempts: number
+          cancelled_at: string | null
+          code_hash: string
+          created_at: string
+          expires_at: string
+          id: string
+          requested_nickname: string
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          cancelled_at?: string | null
+          code_hash: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          requested_nickname: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          cancelled_at?: string | null
+          code_hash?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          requested_nickname?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       minecraft_players: {
         Row: {
           achievements_public: boolean
@@ -337,6 +463,27 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
       server_installations: {
         Row: {
           cobblemon_version: string
@@ -456,8 +603,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_disconnect_minecraft: { Args: { p_id: string }; Returns: undefined }
       apply_minecraft_snapshot: {
         Args: { p_event_id: string; p_hash: string; p_payload: Json }
+        Returns: string
+      }
+      cancel_minecraft_link: { Args: { p_id: string }; Returns: undefined }
+      confirm_minecraft_link: {
+        Args: {
+          p_body_hash: string
+          p_code_hash: string
+          p_event_id: string
+          p_mode: string
+          p_nickname: string
+          p_uuid: string
+        }
         Returns: string
       }
       has_role: {
@@ -467,6 +627,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      request_minecraft_link: { Args: { p_nickname: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin"

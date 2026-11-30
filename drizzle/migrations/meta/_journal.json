@@ -29,6 +29,13 @@
       "when": 1795998899081,
       "tag": "0003_limit_community_table_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795999759900,
+      "tag": "0004_secure_player_accounts_and_linking",
+      "breakpoints": true
     }
   ]
 }
