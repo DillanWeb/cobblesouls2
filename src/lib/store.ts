@@ -75,7 +75,7 @@ function normalize(value:unknown):State {
  const parsed=value as Partial<State>;
  return {settings:{...def.settings,...parsed.settings,texts:{...def.settings.texts,...parsed.settings?.texts}},contributors:Array.isArray(parsed.contributors)?parsed.contributors:[]};
 }
-let currentState=defaults();const listeners=new Set<(s:State)=>void>();let initialized=false;
+let currentState=defaults();const listeners=new Set<(s:State)=>void>();
 let pending:State|null=null;let timer:ReturnType<typeof setTimeout>|null=null;let saving=false;
 const clientId=Math.random().toString(36).slice(2);let lastRemote=0;
 function notify(){for(const fn of listeners)fn(currentState);}
@@ -93,6 +93,24 @@ async function flush(){
  if(pending)await flush();
 }
 function schedule(s:State){pending=s;if(timer)clearTimeout(timer);timer=setTimeout(()=>void flush().catch(()=>{}),500);}
-function ensureInit(){if(initialized||typeof window==="undefined")return;initialized=true;void refresh();supabase.channel('site-content',{config:{private:true}}).on('broadcast',{event:'changed'},()=>void refresh()).subscribe(status=>{if(status==='SUBSCRIBED')void refresh();});setInterval(()=>void refresh(),15000);}
-export function useStore(){const [state,setState]=useState(currentState);useEffect(()=>{ensureInit();listeners.add(setState);setState(currentState);return()=>{listeners.delete(setState);};},[]);return state;}
+let channel: ReturnType<typeof supabase.channel> | null = null;
+let poll: ReturnType<typeof setInterval> | null = null;
+function startSync() {
+ if(channel)return;
+ void refresh();
+ channel=supabase.channel('site-content',{config:{private:true}}).on('broadcast',{event:'changed'},()=>void refresh()).subscribe(status=>{if(status==='SUBSCRIBED')void refresh();});
+ poll=setInterval(()=>void refresh(),15000);
+}
+export function useStore(){
+ // Stable SSR snapshot; live shared state is applied only after hydration.
+ const [state,setState]=useState<State>(defaults);
+ useEffect(()=>{
+  listeners.add(setState);setState(currentState);startSync();
+  return()=>{
+   listeners.delete(setState);
+   if(!listeners.size){if(channel)void supabase.removeChannel(channel);channel=null;if(poll)clearInterval(poll);poll=null;}
+  };
+ },[]);
+ return state;
+}
 export const store={get:()=>currentState,set:(fn:(s:State)=>State)=>{currentState=fn(currentState);notify();schedule(currentState);},saveAll:async(s:State)=>{currentState=s;notify();pending=s;if(timer)clearTimeout(timer);await flush();},uid:()=>crypto.randomUUID()};

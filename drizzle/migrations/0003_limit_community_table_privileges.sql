@@ -1,0 +1,10 @@
+REVOKE ALL ON public.admin_account_invites FROM public,anon,authenticated;
+REVOKE ALL ON public.user_roles,public.server_installations,public.sync_receipts FROM public,anon,authenticated;
+GRANT SELECT ON public.user_roles,public.server_installations,public.sync_receipts TO authenticated;
+REVOKE ALL ON public.site_content,public.achievements FROM public,anon,authenticated;
+GRANT SELECT ON public.site_content,public.achievements TO anon;
+GRANT SELECT,UPDATE ON public.site_content TO authenticated;
+GRANT SELECT,INSERT,UPDATE ON public.achievements TO authenticated;
+REVOKE ALL ON public.pokemon_catalog,public.minecraft_players,public.player_stats,public.player_collection,public.player_activities,public.player_achievements FROM public,anon,authenticated;
+GRANT SELECT ON public.pokemon_catalog,public.minecraft_players,public.player_stats,public.player_collection,public.player_activities,public.player_achievements TO anon,authenticated;
+GRANT ALL ON public.admin_account_invites,public.user_roles,public.server_installations,public.sync_receipts,public.site_content,public.achievements,public.pokemon_catalog,public.minecraft_players,public.player_stats,public.player_collection,public.player_activities,public.player_achievements TO service_role;

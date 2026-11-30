@@ -8,6 +8,7 @@ describe('Regras do portal',()=>{
  it('não presume disponibilidade no servidor',()=>{const p=pokemonSchema.parse({id:'test:species',name:'Espécie de teste',primary_type:'normal',source_mod:'test'});expect(p.availability).toBe('unconfigured');});
  it('não aceita estatísticas de rank como gameplay do portal',()=>{expect(snapshotSchema.safeParse({...player,metrics:{rank:10}}).success).toBe(false);});
  it('não aceita histórico de liga',()=>{expect(snapshotSchema.safeParse({...player,activities:[{id:'00000000-0000-4000-8000-000000000003',kind:'league',title:'Teste',occurred_at:'2026-11-30T00:00:00Z'}]}).success).toBe(false);});
+ it('mantém os objetivos solicitados de 1, 10, 50 e 100',()=>{for(const target of [1,10,50,100])expect(achievementSchema.parse({...achievement,target}).target).toBe(target);});
  it('preserva alvo de 50 capturas diferentes e calcula 32/50 como 64%',()=>{expect(achievementSchema.parse(achievement).target).toBe(50);expect(progressPercent(32,50)).toBe(64);});
  it('impede metas zero e progresso negativo vindo do servidor',()=>{expect(achievementSchema.safeParse({...achievement,target:0}).success).toBe(false);expect(snapshotSchema.safeParse({...player,metrics:{captures:-1}}).success).toBe(false);});
  it('exige versões positivas e UUID, não nick, como identidade',()=>{expect(snapshotSchema.safeParse({...player,version:0}).success).toBe(false);expect(snapshotSchema.safeParse({...player,player:{id:'TestPlayer',nickname:'TestPlayer'}}).success).toBe(false);});

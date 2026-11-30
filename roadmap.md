@@ -1,11 +1,12 @@
 # Portal CobbleSouls
-- [ ] Remover Liga, Nations e Rank preservando os registros existentes.
-- [ ] Criar catálogo persistente, filtros e páginas individuais da Pokédex.
-- [ ] Criar jogadores, perfis públicos, coleção e histórico com privacidade.
-- [ ] Criar conquistas e administração segura, progresso validado e sem duplicatas.
-- [ ] Preparar recepção segura e documentar conexão Fabric/Cobblemon.
-- [ ] Atualizar menu e manter páginas existentes; adicionar eventos, guias, galeria e suporte.
-- [ ] Verificar páginas, segurança e testes.
+- [x] Remover Liga, Nations e Rank preservando os registros existentes.
+- [x] Criar catálogo persistente, filtros e páginas individuais da Pokédex.
+- [x] Criar jogadores, perfis públicos, coleção e histórico com privacidade.
+- [x] Criar conquistas e administração segura, progresso validado e sem duplicatas.
+- [x] Preparar recepção segura e documentar conexão Fabric/Cobblemon.
+- [x] Atualizar menu e manter páginas existentes; adicionar eventos, guias, galeria e suporte.
+- [x] Verificar páginas públicas no computador/celular, filtros, permissões e painel com conta temporária.
+- [ ] Validar gameplay com dados reais: depende da integração Minecraft ativa.
 - [ ] Conectar dados reais: depende da lista de mods/versões (o pacote completo supera 1 GB), exportação do catálogo e adaptador Fabric no Minecraft.
 - [x] Reservar acesso administrativo para dizinweb@gmail.com após confirmação da conta.
 - [ ] Entrar com a conta indicada: depende do primeiro login do proprietário.
