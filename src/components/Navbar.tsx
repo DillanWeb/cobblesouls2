@@ -6,14 +6,7 @@ import { useStore } from "@/lib/store";
 import mascot from "@/assets/soul-mascot.webp.asset.json";
 
 const links = [
-  { to: "/", label: "Início" },
-  { to: "/modpack", label: "Modpack" },
-  { to: "/regras", label: "Regras" },
-  { to: "/ranks", label: "Ranks" },
-  { to: "/ligas", label: "Ligas" },
-  { to: "/nations", label: "Nations" },
-  { to: "/como-funciona", label: "Como Funciona" },
-  { to: "/sobre", label: "Sobre Nós" },
+ {to:"/",label:"Início"},{to:"/pokedex",label:"Pokédex"},{to:"/jogadores",label:"Jogadores"},{to:"/conquistas",label:"Conquistas"},{to:"/eventos",label:"Eventos"},{to:"/guias",label:"Guias"},{to:"/galeria",label:"Galeria"},{to:"/suporte",label:"Suporte"},
 ] as const;
 
 export function Navbar() {
@@ -71,7 +64,7 @@ export function Navbar() {
           />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Navegação principal">
+        <nav className="hidden xl:flex items-center gap-1" aria-label="Navegação principal">
           {links.map((l) => (
             <Link
               key={l.to}
@@ -103,7 +96,7 @@ export function Navbar() {
           </button>
 
           <button
-            className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-primary/35 bg-card/70 text-cyan-glow transition-colors hover:bg-primary/20"
+            className="xl:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-primary/35 bg-card/70 text-cyan-glow transition-colors hover:bg-primary/20"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? "Fechar menu" : "Abrir menu"}
             aria-expanded={open}
@@ -114,7 +107,7 @@ export function Navbar() {
       </div>
 
       {open && (
-        <div className="lg:hidden border-t border-primary/25 bg-surface-deep/96 backdrop-blur-2xl px-4 pb-5 pt-3 shadow-2xl">
+        <div className="xl:hidden border-t border-primary/25 bg-surface-deep/96 backdrop-blur-2xl px-4 pb-5 pt-3 shadow-2xl">
           <nav className="grid grid-cols-2 gap-1.5" aria-label="Menu mobile">
             {links.map((l) => (
               <Link

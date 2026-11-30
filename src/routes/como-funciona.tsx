@@ -8,9 +8,9 @@ export const Route = createFileRoute("/como-funciona")({
   head: () => ({
     meta: [
       { title: "Como Funciona — CobbleSouls" },
-      { name: "description", content: "Entenda como funciona o CobbleSouls: pontos, eventos, sistema competitivo e premiação." },
+      { name: "description", content: "Entenda como funciona o CobbleSouls: a comunidade, os eventos e a aventura Cobblemon." },
       { property: "og:title", content: "Como Funciona — CobbleSouls" },
-      { property: "og:description", content: "Pontos, eventos, sistema competitivo e premiação final." },
+      { property: "og:description", content: "Conheça a comunidade e o mundo Cobblemon." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -25,10 +25,7 @@ function ComoFuncionaPage() {
   const t = settings.texts;
 
   const sections = [
-    { icon: BookOpen, title: "Formas de Ganhar Pontos", items: toLines(t.comoFuncionaPontos) },
     { icon: Calendar, title: "Eventos Especiais", items: toLines(t.comoFuncionaEventos) },
-    { icon: Swords, title: "Sistema Competitivo", items: toLines(t.comoFuncionaCompetitivo) },
-    { icon: Crown, title: "Premiação Final", items: toLines(t.comoFuncionaPremiacao) },
   ];
 
   return (
@@ -48,7 +45,7 @@ function ComoFuncionaPage() {
           </div>
         </Reveal>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-5">
           {sections.map((s, idx) => (
             <Reveal key={s.title} delay={idx * 65}>
               <article className="soul-card h-full rounded-2xl p-6">

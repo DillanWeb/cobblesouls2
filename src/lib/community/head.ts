@@ -1,0 +1,1 @@
+export function communityHead(title:string,description:string) { return {meta:[{title:`${title} — CobbleSouls`},{name:'description',content:description},{property:'og:title',content:`${title} — CobbleSouls`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}; }

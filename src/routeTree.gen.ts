@@ -18,6 +18,7 @@ import { Route as NationsRouteImport } from './routes/nations'
 import { Route as RanksRouteImport } from './routes/ranks'
 import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as ApiPublicMinecraftSyncRouteImport } from './routes/api/public/minecraft/sync'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const SobreRoute = SobreRouteImport.update({
   path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMinecraftSyncRoute = ApiPublicMinecraftSyncRouteImport.update({
+  id: '/api/public/minecraft/sync',
+  path: '/api/public/minecraft/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
+  '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByTo {
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
+  '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -98,6 +106,7 @@ export interface FileRoutesById {
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/sobre': typeof SobreRoute
+  '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -111,6 +120,7 @@ export interface FileRouteTypes {
     | '/ranks'
     | '/regras'
     | '/sobre'
+    | '/api/public/minecraft/sync'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -122,6 +132,7 @@ export interface FileRouteTypes {
     | '/ranks'
     | '/regras'
     | '/sobre'
+    | '/api/public/minecraft/sync'
   id:
     | '__root__'
     | '/'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/ranks'
     | '/regras'
     | '/sobre'
+    | '/api/public/minecraft/sync'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -145,6 +157,7 @@ export interface RootRouteChildren {
   RanksRoute: typeof RanksRoute
   RegrasRoute: typeof RegrasRoute
   SobreRoute: typeof SobreRoute
+  ApiPublicMinecraftSyncRoute: typeof ApiPublicMinecraftSyncRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/minecraft/sync': {
+      id: '/api/public/minecraft/sync'
+      path: '/api/public/minecraft/sync'
+      fullPath: '/api/public/minecraft/sync'
+      preLoaderRoute: typeof ApiPublicMinecraftSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -225,6 +245,7 @@ const rootRouteChildren: RootRouteChildren = {
   RanksRoute: RanksRoute,
   RegrasRoute: RegrasRoute,
   SobreRoute: SobreRoute,
+  ApiPublicMinecraftSyncRoute: ApiPublicMinecraftSyncRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -17,7 +17,7 @@ import {
   Shield,
   Medal,
 } from "lucide-react";
-import { store, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import { Reveal } from "@/components/Reveal";
 import nightScene from "@/assets/cobblesouls-night-scene.webp.asset.json";
 import mascot from "@/assets/soul-mascot.webp.asset.json";
@@ -60,7 +60,7 @@ export function PresentationSection() {
 
   const pillars = [
     { icon: Flame, label: "Energia Espiritual", desc: "Atmosfera noturna única com identidade própria." },
-    { icon: Swords, label: "Batalhas Cobblemon", desc: "Ligas competitivas, estratégia e grandes finais." },
+    { icon: Swords, label: "Batalhas Cobblemon", desc: "Estratégia, capturas e aventuras no Minecraft." },
     { icon: Shield, label: "Comunidade Brasileira", desc: "Ambiente organizado, regras claras e suporte ativo." },
   ];
 
@@ -104,15 +104,15 @@ export function PresentationSection() {
 
 /* 2. Conheça o Universo do Servidor */
 export function UniverseSection() {
-  const { settings, nations } = useStore();
+  const { settings } = useStore();
   const t = settings.texts;
 
   const cards = [
     { to: "/como-funciona", icon: Info, title: t.homeCardComoFuncionaTitle, desc: t.homeCardComoFuncionaDesc },
     { to: "/modpack", icon: Sparkles, title: t.homeCardModpackTitle, desc: t.homeCardModpackDesc },
-    { to: "/ligas", icon: Swords, title: t.homeCardLigasTitle, desc: t.homeCardLigasDesc },
-    { to: "/nations", icon: Globe2, title: nations.name, desc: nations.subtitle },
-    { to: "/ranks", icon: Trophy, title: t.homeCardRanksTitle, desc: t.homeCardRanksDesc },
+    { to: "/pokedex", icon: Sparkles, title: "Pokédex", desc: "O catálogo de Pokémon da instalação do servidor." },
+    { to: "/jogadores", icon: Globe2, title: "Jogadores", desc: "Jornadas compartilhadas pela comunidade." },
+    { to: "/conquistas", icon: Trophy, title: "Conquistas", desc: "Medalhas e objetivos da sua aventura." },
     { to: "/regras", icon: Scroll, title: t.homeCardRegrasTitle, desc: t.homeCardRegrasDesc },
   ] as const;
 
@@ -123,7 +123,7 @@ export function UniverseSection() {
           <SectionHeading
             eyebrow="02 · Explore o Mundo"
             title={t.homeExploreTitle}
-            subtitle="Cada área do CobbleSouls foi construída para guiar sua jornada do primeiro login até o topo das ligas."
+            subtitle="Explore os caminhos da sua jornada no CobbleSouls."
           />
         </Reveal>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -156,24 +156,24 @@ export function FeaturesSection() {
   const features = [
     {
       icon: Swords,
-      tag: "COMPETITIVO",
-      title: "Ligas Pokémon & Monotype",
-      desc: "Chaves eliminatórias oficiais com pontuação de confrontos atualizada em tempo real e regras equilibradas.",
-      to: "/ligas" as const,
+      tag: "POKÉMON",
+      title: "Pokédex do Servidor",
+      desc: "Espécies, habilidades, evoluções e disponibilidade conforme o catálogo da instalação.",
+      to: "/pokedex" as const,
     },
     {
       icon: Globe2,
-      tag: "COPA DO MUNDO",
-      title: "CobbleSouls Nations League",
-      desc: "Fase de grupos com classificação automática, critérios de desempate, mata-mata e disputa de 3º lugar.",
-      to: "/nations" as const,
+      tag: "COMUNIDADE",
+      title: "Perfis dos Treinadores",
+      desc: "A identidade e a jornada que cada jogador autoriza compartilhar.",
+      to: "/jogadores" as const,
     },
     {
       icon: Trophy,
       tag: "TEMPORADA",
-      title: "Ranking Oficial ao Vivo",
-      desc: "Acompanhe a corrida pelos pontos da temporada com cabeças das skins Minecraft e pódio atualizado.",
-      to: "/ranks" as const,
+      title: "Conquistas & Medalhas",
+      desc: "Objetivos de captura, exploração e evolução validados pelos dados do Minecraft.",
+      to: "/conquistas" as const,
     },
     {
       icon: Download,
@@ -191,7 +191,7 @@ export function FeaturesSection() {
           <SectionHeading
             eyebrow="03 · Sistemas do Servidor"
             title="Feito para Treinadores de Verdade"
-            subtitle="Competições organizadas, acompanhamento ao vivo e acesso descomplicado em uma única plataforma."
+            subtitle="Pokémon, comunidade e novas aventuras em um só lugar."
           />
         </Reveal>
         <div className="grid gap-5 md:grid-cols-2">
@@ -219,101 +219,10 @@ export function FeaturesSection() {
 
 /* 4. Destaques e Novidades */
 export function HighlightsSection() {
-  const state = useStore();
-  const t = state.settings.texts;
-  const top3 = [...state.ranking].sort((a, b) => b.points - a.points).slice(0, 3);
-
-  return (
-    <section className="py-20 border-y border-primary/15 bg-surface-deep/45">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal>
-          <SectionHeading
-            eyebrow="04 · Em Destaque"
-            title="Novidades e Líderes da Temporada"
-            subtitle="Fique por dentro dos avisos oficiais e veja quem lidera o ranking do CobbleSouls agora."
-          />
-        </Reveal>
-
-        <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-          <Reveal>
-            <div className="soul-panel soul-hud-frame flex h-full flex-col justify-between rounded-2xl p-6 sm:p-8">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-lg bg-cap-red/15 border border-cap-red/40 px-3 py-1.5 mb-5">
-                  <Bell size={15} className="text-cap-red" />
-                  <span className="font-pixel text-[9px] uppercase text-foreground">
-                    {t.newsEnabled && t.newsTitle ? t.newsTitle : "Avisos da Temporada"}
-                  </span>
-                </div>
-                <p className="text-sm sm:text-base text-foreground/90 leading-relaxed whitespace-pre-line">
-                  {t.newsEnabled && t.newsBody
-                    ? t.newsBody
-                    : `${t.comoFuncionaLaunchTagline} — Lançamento: ${t.comoFuncionaLaunchDate} às ${t.comoFuncionaLaunchTime}.`}
-                </p>
-              </div>
-              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border/40 pt-5">
-                <Link to="/como-funciona" className="soul-btn-ghost inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wide">
-                  Ver Cronograma <ArrowRight size={14} />
-                </Link>
-                <Link to="/nations" className="soul-btn-ghost inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wide">
-                  Ver Nations League <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={100}>
-            <div className="soul-panel rounded-2xl p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-2 mb-5">
-                <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                  <Medal className="text-gold" size={20} /> Top 3 do Ranking
-                </h3>
-                <Link to="/ranks" className="text-xs font-semibold uppercase tracking-wider text-cyan-glow hover:underline">
-                  Ver todos
-                </Link>
-              </div>
-              {top3.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
-                  O ranking da temporada será atualizado em breve.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {top3.map((p, idx) => (
-                    <div
-                      key={p.id}
-                      className={`flex items-center gap-3.5 rounded-xl border px-4 py-3 ${
-                        idx === 0
-                          ? "border-gold/50 bg-gold/10"
-                          : idx === 1
-                            ? "border-silver/40 bg-silver/8"
-                            : "border-bronze/45 bg-bronze/10"
-                      }`}
-                    >
-                      <span
-                        className={`font-pixel text-sm w-6 text-center ${
-                          idx === 0 ? "text-gold" : idx === 1 ? "text-silver" : "text-bronze"
-                        }`}
-                      >
-                        {idx + 1}
-                      </span>
-                      <img
-                        src={store.avatar(p)}
-                        alt={p.name}
-                        className="h-9 w-9 rounded-md pixel-border shrink-0"
-                        style={{ imageRendering: "pixelated" }}
-                        loading="lazy"
-                      />
-                      <span className="min-w-0 flex-1 truncate font-semibold text-foreground">{p.name}</span>
-                      <span className="font-pixel text-[10px] text-cyan-glow shrink-0">{p.points} pts</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
+ const {settings}=useStore();const t=settings.texts;
+ return <section className="py-16 border-y border-border"><div className="max-w-7xl mx-auto px-4"><SectionHeading eyebrow="04 · Novidades" title="Avisos da Comunidade" />
+ {t.newsEnabled&&t.newsBody?<div className="border-l-2 border-cyan-glow pl-6"><h3 className="text-xl font-bold">{t.newsTitle}</h3><p className="mt-3 text-muted-foreground whitespace-pre-line">{t.newsBody}</p></div>:<p className="text-center text-muted-foreground">Nenhum novo aviso publicado.</p>}
+ </div></section>;
 }
 
 /* 5. Comunidade */
@@ -340,7 +249,7 @@ export function CommunitySection() {
                   Faça parte da nossa comunidade no Discord
                 </h2>
                 <p className="max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  {t.homeCardSobreDesc} Conecte-se com outros treinadores, acompanhe sorteios de ligas, eventos especiais e atualizações em tempo real.
+                  {t.homeCardSobreDesc} Conecte-se com outros treinadores, acompanhe eventos e novidades da comunidade.
                 </p>
 
                 {contributors.length > 0 && (
@@ -437,7 +346,7 @@ export function StartStepsSection({
     {
       num: "03",
       title: "Capture, Treine e Dispute",
-      desc: "Monte seu time, leia as regras básicas e participe das Ligas, Nations League e do Ranking oficial.",
+      desc: "Monte seu time, leia as regras e explore o universo Cobblemon.",
       action: (
         <Link to="/regras" className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-glow hover:underline">
           Ver Regras <ArrowRight size={14} />
@@ -506,7 +415,7 @@ export function FinalCtaSection({
               Sua jornada no CobbleSouls começa agora
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Copie o IP, baixe o modpack oficial e entre para disputar os títulos da temporada com a comunidade.
+              Copie o IP, baixe o modpack oficial e entre para explorar o mundo com a comunidade.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
               <button

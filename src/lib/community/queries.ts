@@ -1,0 +1,10 @@
+import { queryOptions } from '@tanstack/react-query';
+import { getCatalog,getPokemon,getPlayers,getPlayer,getAchievements,getCollection,getActivities } from './public.functions';
+import type { CatalogFilters } from './contracts';
+export const catalogOptions=(data:CatalogFilters={q:'',page:0})=>queryOptions({queryKey:['catalog',data],queryFn:()=>getCatalog({data}),staleTime:30000});
+export const pokemonOptions=(data:string)=>queryOptions({queryKey:['pokemon',data],queryFn:()=>getPokemon({data}),staleTime:30000});
+export const playersOptions=(data={q:'',page:0})=>queryOptions({queryKey:['players',data],queryFn:()=>getPlayers({data}),staleTime:15000,refetchInterval:30000});
+export const playerOptions=(data:string)=>queryOptions({queryKey:['player',data],queryFn:()=>getPlayer({data}),staleTime:15000,refetchInterval:30000});
+export const achievementOptions=()=>queryOptions({queryKey:['achievements'],queryFn:()=>getAchievements(),staleTime:30000});
+export const collectionOptions=(data:{id:string;page:number;sort:'name'|'dex'|'type'|'date'|'favorite'})=>queryOptions({queryKey:['collection',data],queryFn:()=>getCollection({data}),staleTime:15000});
+export const activityOptions=(data:{id:string;page:number})=>queryOptions({queryKey:['activities',data],queryFn:()=>getActivities({data}),staleTime:15000});

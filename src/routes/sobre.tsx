@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Sparkles, Hammer, Gamepad2, Star, Coins, Trophy, Shield, Calendar } from "lucide-react";
-import { useStore, store } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import { HeroBackground } from "@/components/HeroBackground";
 import { Reveal } from "@/components/Reveal";
 import arena from "@/assets/arena.jpg.asset.json";
@@ -35,7 +35,7 @@ function SobrePage() {
   const features = [
     { icon: Coins, label: "Economia", desc: "Sistema próprio de moedas, lojas e recompensas." },
     { icon: Trophy, label: "Torneios", desc: "Disputas oficiais com premiação ao final da temporada." },
-    { icon: Shield, label: "Ligas", desc: "Liga Pokémon e Monotype com chave eliminatória." },
+    { icon: Shield, label: "Comunidade", desc: "Uma jornada compartilhada entre treinadores." },
     { icon: Calendar, label: "Eventos", desc: "Shiny boost, taxa de captura 2x e eventos temáticos." },
   ];
 
@@ -163,5 +163,4 @@ function SobrePage() {
   );
 }
 
-// silence unused import warning if store isn't referenced later
-void store;
+

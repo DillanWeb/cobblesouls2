@@ -13,9 +13,9 @@ const navCol1 = [
 ] as const;
 
 const navCol2 = [
-  { to: "/ranks", label: "Ranks" },
-  { to: "/ligas", label: "Ligas Oficiais" },
-  { to: "/nations", label: "Nations League" },
+  { to: "/pokedex", label: "Pokédex" },
+  { to: "/jogadores", label: "Jogadores" },
+  { to: "/conquistas", label: "Conquistas" },
   { to: "/sobre", label: "Sobre Nós" },
 ] as const;
 
@@ -88,7 +88,7 @@ export function Footer() {
 
           <div>
             <h3 className="font-pixel text-[10px] uppercase tracking-wider text-cyan-glow mb-4">
-              Competitivo
+              Comunidade
             </h3>
             <ul className="space-y-2.5 text-sm">
               {navCol2.map((item) => (

@@ -30,12 +30,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Entre no universo CobbleSouls: servidor brasileiro de Cobblemon com ligas oficiais, Nations League, ranking ao vivo e modpack pronto para jogar.",
+          "Entre no universo CobbleSouls: servidor brasileiro de Cobblemon com Pokédex, jogadores, conquistas e modpack oficial.",
       },
       { property: "og:title", content: "CobbleSouls — Servidor Brasileiro de Cobblemon" },
       {
         property: "og:description",
-        content: "Minecraft + Pokémon + Energia Espiritual. Ligas, Nations League, Ranks e Modpack oficial.",
+        content: "Minecraft + Pokémon + Comunidade. Pokédex, jogadores, conquistas e modpack oficial.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
