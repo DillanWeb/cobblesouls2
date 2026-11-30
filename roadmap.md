@@ -1,4 +1,5 @@
 # Portal CobbleSouls
+- [x] Registrar a nova ordem: segurança, autenticação real, banco com acesso privado e vinculação confirmada pelo Minecraft antes de expandir funcionalidades (detalhes em docs/portal-plan.md).
 - [x] Remover Liga, Nations e Rank preservando os registros existentes.
 - [x] Criar catálogo persistente, filtros e páginas individuais da Pokédex.
 - [x] Criar jogadores, perfis públicos, coleção e histórico com privacidade.
