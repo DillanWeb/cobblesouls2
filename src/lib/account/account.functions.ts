@@ -6,11 +6,11 @@ import { nicknameSchema,profileSchema } from './schemas';
 export const getAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  setResponseHeader('Cache-Control','no-store');
  const [profile,connection,requests]=await Promise.all([
- context.supabase.from('profiles').select('display_name,avatar_url').eq('id',context.userId).single(),
+ context.supabase.from('profiles').select('display_name,avatar_url').eq('id',context.userId).maybeSingle(),
  context.supabase.from('minecraft_connections').select('id,nickname,player_uuid,identity_mode,linked_at,server_id').eq('user_id',context.userId).maybeSingle(),
  context.supabase.from('minecraft_link_requests').select('id,requested_nickname,expires_at,used_at,cancelled_at,attempts').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(1)]);
  if(profile.error||connection.error||requests.error)throw new Error('Não foi possível carregar sua conta.');
- return {profile:profile.data,connection:connection.data,request:requests.data[0]??null,integrationConfigured:!!process.env['MINECRAFT_SYNC_SECRET']};
+ return {profile:profile.data??{display_name:'',avatar_url:null},connection:connection.data,request:requests.data[0]??null,integrationConfigured:!!process.env['MINECRAFT_SYNC_SECRET']};
 });
 export const saveProfile=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((v:unknown)=>profileSchema.parse(v)).handler(async({data,context})=>{
  const r=await context.supabase.from('profiles').update({...data,avatar_url:data.avatar_url||null}).eq('id',context.userId).select('id').single();if(r.error)throw new Error('Não foi possível salvar seu perfil.');return {ok:true};
