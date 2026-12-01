@@ -142,3 +142,14 @@ receber essas configurações pelo painel correspondente.
 O portal confirma o recebimento da solicitação pelo Auth. A confirmação de
 entrega vem do provedor e da caixa de entrada. Registre apenas código de erro,
 horário e status de entrega, sem compartilhar a URL de confirmação.
+
+## Supabase CLI e histórico do banco
+
+A configuração do CLI está em `supabase/config.toml`. Use `supabase/migrations/` para alterações SQL que devam entrar no fluxo GitHub do Supabase.
+
+- `supabase/migrations/` contém duas migrações históricas da tabela `site_state`.
+- `drizzle/migrations/` contém sete migrações da estrutura atual, incluindo a substituição de `site_state`, as permissões do portal, contas, vinculação Minecraft, heartbeat e exclusão de conta. Consulte `drizzle/migrations/meta/_journal.json` para a ordem registrada.
+
+O GitHub do Supabase aplica os arquivos de `supabase/migrations/`. Em um banco vazio, os dois arquivos históricos sozinhos deixam o esquema legado, com permissões de escrita em `site_state`. Antes de ativar o deploy automático, reconcilie o journal do Drizzle com o histórico efetivamente aplicado ao banco de destino. Preserve a ordem e inclua cada alteração no fluxo escolhido uma única vez.
+
+A preparação do repositório não cria vínculo com um Supabase remoto. Mantenha o deploy automático desativado até concluir a revisão do histórico.

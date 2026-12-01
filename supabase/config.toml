@@ -1,4 +1,7 @@
 project_id = "plhujcqvlcniybzktmrh"
+[db.migrations]
+enabled = true
+
 [auth]
 minimum_password_length = 8
 
