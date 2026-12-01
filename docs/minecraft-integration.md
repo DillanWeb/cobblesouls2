@@ -76,3 +76,27 @@ Configurações e conquistas exigem conta autenticada e papel admin verificado n
 - Uma segunda sessão de visitante recebeu a alteração administrativa e a restauração do texto original.
 - Endpoint sem segredo retornou 503 sem gravar. Privilegios anônimos de escrita e escrita de gameplay pelo navegador foram conferidos como negados.
 - Nenhum Pokémon ou jogador fictício foi inserido. Os testes de gameplay completo permanecem pendentes do servidor real.
+
+## Status do servidor
+
+Depois de aplicar a migração `0005_minecraft_server_heartbeat`, envie um heartbeat ao
+mesmo endpoint assinado de sincronização, inclusive quando não houver jogadores.
+Envie a cada 60 segundos e, quando possível, envie `online: false` no desligamento.
+
+```json
+{
+  "kind": "heartbeat",
+  "server_id": "cobblesouls",
+  "observed_at": "2026-11-30T20:00:00Z",
+  "online": true,
+  "online_players": 0,
+  "minecraft_version": "1.21.1",
+  "mod_version": "versão do JAR instalado"
+}
+```
+
+Use em `observed_at` o instante da observação em UTC. Mantenha esse campo
+quando reenviar o mesmo heartbeat. O backend ignora observações repetidas,
+fora de ordem, com mais de 120 segundos ou mais de 30 segundos no futuro.
+`online_players` pode ser omitido quando a contagem for desconhecida.
+A página `/server` indica status indisponível sem um heartbeat recente.

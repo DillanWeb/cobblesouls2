@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import mascot from "@/assets/soul-mascot.webp.asset.json";
 
 const links = [
- {to:"/",label:"Início"},{to:"/pokedex",label:"Pokédex"},{to:"/jogadores",label:"Jogadores"},{to:"/conquistas",label:"Conquistas"},{to:"/eventos",label:"Eventos"},{to:"/guias",label:"Guias"},{to:"/galeria",label:"Galeria"},{to:"/suporte",label:"Suporte"},
+ {to:"/",label:"Início"},{to:"/pokedex",label:"Pokédex"},{to:"/jogadores",label:"Jogadores"},{to:"/conquistas",label:"Conquistas"},{to:"/eventos",label:"Eventos"},{to:"/guias",label:"Guias"},{to:"/galeria",label:"Galeria"},{to:"/server",label:"Servidor"},{to:"/suporte",label:"Suporte"},
 ] as const;
 
 export function Navbar() {

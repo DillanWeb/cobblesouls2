@@ -26,6 +26,7 @@ import { Route as PokedexRouteImport } from './routes/pokedex'
 import { Route as RanksRouteImport } from './routes/ranks'
 import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ServerRouteImport } from './routes/server'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as SuporteRouteImport } from './routes/suporte'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
@@ -120,6 +121,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServerRoute = ServerRouteImport.update({
+  id: '/server',
+  path: '/server',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
   path: '/sobre',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/server': typeof ServerRoute
   '/sobre': typeof SobreRoute
   '/suporte': typeof SuporteRoute
   '/conta': typeof AuthenticatedContaRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/server': typeof ServerRoute
   '/sobre': typeof SobreRoute
   '/suporte': typeof SuporteRoute
   '/conta': typeof AuthenticatedContaRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/ranks': typeof RanksRoute
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/server': typeof ServerRoute
   '/sobre': typeof SobreRoute
   '/suporte': typeof SuporteRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | '/ranks'
     | '/regras'
     | '/reset-password'
+    | '/server'
     | '/sobre'
     | '/suporte'
     | '/conta'
@@ -294,6 +304,7 @@ export interface FileRouteTypes {
     | '/ranks'
     | '/regras'
     | '/reset-password'
+    | '/server'
     | '/sobre'
     | '/suporte'
     | '/conta'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/ranks'
     | '/regras'
     | '/reset-password'
+    | '/server'
     | '/sobre'
     | '/suporte'
     | '/_authenticated/conta'
@@ -351,6 +363,7 @@ export interface RootRouteChildren {
   RanksRoute: typeof RanksRoute
   RegrasRoute: typeof RegrasRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ServerRoute: typeof ServerRoute
   SobreRoute: typeof SobreRoute
   SuporteRoute: typeof SuporteRoute
   PlayerNicknameRoute: typeof PlayerNicknameRoute
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/server': {
+      id: '/server'
+      path: '/server'
+      fullPath: '/server'
+      preLoaderRoute: typeof ServerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sobre': {
       id: '/sobre'
       path: '/sobre'
@@ -589,6 +609,7 @@ const rootRouteChildren: RootRouteChildren = {
   RanksRoute: RanksRoute,
   RegrasRoute: RegrasRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ServerRoute: ServerRoute,
   SobreRoute: SobreRoute,
   SuporteRoute: SuporteRoute,
   PlayerNicknameRoute: PlayerNicknameRoute,

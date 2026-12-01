@@ -36,6 +36,13 @@
       "when": 1795999759900,
       "tag": "0004_secure_player_accounts_and_linking",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795999759901,
+      "tag": "0005_minecraft_server_heartbeat",
+      "breakpoints": true
     }
   ]
 }

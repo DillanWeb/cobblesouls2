@@ -484,6 +484,12 @@ export type Database = {
         }
         Relationships: []
       }
+      minecraft_server_heartbeat: {
+        Row: { id: boolean; observed_at: string; online: boolean; online_players: number | null; minecraft_version: string; mod_version: string }
+        Insert: { id?: boolean; observed_at: string; online: boolean; online_players?: number | null; minecraft_version: string; mod_version: string }
+        Update: Partial<Database["public"]["Tables"]["minecraft_server_heartbeat"]["Insert"]>
+        Relationships: []
+      }
       server_installations: {
         Row: {
           cobblemon_version: string
@@ -604,6 +610,10 @@ export type Database = {
     }
     Functions: {
       admin_disconnect_minecraft: { Args: { p_id: string }; Returns: undefined }
+      record_minecraft_heartbeat: {
+        Args: { p_observed_at: string; p_online: boolean; p_online_players: number | null; p_minecraft_version: string; p_mod_version: string }
+        Returns: boolean
+      }
       apply_minecraft_snapshot: {
         Args: { p_event_id: string; p_hash: string; p_payload: Json }
         Returns: string
