@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -6,7 +6,7 @@ import { KeyRound, Link2, LogOut, Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { accountOptions, useAccountUser, useSignOut } from "@/lib/account/queries";
-import { saveProfile } from "@/lib/account/account.functions";
+import { deleteOwnAccount, saveProfile } from "@/lib/account/account.functions";
 import { passwordSchema, profileSchema, requestStatus } from "@/lib/account/schemas";
 import { communityHead } from "@/lib/community/head";
 import { PageShell } from "@/components/PageShell";
@@ -28,6 +28,40 @@ function ContaPage() {
   const signOut = useSignOut();
   const qc = useQueryClient();
   const updateProfile = useServerFn(saveProfile);
+  const deleteAccount = useServerFn(deleteOwnAccount);
+  const navigate = useNavigate();
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
+
+  const handleAccountDeletion = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (deleting || deleteConfirmation !== "EXCLUIR") return;
+    setDeleting(true);
+    setDeleteMessage(null);
+    try {
+      const result = await deleteAccount({ data: "EXCLUIR" });
+      if (result.status === "reauthenticate") {
+        setDeleteMessage("Saia e entre novamente por senha ou Google. Depois volte aqui em até cinco minutos.");
+        return;
+      }
+      if (result.status !== "deleted") {
+        setDeleteMessage(result.status === "administrator"
+          ? "Contas administrativas precisam transferir a função antes da exclusão."
+          : "Não foi possível excluir a conta. Tente novamente.");
+        return;
+      }
+      await supabase.auth.signOut({ scope: "local" });
+      await qc.cancelQueries();
+      qc.clear();
+      toast.success("Conta excluída.");
+      await navigate({ to: "/", replace: true });
+    } catch {
+      setDeleteMessage("Não foi possível confirmar a operação. Atualize a página antes de tentar novamente.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const [displayName, setDisplayName] = useState(data.profile.display_name);
   const [avatarUrl, setAvatarUrl] = useState(data.profile.avatar_url ?? "");
@@ -196,6 +230,24 @@ function ContaPage() {
             </form>
           </section>
         </div>
+        <section className="soul-panel rounded-2xl border border-loss/40 p-6 space-y-4">
+          <h2 className="text-lg font-bold">Excluir conta</h2>
+          <p className="text-sm text-muted-foreground">
+            Exclui permanentemente seu acesso, perfil do site e vínculo Minecraft.
+            Todo conteúdo público de gameplay segue as preferências configuradas no jogo.
+          </p>
+          <form className="space-y-4" onSubmit={handleAccountDeletion}>
+            <label className="block text-sm">
+              Digite EXCLUIR para confirmar
+              <Input className="mt-1.5 max-w-xs" autoComplete="off" maxLength={7}
+                value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} />
+            </label>
+            <Button type="submit" variant="destructive" disabled={deleting || deleteConfirmation !== "EXCLUIR"}>
+              {deleting ? "Excluindo…" : "Excluir minha conta"}
+            </Button>
+            {deleteMessage && <p role="alert" className="text-sm text-muted-foreground">{deleteMessage}</p>}
+          </form>
+        </section>
       </div>
     </PageShell>
   );

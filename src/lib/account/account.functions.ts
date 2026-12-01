@@ -1,3 +1,4 @@
+import { canDeleteAccount } from './recent-auth';
 import { createServerFn } from '@tanstack/react-start';
 import { setResponseHeader } from '@tanstack/react-start/server';
 import { requireVerifiedAccount } from '@/lib/account/verified-account';
@@ -26,3 +27,26 @@ export const getAdminLinks=createServerFn({method:'POST'}).middleware([requireVe
  const [links,audit]=await Promise.all([query.order('linked_at',{ascending:false}).range(data.page*30,data.page*30+29),context.supabase.from('minecraft_link_audit').select('id,action,created_at').order('created_at',{ascending:false}).limit(30)]);if(links.error||audit.error)throw new Error('Consulta indisponível.');return {rows:links.data,total:links.count??0,audit:audit.data};
 });
 export const disconnectLink=createServerFn({method:'POST'}).middleware([requireVerifiedAccount]).inputValidator((v:unknown)=>z.string().uuid().parse(v)).handler(async({data,context})=>{const r=await context.supabase.rpc('admin_disconnect_minecraft',{p_id:data});if(r.error)throw new Error('Não foi possível desvincular.');return {ok:true};});
+
+export const deleteOwnAccount = createServerFn({ method: 'POST' })
+  .middleware([requireVerifiedAccount])
+  .validator((value: unknown) => z.literal('EXCLUIR').parse(value))
+  .handler(async ({ context }) => {
+    setResponseHeader('Cache-Control', 'no-store');
+    if (!canDeleteAccount(context.claims.amr)) return { status: 'reauthenticate' } as const;
+
+    const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+    if (role.error) return { status: 'unavailable' } as const;
+    if (role.data) return { status: 'administrator' } as const;
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const ready = await supabaseAdmin.rpc('account_deletion_ready');
+    if (ready.error || ready.data !== true) return { status: 'unavailable' } as const;
+
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(context.userId);
+    if (error) {
+      console.error('[account-deletion]', { code: error.code });
+      return { status: 'unavailable' } as const;
+    }
+    return { status: 'deleted' } as const;
+  });

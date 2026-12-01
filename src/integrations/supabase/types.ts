@@ -609,6 +609,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_deletion_ready: { Args: Record<PropertyKey, never>; Returns: boolean }
       admin_disconnect_minecraft: { Args: { p_id: string }; Returns: undefined }
       record_minecraft_heartbeat: {
         Args: { p_observed_at: string; p_online: boolean; p_online_players: number | null; p_minecraft_version: string; p_mod_version: string }

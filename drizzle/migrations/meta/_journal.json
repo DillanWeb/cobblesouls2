@@ -43,6 +43,13 @@
       "when": 1795999759901,
       "tag": "0005_minecraft_server_heartbeat",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795999759903,
+      "tag": "0007_secure_account_deletion",
+      "breakpoints": true
     }
   ]
 }

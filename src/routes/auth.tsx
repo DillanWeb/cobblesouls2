@@ -8,6 +8,7 @@ import { lovable } from "@/integrations/lovable";
 import { authDestination, emailSchema, passwordSchema } from "@/lib/account/schemas";
 import { useAccountUser } from "@/lib/account/queries";
 import { communityHead } from "@/lib/community/head";
+import { TurnstileChallenge } from "@/components/community/TurnstileChallenge";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,16 +39,18 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState(0);
   const [sentMessage, setSentMessage] = useState<string | null>(null);
 
-  useEffect(() => setMode(search.mode), [search.mode]);
+  useEffect(() => { setMode(search.mode); setCaptchaToken(null); }, [search.mode]);
   useEffect(() => {
     if (user.data) void navigate({ to: search.redirect, replace: true });
   }, [user.data, search.redirect, navigate]);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !captchaToken) return;
     const inputEmail = emailSchema.safeParse(email);
     if (!inputEmail.success) {
       toast.error("Informe um e-mail válido.");
@@ -59,6 +62,7 @@ function AuthPage() {
     try {
       if (mode === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+          captchaToken,
           redirectTo: `${window.location.origin}/reset-password`,
         });
         if (error && !["user_not_found", "email_not_confirmed", "over_email_send_rate_limit"].includes(error.code ?? "")) throw error;
@@ -78,7 +82,7 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth` },
+          options: { captchaToken, emailRedirectTo: `${window.location.origin}/auth` },
         });
         if (error && !["email_exists", "user_already_exists", "over_email_send_rate_limit"].includes(error.code ?? "")) throw error;
         if (data.session) {
@@ -90,17 +94,24 @@ function AuthPage() {
         setConfirm("");
         return;
       }
-      const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password, options: { captchaToken } });
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["auth-user"] });
       await navigate({ to: search.redirect, replace: true });
-    } catch {
-      if (mode === "login") {
+    } catch (error) {
+      const code = error && typeof error === "object" && "code" in error ? error.code : null;
+      if (code === "captcha_failed") {
+        toast.error("A verificação foi recusada. Complete o novo desafio.");
+      } else if (code === "over_request_rate_limit") {
+        toast.error("Muitas tentativas. Aguarde um pouco antes de tentar novamente.");
+      } else if (mode === "login") {
         toast.error("Não foi possível entrar. Confira suas credenciais e se você confirmou o e-mail.");
       } else {
         toast.error("Não foi possível concluir a operação. Tente novamente.");
       }
     } finally {
+      setCaptchaToken(null);
+      setChallenge((value) => value + 1);
       setBusy(false);
     }
   };
@@ -129,7 +140,7 @@ function AuthPage() {
       <div className="soul-panel mx-auto max-w-md rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex gap-2 border-b border-border/60 pb-4">
           {([["login", "Entrar"], ["signup", "Criar conta"], ["forgot", "Recuperar"]] as const).map(([v, label]) => (
-            <Button key={v} type="button" variant={mode === v ? "default" : "outline"} size="sm" className="flex-1" disabled={busy} onClick={() => { setMode(v); setSentMessage(null); setPassword(""); setConfirm(""); }}>
+            <Button key={v} type="button" variant={mode === v ? "default" : "outline"} size="sm" className="flex-1" disabled={busy} onClick={() => { setMode(v); setCaptchaToken(null); setSentMessage(null); setPassword(""); setConfirm(""); }}>
               {label}
             </Button>
           ))}
@@ -161,7 +172,12 @@ function AuthPage() {
                 <Input type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repita a senha" className="mt-1.5" />
               </label>
             )}
-            <Button type="submit" className="w-full" disabled={busy}>
+            <TurnstileChallenge
+              key={mode + ":" + challenge}
+              siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
+              onToken={setCaptchaToken}
+            />
+            <Button type="submit" className="w-full" disabled={busy || !captchaToken}>
               <Lock size={15} />
               {busy ? "Processando…" : mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : "Enviar link de recuperação"}
             </Button>
