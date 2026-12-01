@@ -62,7 +62,7 @@ de autenticação. Nenhum segredo deve ser adicionado ao Git ou ao navegador.
    CAPTCHA no Supabase antes de disponibilizar o fluxo com o widget, pois
    o código do portal não altera a configuração do serviço hospedado.
 4. Exija confirmação de e-mail, configure SMTP, defina senha mínima de
-   12 caracteres e confira os limites de requisições e envio de mensagens
+   8 caracteres e confira os limites de requisições e envio de mensagens
    na página de **Rate Limits** do Supabase Auth. Mantenha a rotação de
    refresh tokens. A política no provedor também vale para requisições
    diretas ao Auth, independentemente do formulário.
@@ -101,3 +101,44 @@ do Google, inclua as contas autorizadas na tela de consentimento.
   OAuth realizado nos últimos cinco minutos. A exclusão remove o usuário
   do Auth, o perfil, o vínculo e os pedidos, e anonimiza a auditoria
   correspondente. A operação recusa contas com papel administrativo.
+
+
+### Entrega de e-mails de confirmação
+
+O assunto é **Confirme sua conta CobbleSouls**. O HTML fica em
+`supabase/templates/confirmation.html`. O Supabase CLI lê o template e a
+política local pelo `supabase/config.toml`. O ambiente hospedado precisa
+receber essas configurações pelo painel correspondente.
+
+1. Confirme qual backend atende o Preview antes de mudar qualquer configuração.
+   Se compartilhar o backend com produção, faça a validação em um ambiente
+   de teste isolado. Em um Supabase gerenciado diretamente, abra **Authentication
+   → Email → SMTP Settings** e confira o provedor. No Lovable Cloud, verifique
+   **More → Emails**, **More → Users** e **More → Settings → Logs**.
+2. Se usar o SMTP padrão do Supabase hospedado, confirme se o destinatário faz
+   parte da equipe do projeto. O serviço padrão restringe os destinatários e
+   tem uma cota baixa. Para endereços externos, configure SMTP próprio.
+3. Para usar Resend, verifique o domínio remetente em **Resend → Domains**
+   com os registros DNS indicados pelo painel. Gere uma API Key restrita a
+   envio e ao domínio. No **SMTP Settings** do Supabase de teste, habilite
+   **Custom SMTP** e configure host `smtp.resend.com`, porta `465`, usuário
+   `resend` e a chave de envio no campo **Password**. Use **CobbleSouls**
+   como nome e um remetente do domínio verificado. A chave fica só no painel.
+   Desabilite a reescrita de links de rastreamento para mensagens de autenticação.
+4. No painel de templates de autenticação, abra **Confirm signup**, use o
+   assunto acima e copie o HTML mantendo `{{ .ConfirmationURL }}`.
+   Em **URL Configuration**, autorize a URL HTTPS do Preview com `/auth`.
+   Preserve o callback de recuperação e os callbacks OAuth.
+5. No provedor de teste, mantenha a confirmação de e-mail e o Turnstile ativos,
+   defina senha mínima de 8 caracteres e verifique os limites de envio. O
+   projeto local usa um intervalo de 60 segundos entre solicitações de e-mail.
+6. Com uma conta descartável, compare o horário da ação no Preview com os
+   **Auth Logs** do Supabase. Verifique a geração de mensagem no log do
+   provedor e o estado de entrega, depois confira a caixa de entrada ou spam.
+   Abra o link no mesmo navegador e origem em que solicitou o cadastro ou
+   reenvio. Confirme a conta, faça login e repita o teste com **Reenviar e-mail
+   de confirmação** após o intervalo do provedor.
+
+O portal confirma o recebimento da solicitação pelo Auth. A confirmação de
+entrega vem do provedor e da caixa de entrada. Registre apenas código de erro,
+horário e status de entrega, sem compartilhar a URL de confirmação.

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { accountOptions, useAccountUser, useSignOut } from "@/lib/account/queries";
 import { deleteOwnAccount, saveProfile } from "@/lib/account/account.functions";
-import { passwordSchema, profileSchema, requestStatus } from "@/lib/account/schemas";
+import { passwordSchema, PASSWORD_MIN_LENGTH, profileSchema, requestStatus } from "@/lib/account/schemas";
 import { communityHead } from "@/lib/community/head";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
@@ -217,11 +217,11 @@ function ContaPage() {
               </label>
               <label className="block text-sm">
                 Nova senha
-                <Input type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Mínimo de 12 caracteres" className="mt-1.5" />
+                <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={`Mínimo de ${PASSWORD_MIN_LENGTH} caracteres`} className="mt-1.5" />
               </label>
               <label className="block text-sm">
                 Confirmar nova senha
-                <Input type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1.5" />
+                <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1.5" />
               </label>
               <Button type="submit" variant="outline" disabled={savingPassword}>
                 <KeyRound size={15} />

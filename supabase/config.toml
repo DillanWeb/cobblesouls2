@@ -1,9 +1,14 @@
 project_id = "plhujcqvlcniybzktmrh"
 [auth]
-minimum_password_length = 12
+minimum_password_length = 8
 
 [auth.email]
 enable_confirmations = true
+max_frequency = "60s"
+
+[auth.email.template.confirmation]
+subject = "Confirme sua conta CobbleSouls"
+content_path = "./supabase/templates/confirmation.html"
 
 [auth.captcha]
 enabled = true

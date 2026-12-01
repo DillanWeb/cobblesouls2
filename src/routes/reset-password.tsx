@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { passwordSchema } from "@/lib/account/schemas";
+import { passwordSchema, PASSWORD_MIN_LENGTH } from "@/lib/account/schemas";
 import { communityHead } from "@/lib/community/head";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
@@ -92,11 +92,11 @@ function ResetPasswordPage() {
           <form onSubmit={submit} className="space-y-4">
             <label className="block text-sm">
               Nova senha
-              <Input type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo de 12 caracteres" className="mt-1.5" />
+              <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`Mínimo de ${PASSWORD_MIN_LENGTH} caracteres`} className="mt-1.5" />
             </label>
             <label className="block text-sm">
               Confirmar nova senha
-              <Input type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repita a nova senha" className="mt-1.5" />
+              <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repita a nova senha" className="mt-1.5" />
             </label>
             <Button type="submit" className="w-full" disabled={busy}>
               <KeyRound size={15} />

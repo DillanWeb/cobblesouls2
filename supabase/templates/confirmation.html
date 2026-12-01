@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Confirme sua conta CobbleSouls</title>
+  </head>
+  <body style="margin:0;background:#07111f;color:#e9f4ff;font:16px/1.6 Arial,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#07111f;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#101f32;border:1px solid #29445f;border-radius:12px;text-align:left;">
+            <tr>
+              <td style="padding:32px;">
+                <p style="margin:0 0 12px;color:#7dd3fc;font-size:15px;font-weight:bold;">CobbleSouls</p>
+                <h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;color:#ffffff;">Confirme sua conta</h1>
+                <p style="margin:0 0 16px;">Olá!</p>
+                <p style="margin:0 0 24px;">Recebemos um cadastro para este e-mail no CobbleSouls. Confirme seu endereço para concluir o cadastro e entrar na sua conta.</p>
+                <table role="presentation" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td bgcolor="#38bdf8" style="border-radius:6px;">
+                      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 20px;color:#051522;font-weight:bold;text-decoration:none;">Confirmar minha conta</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:24px 0 8px;color:#b7cbe0;font-size:14px;">Caso o botão não abra, copie este endereço e cole no mesmo navegador em que fez o cadastro:</p>
+                <p style="margin:0 0 24px;font-size:13px;overflow-wrap:anywhere;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#7dd3fc;">{{ .ConfirmationURL }}</a></p>
+                <p style="margin:0;color:#b7cbe0;font-size:14px;">Se você não realizou o cadastro, pode ignorar esta mensagem.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

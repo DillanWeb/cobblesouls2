@@ -9,7 +9,7 @@ describe('Segurança das contas e vinculação',()=>{
  it('bloqueia após cinco tentativas',()=>{const r={used_at:null,cancelled_at:null,expires_at:'2099-01-01T00:00:00Z',attempts:5};expect(requestStatus(r)).toBe('locked');expect(requestStatus({...r,attempts:4})).toBe('pending');});
  it('não reutiliza uma solicitação confirmada ou cancelada',()=>{const r={used_at:'2026-11-30',cancelled_at:null,expires_at:'2099-01-01',attempts:1};expect(requestStatus(r)).toBe('confirmed');expect(requestStatus({...r,used_at:null,cancelled_at:'2026-11-30'})).toBe('cancelled');});
  it('não redireciona login para sites externos',()=>{expect(authDestination('https://example.com')).toBe('/conta');expect(authDestination('//example.com')).toBe('/conta');expect(authDestination('/admin')).toBe('/admin');});
- it('exige senha com ao menos doze caracteres',()=>{expect(passwordSchema.safeParse('a'.repeat(11)).success).toBe(false);expect(passwordSchema.safeParse('a'.repeat(12)).success).toBe(true);});
+ it('exige senha com ao menos oito caracteres',()=>{expect(passwordSchema.safeParse('a'.repeat(7)).success).toBe(false);expect(passwordSchema.safeParse('a'.repeat(8)).success).toBe(true);});
 });
 
 describe('Entrada de autenticação', () => {
