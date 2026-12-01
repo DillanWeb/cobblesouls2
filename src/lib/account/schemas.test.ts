@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { nicknameSchema,linkConfirmationSchema,requestStatus,authDestination,passwordSchema } from './schemas';
+import { nicknameSchema,linkConfirmationSchema,requestStatus,authDestination,passwordSchema,emailSchema } from './schemas';
 const confirmation={kind:'link_confirm',server_id:'cobblesouls',event_id:'00000000-0000-4000-8000-000000000001',code:'CS-0123456789ABCDEF0123',player_uuid:'00000000-0000-4000-8000-000000000002',nickname:'Player_01',identity_mode:'offline',player_authenticated:true};
 describe('Segurança das contas e vinculação',()=>{
  it('aceita nick Java de 3 a 16 caracteres, não espaços ou nomes maiores',()=>{expect(nicknameSchema.safeParse('abc').success).toBe(true);expect(nicknameSchema.safeParse('a'.repeat(16)).success).toBe(true);for(const n of ['ab','a'.repeat(17),'a b'])expect(nicknameSchema.safeParse(n).success).toBe(false);});
@@ -10,4 +10,15 @@ describe('Segurança das contas e vinculação',()=>{
  it('não reutiliza uma solicitação confirmada ou cancelada',()=>{const r={used_at:'2026-11-30',cancelled_at:null,expires_at:'2099-01-01',attempts:1};expect(requestStatus(r)).toBe('confirmed');expect(requestStatus({...r,used_at:null,cancelled_at:'2026-11-30'})).toBe('cancelled');});
  it('não redireciona login para sites externos',()=>{expect(authDestination('https://example.com')).toBe('/conta');expect(authDestination('//example.com')).toBe('/conta');expect(authDestination('/admin')).toBe('/admin');});
  it('exige senha com ao menos doze caracteres',()=>{expect(passwordSchema.safeParse('a'.repeat(11)).success).toBe(false);expect(passwordSchema.safeParse('a'.repeat(12)).success).toBe(true);});
+});
+
+describe('Entrada de autenticação', () => {
+ it('aceita e-mail com espaços externos e recusa endereços inválidos', () => {
+   expect(emailSchema.parse('  jogador@example.com  ')).toBe('jogador@example.com');
+   expect(emailSchema.safeParse('jogador@example.com outro@example.com').success).toBe(false);
+ });
+ it('preserva espaços da senha e recusa senhas maiores que o limite', () => {
+   expect(passwordSchema.parse(' senha longa ')).toBe(' senha longa ');
+   expect(passwordSchema.safeParse('a'.repeat(129)).success).toBe(false);
+ });
 });

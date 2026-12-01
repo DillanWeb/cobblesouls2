@@ -5,7 +5,7 @@ import { Lock, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { authDestination, passwordSchema } from "@/lib/account/schemas";
+import { authDestination, emailSchema, passwordSchema } from "@/lib/account/schemas";
 import { useAccountUser } from "@/lib/account/queries";
 import { communityHead } from "@/lib/community/head";
 import { PageShell } from "@/components/PageShell";
@@ -47,11 +47,13 @@ function AuthPage() {
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanEmail = email.trim();
-    if (!cleanEmail) {
+    if (busy) return;
+    const inputEmail = emailSchema.safeParse(email);
+    if (!inputEmail.success) {
       toast.error("Informe um e-mail válido.");
       return;
     }
+    const cleanEmail = inputEmail.data;
     setBusy(true);
     setSentMessage(null);
     try {
@@ -59,7 +61,7 @@ function AuthPage() {
         const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
-        if (error) throw error;
+        if (error && !["user_not_found", "email_not_confirmed", "over_email_send_rate_limit"].includes(error.code ?? "")) throw error;
         setSentMessage("Se o e-mail estiver cadastrado, enviamos um link para redefinir sua senha.");
         return;
       }
@@ -76,29 +78,25 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: `${window.location.origin}/auth` },
         });
-        if (error) throw error;
+        if (error && !["email_exists", "user_already_exists", "over_email_send_rate_limit"].includes(error.code ?? "")) throw error;
         if (data.session) {
-          await qc.invalidateQueries({ queryKey: ["auth-user"] });
-          await navigate({ to: search.redirect, replace: true });
-        } else {
-          setSentMessage("Conta criada. Verifique sua caixa de entrada e confirme seu e-mail antes de entrar.");
-          setPassword("");
-          setConfirm("");
+          const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+          if (signOutError) throw signOutError;
         }
+        setSentMessage("Se o endereço estiver apto para cadastro, você receberá um link de confirmação.");
+        setPassword("");
+        setConfirm("");
         return;
       }
       const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["auth-user"] });
       await navigate({ to: search.redirect, replace: true });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "";
-      if (msg.toLowerCase().includes("email not confirmed")) {
-        toast.error("Confirme seu e-mail antes de entrar.");
-      } else if (msg.toLowerCase().includes("invalid login credentials")) {
-        toast.error("E-mail ou senha incorretos.");
+    } catch {
+      if (mode === "login") {
+        toast.error("Não foi possível entrar. Confira suas credenciais e se você confirmou o e-mail.");
       } else {
         toast.error("Não foi possível concluir a operação. Tente novamente.");
       }
@@ -108,6 +106,7 @@ function AuthPage() {
   };
 
   const handleOAuth = async (provider: "google" | "lovable") => {
+    if (busy) return;
     setBusy(true);
     try {
       sessionStorage.setItem(REDIRECT_KEY, search.redirect);
@@ -126,11 +125,11 @@ function AuthPage() {
   };
 
   return (
-    <PageShell title="Conta CobbleSouls" eyebrow="Acesso Seguro" subtitle="Entre ou crie sua conta para gerenciar seu perfil e vincular seu personagem Minecraft.">
+    <PageShell title="Conta CobbleSouls" eyebrow="Acesso Seguro" subtitle="Entre ou crie sua conta para gerenciar seu perfil no CobbleSouls.">
       <div className="soul-panel mx-auto max-w-md rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex gap-2 border-b border-border/60 pb-4">
           {([["login", "Entrar"], ["signup", "Criar conta"], ["forgot", "Recuperar"]] as const).map(([v, label]) => (
-            <Button key={v} type="button" variant={mode === v ? "default" : "outline"} size="sm" className="flex-1" onClick={() => { setMode(v); setSentMessage(null); }}>
+            <Button key={v} type="button" variant={mode === v ? "default" : "outline"} size="sm" className="flex-1" disabled={busy} onClick={() => { setMode(v); setSentMessage(null); setPassword(""); setConfirm(""); }}>
               {label}
             </Button>
           ))}
@@ -148,7 +147,7 @@ function AuthPage() {
           <form onSubmit={handleEmailSubmit} className="space-y-4">
             <label className="block text-sm">
               E-mail
-              <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@exemplo.com" className="mt-1.5" />
+              <Input type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@exemplo.com" className="mt-1.5" />
             </label>
             {mode !== "forgot" && (
               <label className="block text-sm">
@@ -184,7 +183,7 @@ function AuthPage() {
         )}
 
         <p className="text-xs text-muted-foreground text-center">
-          Não é obrigatório ter Minecraft original para criar sua conta. A vinculação é confirmada dentro do servidor.
+          Você pode criar sua conta mesmo sem vincular um personagem Minecraft.
         </p>
       </div>
     </PageShell>

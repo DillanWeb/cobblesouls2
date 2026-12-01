@@ -20,26 +20,25 @@ export const Route = createFileRoute("/reset-password")({
 function ResetPasswordPage() {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
-  const [recovery, setRecovery] = useState(false);
+  const [recoveryUserId, setRecoveryUserId] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const hashHasRecovery = window.location.hash.includes("type=recovery");
-    if (hashHasRecovery) setRecovery(true);
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setRecovery(true);
-    });
-    void supabase.auth.getSession().then(({ data: sessionData }) => {
-      if (sessionData.session && hashHasRecovery) setRecovery(true);
-      setReady(true);
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session?.user.email_confirmed_at) {
+        setRecoveryUserId(session.user.id);
+      }
+      if (event === "SIGNED_OUT") setRecoveryUserId(null);
+      if (event === "INITIAL_SESSION" || event === "PASSWORD_RECOVERY") setReady(true);
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!recoveryUserId || busy) return;
     const parsed = passwordSchema.safeParse(password);
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Senha inválida.");
@@ -51,10 +50,23 @@ function ResetPasswordPage() {
     }
     setBusy(true);
     try {
+      const { data, error: sessionError } = await supabase.auth.getUser();
+      if (sessionError || data.user?.id !== recoveryUserId || !data.user.email_confirmed_at) {
+        setRecoveryUserId(null);
+        throw new Error("Sessão de recuperação inválida.");
+      }
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      toast.success("Senha atualizada com sucesso.");
-      await navigate({ to: "/conta", replace: true });
+      setPassword("");
+      setConfirm("");
+      setRecoveryUserId(null);
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
+      if (signOutError) {
+        toast.error("Senha alterada. Não foi possível encerrar as sessões pelo site.");
+        return;
+      }
+      toast.success("Senha alterada. Entre novamente com a nova senha.");
+      await navigate({ to: "/auth", search: { redirect: "/conta", mode: "login" }, replace: true });
     } catch {
       toast.error("Não foi possível atualizar a senha. Solicite um novo link.");
     } finally {
@@ -67,7 +79,7 @@ function ResetPasswordPage() {
       <div className="soul-panel mx-auto max-w-md rounded-2xl p-6 sm:p-8 space-y-5">
         {!ready ? (
           <p role="status" className="text-center text-sm text-muted-foreground">Verificando link de recuperação…</p>
-        ) : !recovery ? (
+        ) : !recoveryUserId ? (
           <div className="text-center space-y-4">
             <p className="text-sm text-muted-foreground">
               Este link de recuperação não é válido ou já expirou. Solicite um novo link na tela de acesso.

@@ -20,10 +20,12 @@ import { Route as GaleriaRouteImport } from './routes/galeria'
 import { Route as GuiasRouteImport } from './routes/guias'
 import { Route as JogadoresRouteImport } from './routes/jogadores'
 import { Route as LigasRouteImport } from './routes/ligas'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ModpackRouteImport } from './routes/modpack'
 import { Route as NationsRouteImport } from './routes/nations'
 import { Route as PokedexRouteImport } from './routes/pokedex'
 import { Route as RanksRouteImport } from './routes/ranks'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RegrasRouteImport } from './routes/regras'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServerRouteImport } from './routes/server'
@@ -91,6 +93,11 @@ const LigasRoute = LigasRouteImport.update({
   path: '/ligas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModpackRoute = ModpackRouteImport.update({
   id: '/modpack',
   path: '/modpack',
@@ -109,6 +116,11 @@ const PokedexRoute = PokedexRouteImport.update({
 const RanksRoute = RanksRouteImport.update({
   id: '/ranks',
   path: '/ranks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegrasRoute = RegrasRouteImport.update({
@@ -184,10 +196,12 @@ export interface FileRoutesByFullPath {
   '/guias': typeof GuiasRoute
   '/jogadores': typeof JogadoresRoute
   '/ligas': typeof LigasRoute
+  '/login': typeof LoginRoute
   '/modpack': typeof ModpackRoute
   '/nations': typeof NationsRoute
   '/pokedex': typeof PokedexRouteWithChildren
   '/ranks': typeof RanksRoute
+  '/register': typeof RegisterRoute
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server': typeof ServerRoute
@@ -212,9 +226,11 @@ export interface FileRoutesByTo {
   '/guias': typeof GuiasRoute
   '/jogadores': typeof JogadoresRoute
   '/ligas': typeof LigasRoute
+  '/login': typeof LoginRoute
   '/modpack': typeof ModpackRoute
   '/nations': typeof NationsRoute
   '/ranks': typeof RanksRoute
+  '/register': typeof RegisterRoute
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server': typeof ServerRoute
@@ -241,10 +257,12 @@ export interface FileRoutesById {
   '/guias': typeof GuiasRoute
   '/jogadores': typeof JogadoresRoute
   '/ligas': typeof LigasRoute
+  '/login': typeof LoginRoute
   '/modpack': typeof ModpackRoute
   '/nations': typeof NationsRoute
   '/pokedex': typeof PokedexRouteWithChildren
   '/ranks': typeof RanksRoute
+  '/register': typeof RegisterRoute
   '/regras': typeof RegrasRoute
   '/reset-password': typeof ResetPasswordRoute
   '/server': typeof ServerRoute
@@ -271,10 +289,12 @@ export interface FileRouteTypes {
     | '/guias'
     | '/jogadores'
     | '/ligas'
+    | '/login'
     | '/modpack'
     | '/nations'
     | '/pokedex'
     | '/ranks'
+    | '/register'
     | '/regras'
     | '/reset-password'
     | '/server'
@@ -299,9 +319,11 @@ export interface FileRouteTypes {
     | '/guias'
     | '/jogadores'
     | '/ligas'
+    | '/login'
     | '/modpack'
     | '/nations'
     | '/ranks'
+    | '/register'
     | '/regras'
     | '/reset-password'
     | '/server'
@@ -327,10 +349,12 @@ export interface FileRouteTypes {
     | '/guias'
     | '/jogadores'
     | '/ligas'
+    | '/login'
     | '/modpack'
     | '/nations'
     | '/pokedex'
     | '/ranks'
+    | '/register'
     | '/regras'
     | '/reset-password'
     | '/server'
@@ -357,10 +381,12 @@ export interface RootRouteChildren {
   GuiasRoute: typeof GuiasRoute
   JogadoresRoute: typeof JogadoresRoute
   LigasRoute: typeof LigasRoute
+  LoginRoute: typeof LoginRoute
   ModpackRoute: typeof ModpackRoute
   NationsRoute: typeof NationsRoute
   PokedexRoute: typeof PokedexRouteWithChildren
   RanksRoute: typeof RanksRoute
+  RegisterRoute: typeof RegisterRoute
   RegrasRoute: typeof RegrasRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServerRoute: typeof ServerRoute
@@ -450,6 +476,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LigasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/modpack': {
       id: '/modpack'
       path: '/modpack'
@@ -476,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/ranks'
       fullPath: '/ranks'
       preLoaderRoute: typeof RanksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/regras': {
@@ -603,10 +643,12 @@ const rootRouteChildren: RootRouteChildren = {
   GuiasRoute: GuiasRoute,
   JogadoresRoute: JogadoresRoute,
   LigasRoute: LigasRoute,
+  LoginRoute: LoginRoute,
   ModpackRoute: ModpackRoute,
   NationsRoute: NationsRoute,
   PokedexRoute: PokedexRouteWithChildren,
   RanksRoute: RanksRoute,
+  RegisterRoute: RegisterRoute,
   RegrasRoute: RegrasRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServerRoute: ServerRoute,

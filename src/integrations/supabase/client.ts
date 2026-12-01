@@ -22,6 +22,7 @@ function createSupabaseClient() {
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
       storage: brokeredPreviewStorage(),
+      flowType: 'pkce',
       persistSession: true,
       autoRefreshToken: true,
     }

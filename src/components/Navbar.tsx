@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X, Play, Check, Copy, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
+import { useAccountUser } from "@/lib/account/queries";
 import { useStore } from "@/lib/store";
 import mascot from "@/assets/soul-mascot.webp.asset.json";
 
@@ -14,6 +15,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [copied, setCopied] = useState(false);
   const { settings } = useStore();
+  const { data: user } = useAccountUser();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHome = pathname === "/";
   const serverIp = settings.serverIp || "play.cobblesouls.com.br";
@@ -86,6 +88,12 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            to={user ? "/conta" : "/login"}
+            className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-cyan-glow hover:bg-primary/10"
+          >
+            {user ? "Minha conta" : "Entrar"}
+          </Link>
           <button
             onClick={copyIp}
             className="soul-btn-primary hidden sm:inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer"

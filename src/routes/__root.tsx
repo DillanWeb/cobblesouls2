@@ -127,18 +127,32 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      void router.invalidate();
-      if (event === "SIGNED_OUT") {
-        queryClient.setQueryData(["auth-user"], null);
-        queryClient.removeQueries({ queryKey: ["admin-access"] });
-        queryClient.removeQueries({ queryKey: ["admin-achievements"] });
-        queryClient.removeQueries({ queryKey: ["admin-sync"] });
-        queryClient.removeQueries({ queryKey: ["achievement-holders"] });
-      } else void queryClient.invalidateQueries();
+    let userId: string | undefined;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "USER_UPDATED") {
+        void queryClient.invalidateQueries({ queryKey: ["auth-user"] });
+        return;
+      }
+
+      const nextUserId = session?.user.id;
+      if (event !== "SIGNED_OUT" && nextUserId === userId) return;
+      userId = nextUserId;
+      queryClient.removeQueries({ predicate: ({ queryKey: [key] }) =>
+        key === "private-account" || key === "achievement-holders" ||
+        (typeof key === "string" && key.startsWith("admin-")),
+      });
+      queryClient.setQueryData(["auth-user"], null);
+      clearTimeout(pending);
+      pending = setTimeout(() => {
+        void queryClient.invalidateQueries({ queryKey: ["auth-user"] });
+        void router.invalidate();
+      }, 0);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      clearTimeout(pending);
+      data.subscription.unsubscribe();
+    };
   }, [queryClient, router]);
 
   return (
