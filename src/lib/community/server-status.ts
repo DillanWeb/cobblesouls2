@@ -1,6 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+export interface ServerHeartbeatStatus {
+  observed_at: string;
+  online: boolean;
+  online_players: number | null;
+  minecraft_version: string;
+  mod_version: string;
+}
+
 export const heartbeatSchema = z
   .object({
     kind: z.literal("heartbeat"),
@@ -19,7 +27,16 @@ export const heartbeatSchema = z
 
 export const getServerStatus = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
+  const heartbeatQuery = supabaseAdmin as unknown as {
+    from: (table: string) => {
+      select: (columns: string) => {
+        eq: (column: string, value: boolean) => {
+          maybeSingle: () => Promise<{ data: ServerHeartbeatStatus | null; error: { code?: string } | null }>;
+        };
+      };
+    };
+  };
+  const { data, error } = await heartbeatQuery
     .from("minecraft_server_heartbeat")
     .select("observed_at,online,online_players,minecraft_version,mod_version")
     .eq("id", true)

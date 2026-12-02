@@ -38,6 +38,8 @@ import { Route as PokedexPokemonRouteImport } from './routes/pokedex.$pokemon'
 import { Route as AuthenticatedMinecraftLinkRouteImport } from './routes/_authenticated/minecraft.link'
 import { Route as ApiPublicMinecraftLinkRouteImport } from './routes/api/public/minecraft/link'
 import { Route as ApiPublicMinecraftSyncRouteImport } from './routes/api/public/minecraft/sync'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -184,6 +186,16 @@ const ApiPublicMinecraftSyncRoute = ApiPublicMinecraftSyncRouteImport.update({
   path: '/api/public/minecraft/sync',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -214,6 +226,8 @@ export interface FileRoutesByFullPath {
   '/minecraft/link': typeof AuthenticatedMinecraftLinkRoute
   '/api/public/minecraft/link': typeof ApiPublicMinecraftLinkRoute
   '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -243,6 +257,8 @@ export interface FileRoutesByTo {
   '/minecraft/link': typeof AuthenticatedMinecraftLinkRoute
   '/api/public/minecraft/link': typeof ApiPublicMinecraftLinkRoute
   '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -275,6 +291,8 @@ export interface FileRoutesById {
   '/_authenticated/minecraft/link': typeof AuthenticatedMinecraftLinkRoute
   '/api/public/minecraft/link': typeof ApiPublicMinecraftLinkRoute
   '/api/public/minecraft/sync': typeof ApiPublicMinecraftSyncRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -307,6 +325,8 @@ export interface FileRouteTypes {
     | '/minecraft/link'
     | '/api/public/minecraft/link'
     | '/api/public/minecraft/sync'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -336,6 +356,8 @@ export interface FileRouteTypes {
     | '/minecraft/link'
     | '/api/public/minecraft/link'
     | '/api/public/minecraft/sync'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   id:
     | '__root__'
     | '/'
@@ -367,6 +389,8 @@ export interface FileRouteTypes {
     | '/_authenticated/minecraft/link'
     | '/api/public/minecraft/link'
     | '/api/public/minecraft/sync'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -395,6 +419,8 @@ export interface RootRouteChildren {
   PlayerNicknameRoute: typeof PlayerNicknameRoute
   ApiPublicMinecraftLinkRoute: typeof ApiPublicMinecraftLinkRoute
   ApiPublicMinecraftSyncRoute: typeof ApiPublicMinecraftSyncRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -602,6 +628,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMinecraftSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -657,6 +697,8 @@ const rootRouteChildren: RootRouteChildren = {
   PlayerNicknameRoute: PlayerNicknameRoute,
   ApiPublicMinecraftLinkRoute: ApiPublicMinecraftLinkRoute,
   ApiPublicMinecraftSyncRoute: ApiPublicMinecraftSyncRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

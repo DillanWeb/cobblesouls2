@@ -40,7 +40,10 @@ export const deleteOwnAccount = createServerFn({ method: 'POST' })
     if (role.data) return { status: 'administrator' } as const;
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const ready = await supabaseAdmin.rpc('account_deletion_ready');
+    const callRpc = supabaseAdmin.rpc as unknown as (
+      fn: string,
+    ) => Promise<{ data: unknown; error: { code?: string } | null }>;
+    const ready = await callRpc('account_deletion_ready');
     if (ready.error || ready.data !== true) return { status: 'unavailable' } as const;
 
     const { error } = await supabaseAdmin.auth.admin.deleteUser(context.userId);

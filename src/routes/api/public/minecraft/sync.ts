@@ -16,7 +16,11 @@ export const Route=createFileRoute('/api/public/minecraft/sync')({server:{handle
    if (!heartbeat.success) return Response.json({ error: 'invalid_heartbeat' }, { status: 422 });
    const data = heartbeat.data;
    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-   const result = await supabaseAdmin.rpc('record_minecraft_heartbeat', {
+   const recordHeartbeat = supabaseAdmin.rpc as unknown as (
+     fn: string,
+     args: Record<string, unknown>,
+   ) => Promise<{ data: unknown; error: { code?: string } | null }>;
+   const result = await recordHeartbeat('record_minecraft_heartbeat', {
      p_observed_at: data.observed_at,
      p_online: data.online,
      p_online_players: data.online_players,
