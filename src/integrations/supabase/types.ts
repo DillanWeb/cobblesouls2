@@ -29,6 +29,7 @@ export type Database = {
           reward: string | null
           target: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category: string
@@ -63,6 +64,7 @@ export type Database = {
         Row: {
           email: string
         }
+        ComputedFields: never
         Insert: {
           email: string
         }
@@ -76,6 +78,7 @@ export type Database = {
           bucket: string
           hits: number
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           hits?: number
@@ -96,6 +99,7 @@ export type Database = {
           server_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           identity_mode: string
@@ -124,6 +128,7 @@ export type Database = {
           request_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -147,6 +152,7 @@ export type Database = {
           event_id: string
           result: string
         }
+        ComputedFields: never
         Insert: {
           body_hash: string
           created_at?: string
@@ -173,6 +179,7 @@ export type Database = {
           used_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           cancelled_at?: string | null
@@ -213,6 +220,7 @@ export type Database = {
           stats_public: boolean
           synced_at: string
         }
+        ComputedFields: never
         Insert: {
           achievements_public?: boolean
           collection_public?: boolean
@@ -260,6 +268,7 @@ export type Database = {
           progress: number
           unlocked_at: string | null
         }
+        ComputedFields: never
         Insert: {
           achievement_id: string
           player_id: string
@@ -298,6 +307,7 @@ export type Database = {
           shared: boolean
           title: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           kind: string
@@ -335,6 +345,7 @@ export type Database = {
           pokemon_id: string
           shared: boolean
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string | null
           favorite?: boolean
@@ -374,15 +385,16 @@ export type Database = {
       }
       player_stats: {
         Row: {
-          metrics: Json
+          metrics: NonNullable<Json>
           player_id: string
         }
+        ComputedFields: never
         Insert: {
-          metrics?: Json
+          metrics?: NonNullable<Json>
           player_id: string
         }
         Update: {
-          metrics?: Json
+          metrics?: NonNullable<Json>
           player_id?: string
         }
         Relationships: [
@@ -398,7 +410,7 @@ export type Database = {
       pokemon_catalog: {
         Row: {
           availability: string
-          details: Json
+          details: NonNullable<Json>
           dex_number: number | null
           generation: number | null
           has_forms: boolean
@@ -415,9 +427,10 @@ export type Database = {
           source_mod: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           availability?: string
-          details?: Json
+          details?: NonNullable<Json>
           dex_number?: number | null
           generation?: number | null
           has_forms?: boolean
@@ -436,7 +449,7 @@ export type Database = {
         }
         Update: {
           availability?: string
-          details?: Json
+          details?: NonNullable<Json>
           dex_number?: number | null
           generation?: number | null
           has_forms?: boolean
@@ -470,6 +483,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -482,45 +496,40 @@ export type Database = {
           display_name?: string
           id?: string
         }
-        Relationships: []
-      }
-      minecraft_server_heartbeat: {
-        Row: { id: boolean; observed_at: string; online: boolean; online_players: number | null; minecraft_version: string; mod_version: string }
-        Insert: { id?: boolean; observed_at: string; online: boolean; online_players?: number | null; minecraft_version: string; mod_version: string }
-        Update: Partial<Database["public"]["Tables"]["minecraft_server_heartbeat"]["Insert"]>
         Relationships: []
       }
       server_installations: {
         Row: {
           cobblemon_version: string
           cobbleverse_version: string
-          datapacks: Json
+          datapacks: NonNullable<Json>
           fabric_version: string
           id: string
           minecraft_version: string
-          mods: Json
+          mods: NonNullable<Json>
           source_version: number
           synced_at: string
         }
+        ComputedFields: never
         Insert: {
           cobblemon_version: string
           cobbleverse_version: string
-          datapacks?: Json
+          datapacks?: NonNullable<Json>
           fabric_version: string
           id?: string
           minecraft_version: string
-          mods?: Json
+          mods?: NonNullable<Json>
           source_version?: number
           synced_at?: string
         }
         Update: {
           cobblemon_version?: string
           cobbleverse_version?: string
-          datapacks?: Json
+          datapacks?: NonNullable<Json>
           fabric_version?: string
           id?: string
           minecraft_version?: string
-          mods?: Json
+          mods?: NonNullable<Json>
           source_version?: number
           synced_at?: string
         }
@@ -528,17 +537,18 @@ export type Database = {
       }
       site_content: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
@@ -546,17 +556,18 @@ export type Database = {
       }
       site_state: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
         }
@@ -570,6 +581,7 @@ export type Database = {
           received_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           body_hash: string
           id: string
@@ -592,6 +604,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -609,12 +622,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      account_deletion_ready: { Args: Record<PropertyKey, never>; Returns: boolean }
       admin_disconnect_minecraft: { Args: { p_id: string }; Returns: undefined }
-      record_minecraft_heartbeat: {
-        Args: { p_observed_at: string; p_online: boolean; p_online_players: number | null; p_minecraft_version: string; p_mod_version: string }
-        Returns: boolean
-      }
       apply_minecraft_snapshot: {
         Args: { p_event_id: string; p_hash: string; p_payload: Json }
         Returns: string
