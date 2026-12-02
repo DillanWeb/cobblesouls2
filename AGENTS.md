@@ -14,3 +14,4 @@
 - Keep catalog provenance and explicit availability per installed content version; never infer server availability from a generic Pokédex.
 - Enforce administrator roles in database RLS and server handlers; never use browser storage or hardcoded credentials for authorization.
 - Separate gameplay tables by privacy scope and default public consent to false; collection and activity reads must check parent consent.
+- Use the shared email frame and inline email tokens for auth templates, keeping action-specific links intact and the logo URL absolute so mail clients can render it outside the app.

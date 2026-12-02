@@ -1,17 +1,14 @@
 import * as React from 'react'
 
 import {
-  Body,
   Button,
-  Container,
-  Head,
   Heading,
-  Html,
   Link,
-  Preview,
   Text,
 } from '@react-email/components'
-import { brand, button, container, fallbackUrl, footer, h1, link, main, muted, text } from './styles'
+import { button, fallbackUrl, footer, h1, link, muted, text } from './styles'
+
+import { EmailFrame, EmailContent } from './frame'
 
 interface RecoveryEmailProps {
   siteName: string
@@ -22,12 +19,8 @@ export const RecoveryEmail = ({
   siteName,
   confirmationUrl,
 }: RecoveryEmailProps) => (
-  <Html lang="pt-BR" dir="ltr">
-    <Head />
-    <Preview>Redefina sua senha no {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Text style={brand}>{siteName}</Text>
+  <EmailFrame siteName={siteName} preview={`Redefina sua senha no ${siteName}`} tagline="VAMOS PROTEGER SUA CONTA">
+    <EmailContent>
         <Heading style={h1}>Redefinir senha</Heading>
         <Text style={text}>
           Recebemos uma solicitação para redefinir a senha da sua conta no {siteName}. Clique no botão abaixo para escolher uma nova senha.
@@ -46,9 +39,8 @@ export const RecoveryEmail = ({
         <Text style={footer}>
           Se você não solicitou a redefinição de senha, ignore este e-mail. Sua senha atual continuará válida.
         </Text>
-      </Container>
-    </Body>
-  </Html>
+    </EmailContent>
+  </EmailFrame>
 )
 
 export default RecoveryEmail

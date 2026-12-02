@@ -2,10 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageShell } from "@/components/PageShell";
 import { getServerStatus } from "@/lib/community/server-status";
+import { communityHead } from "@/lib/community/head";
 
 export const Route = createFileRoute("/server")({
   component: ServerStatusPage,
-  head: () => ({ meta: [{ title: "Status do servidor | CobbleSouls" }] }),
+  head: () => communityHead("Status do servidor", "Disponibilidade e último sinal do servidor Minecraft CobbleSouls."),
 });
 
 function ServerStatusPage() {

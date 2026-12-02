@@ -1,16 +1,13 @@
 import * as React from 'react'
 
 import {
-  Body,
   Button,
-  Container,
-  Head,
   Heading,
-  Html,
-  Preview,
   Text,
 } from '@react-email/components'
-import { brand, button, container, footer, h1, main, text } from './styles'
+import { button, footer, h1, text } from './styles'
+
+import { EmailFrame, EmailContent } from './frame'
 
 interface MagicLinkEmailProps {
   siteName: string
@@ -21,12 +18,8 @@ export const MagicLinkEmail = ({
   siteName,
   confirmationUrl,
 }: MagicLinkEmailProps) => (
-  <Html lang="pt-BR" dir="ltr">
-    <Head />
-    <Preview>Seu link de acesso ao {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Text style={brand}>{siteName}</Text>
+  <EmailFrame siteName={siteName} preview={`Seu link de acesso ao ${siteName}`} tagline="VAMOS PROTEGER SUA CONTA">
+    <EmailContent>
         <Heading style={h1}>Seu link de acesso</Heading>
         <Text style={text}>
           Clique no botão abaixo para entrar na sua conta no {siteName}. Este link expira em poucos minutos.
@@ -37,9 +30,8 @@ export const MagicLinkEmail = ({
         <Text style={footer}>
           Se você não solicitou este acesso, pode ignorar esta mensagem com segurança.
         </Text>
-      </Container>
-    </Body>
-  </Html>
+    </EmailContent>
+  </EmailFrame>
 )
 
 export default MagicLinkEmail

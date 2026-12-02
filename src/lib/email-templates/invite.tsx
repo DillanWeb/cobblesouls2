@@ -1,17 +1,14 @@
 import * as React from 'react'
 
 import {
-  Body,
   Button,
-  Container,
-  Head,
   Heading,
-  Html,
   Link,
-  Preview,
   Text,
 } from '@react-email/components'
-import { brand, button, container, footer, h1, link, main, text } from './styles'
+import { button, footer, h1, link, text } from './styles'
+
+import { EmailFrame, EmailContent } from './frame'
 
 interface InviteEmailProps {
   siteName: string
@@ -24,12 +21,8 @@ export const InviteEmail = ({
   siteUrl,
   confirmationUrl,
 }: InviteEmailProps) => (
-  <Html lang="pt-BR" dir="ltr">
-    <Head />
-    <Preview>Você foi convidado para o {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Text style={brand}>{siteName}</Text>
+  <EmailFrame siteName={siteName} preview={`Você foi convidado para o ${siteName}`} tagline="VAMOS PROTEGER SUA CONTA">
+    <EmailContent>
         <Heading style={h1}>Você recebeu um convite</Heading>
         <Text style={text}>
           Você foi convidado para criar sua conta no{' '}
@@ -44,9 +37,8 @@ export const InviteEmail = ({
         <Text style={footer}>
           Se você não esperava este convite, pode ignorar esta mensagem com segurança.
         </Text>
-      </Container>
-    </Body>
-  </Html>
+    </EmailContent>
+  </EmailFrame>
 )
 
 export default InviteEmail

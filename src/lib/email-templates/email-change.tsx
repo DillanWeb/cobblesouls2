@@ -1,17 +1,14 @@
 import * as React from 'react'
 
 import {
-  Body,
   Button,
-  Container,
-  Head,
   Heading,
-  Html,
   Link,
-  Preview,
   Text,
 } from '@react-email/components'
-import { brand, button, container, footer, h1, link, main, text } from './styles'
+import { button, footer, h1, link, text } from './styles'
+
+import { EmailFrame, EmailContent } from './frame'
 
 interface EmailChangeEmailProps {
   siteName: string
@@ -31,12 +28,8 @@ export const EmailChangeEmail = ({
   newEmail,
   confirmationUrl,
 }: EmailChangeEmailProps) => (
-  <Html lang="pt-BR" dir="ltr">
-    <Head />
-    <Preview>Confirme a alteração de e-mail no {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Text style={brand}>{siteName}</Text>
+  <EmailFrame siteName={siteName} preview={`Confirme a alteração de e-mail no ${siteName}`} tagline="VAMOS PROTEGER SUA CONTA">
+    <EmailContent>
         <Heading style={h1}>Confirme seu novo e-mail</Heading>
         <Text style={text}>
           Você solicitou a alteração do e-mail da sua conta no {siteName} de{' '}
@@ -58,9 +51,8 @@ export const EmailChangeEmail = ({
         <Text style={footer}>
           Se você não solicitou esta alteração, proteja sua conta imediatamente alterando sua senha.
         </Text>
-      </Container>
-    </Body>
-  </Html>
+    </EmailContent>
+  </EmailFrame>
 )
 
 export default EmailChangeEmail

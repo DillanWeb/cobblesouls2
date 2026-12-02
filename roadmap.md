@@ -14,3 +14,5 @@
 - [ ] Conectar dados reais: depende da lista de mods/versões (o pacote completo supera 1 GB), exportação do catálogo e adaptador Fabric no Minecraft.
 - [x] Reservar acesso administrativo para dizinweb@gmail.com após confirmação da conta.
 - [ ] Entrar com a conta indicada: depende do primeiro login do proprietário.
+
+- [x] Aplicar o modelo e a imagem enviados nos e-mails de autenticação, preservando os links de segurança.
