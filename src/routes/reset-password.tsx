@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordSchema, PASSWORD_MIN_LENGTH } from "@/lib/account/schemas";
 import { communityHead } from "@/lib/community/head";
+import { PasswordRequirements } from "@/components/account/PasswordRequirements";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,6 +95,7 @@ function ResetPasswordPage() {
               Nova senha
               <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`Mínimo de ${PASSWORD_MIN_LENGTH} caracteres`} className="mt-1.5" />
             </label>
+            <PasswordRequirements password={password} />
             <label className="block text-sm">
               Confirmar nova senha
               <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repita a nova senha" className="mt-1.5" />

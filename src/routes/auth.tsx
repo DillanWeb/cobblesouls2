@@ -1,21 +1,22 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Lock, MailCheck } from "lucide-react";
+import { Lock, MailCheck, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { authDestination, emailSchema, passwordSchema, PASSWORD_MIN_LENGTH } from "@/lib/account/schemas";
-import { useAccountUser } from "@/lib/account/queries";
+import { authDestination, emailSchema, passwordSchema, PASSWORD_MIN_LENGTH, totpCodeSchema } from "@/lib/account/schemas";
+import { AUTH_REDIRECT_KEY, saveAuthRedirect, useAccountUser } from "@/lib/account/queries";
 import { communityHead } from "@/lib/community/head";
 import { TurnstileChallenge } from "@/components/community/TurnstileChallenge";
+import { PasswordRequirements } from "@/components/account/PasswordRequirements";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-type Mode = "login" | "signup" | "forgot" | "resend";
-const parseMode = (v: unknown): Mode => (v === "signup" || v === "forgot" || v === "resend" ? v : "login");
-const REDIRECT_KEY = "cobblesouls_auth_redirect";
+type Mode = "login" | "signup" | "forgot" | "resend" | "mfa";
+const parseMode = (v: unknown): Mode =>
+  v === "signup" || v === "forgot" || v === "resend" || v === "mfa" ? v : "login";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -38,6 +39,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [challenge, setChallenge] = useState(0);
@@ -49,12 +51,23 @@ function AuthPage() {
     setSentMessage(null);
     setPassword("");
     setConfirm("");
+    setMfaCode("");
   };
 
   useEffect(() => { setMode(search.mode); setCaptchaToken(null); }, [search.mode]);
   useEffect(() => {
     if (user.data) void navigate({ to: search.redirect, replace: true });
   }, [user.data, search.redirect, navigate]);
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data, error }) => {
+      if (!active || error) return;
+      if (data.nextLevel === "aal2" && data.currentLevel !== "aal2") {
+        setMode("mfa");
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,8 +125,19 @@ function AuthPage() {
         setConfirm("");
         return;
       }
-      const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password, options: { captchaToken } });
+      const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password, options: { captchaToken } });
       if (error) throw error;
+      if (!data.user?.email_confirmed_at) {
+        await supabase.auth.signOut({ scope: "local" });
+        toast.error("Confirme seu e-mail antes de acessar sua conta.");
+        return;
+      }
+      setPassword("");
+      const aal = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (!aal.error && aal.data.nextLevel === "aal2" && aal.data.currentLevel !== "aal2") {
+        setMode("mfa");
+        return;
+      }
       await qc.invalidateQueries({ queryKey: ["auth-user"] });
       await navigate({ to: search.redirect, replace: true });
     } catch (error) {
@@ -138,16 +162,69 @@ function AuthPage() {
     if (busy) return;
     setBusy(true);
     try {
-      sessionStorage.setItem(REDIRECT_KEY, search.redirect);
+      saveAuthRedirect(search.redirect);
       const res = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
       if (res.error) throw res.error;
       if (res.redirected) return;
-      sessionStorage.removeItem(REDIRECT_KEY);
+      sessionStorage.removeItem(AUTH_REDIRECT_KEY);
+      const aal = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (!aal.error && aal.data.nextLevel === "aal2" && aal.data.currentLevel !== "aal2") {
+        setMode("mfa");
+        return;
+      }
       await qc.invalidateQueries({ queryKey: ["auth-user"] });
       await navigate({ to: search.redirect, replace: true });
     } catch {
-      sessionStorage.removeItem(REDIRECT_KEY);
+      sessionStorage.removeItem(AUTH_REDIRECT_KEY);
       toast.error("Não foi possível entrar com este provedor.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleMfaSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    const parsed = totpCodeSchema.safeParse(mfaCode);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Código inválido.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const factors = await supabase.auth.mfa.listFactors();
+      const totp = factors.data?.totp.find((factor) => factor.status === "verified");
+      if (factors.error || !totp) {
+        await supabase.auth.signOut({ scope: "local" });
+        changeMode("login");
+        toast.error("Sessão de verificação expirada. Entre novamente.");
+        return;
+      }
+      const challenge = await supabase.auth.mfa.challenge({ factorId: totp.id });
+      if (challenge.error || !challenge.data) throw challenge.error ?? new Error("Falha no desafio.");
+      const verify = await supabase.auth.mfa.verify({
+        factorId: totp.id,
+        challengeId: challenge.data.id,
+        code: parsed.data,
+      });
+      if (verify.error) throw verify.error;
+      setMfaCode("");
+      await qc.invalidateQueries({ queryKey: ["auth-user"] });
+      await navigate({ to: search.redirect, replace: true });
+    } catch {
+      toast.error("Código inválido ou expirado. Tente o próximo código do autenticador.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelMfa = async () => {
+    setBusy(true);
+    try {
+      await supabase.auth.signOut({ scope: "local" });
+      await qc.cancelQueries();
+      qc.clear();
+      changeMode("login");
     } finally {
       setBusy(false);
     }
@@ -156,15 +233,47 @@ function AuthPage() {
   return (
     <PageShell title="Conta CobbleSouls" eyebrow="Acesso Seguro" subtitle="Entre ou crie sua conta para gerenciar seu perfil no CobbleSouls.">
       <div className="soul-panel mx-auto max-w-md rounded-2xl p-6 sm:p-8 space-y-6">
-        <div className="flex gap-2 border-b border-border/60 pb-4">
-          {([["login", "Entrar"], ["signup", "Criar conta"], ["forgot", "Recuperar"]] as const).map(([v, label]) => (
-            <Button key={v} type="button" variant={mode === v || (mode === "resend" && v === "signup") ? "default" : "outline"} size="sm" className="flex-1" disabled={busy} onClick={() => changeMode(v)}>
-              {label}
-            </Button>
-          ))}
-        </div>
+        {mode !== "mfa" && (
+          <div className="flex gap-2 border-b border-border/60 pb-4">
+            {([["login", "Entrar"], ["signup", "Criar conta"], ["forgot", "Recuperar"]] as const).map(([v, label]) => (
+              <Button key={v} type="button" variant={mode === v || (mode === "resend" && v === "signup") ? "default" : "outline"} size="sm" className="flex-1" disabled={busy} onClick={() => changeMode(v)}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        )}
 
-        {sentMessage ? (
+        {mode === "mfa" ? (
+          <form onSubmit={handleMfaSubmit} className="space-y-4">
+            <div className="text-center space-y-2">
+              <ShieldCheck className="mx-auto text-cyan-glow" size={32} />
+              <h2 className="text-lg font-bold text-foreground">Verificação em duas etapas</h2>
+              <p className="text-xs text-muted-foreground">
+                Digite o código de 6 dígitos gerado pelo seu aplicativo autenticador.
+              </p>
+            </div>
+            <label className="block text-sm">
+              Código do autenticador
+              <Input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                required
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="000000"
+                className="mt-1.5 text-center tracking-widest font-mono text-lg"
+              />
+            </label>
+            <Button type="submit" className="w-full" disabled={busy || mfaCode.length !== 6}>
+              <Lock size={15} />
+              {busy ? "Verificando…" : "Confirmar código"}
+            </Button>
+            <Button type="button" variant="ghost" className="w-full" disabled={busy} onClick={() => void cancelMfa()}>
+              Cancelar e voltar ao login
+            </Button>
+          </form>
+        ) : sentMessage ? (
           <div role="status" className="rounded-xl border border-cyan-glow/35 bg-primary/10 p-5 text-center space-y-3">
             <MailCheck className="mx-auto text-cyan-glow" size={32} />
             <p className="text-sm text-foreground">{sentMessage}</p>
@@ -185,10 +294,13 @@ function AuthPage() {
               </label>
             )}
             {mode === "signup" && (
-              <label className="block text-sm">
-                Confirmar senha
-                <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repita a senha" className="mt-1.5" />
-              </label>
+              <>
+                <PasswordRequirements password={password} />
+                <label className="block text-sm">
+                  Confirmar senha
+                  <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repita a senha" className="mt-1.5" />
+                </label>
+              </>
             )}
             <TurnstileChallenge
               key={mode + ":" + challenge}

@@ -27,16 +27,7 @@ export const heartbeatSchema = z
 
 export const getServerStatus = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const heartbeatQuery = supabaseAdmin as unknown as {
-    from: (table: string) => {
-      select: (columns: string) => {
-        eq: (column: string, value: boolean) => {
-          maybeSingle: () => Promise<{ data: ServerHeartbeatStatus | null; error: { code?: string } | null }>;
-        };
-      };
-    };
-  };
-  const { data, error } = await heartbeatQuery
+  const { data, error } = await supabaseAdmin
     .from("minecraft_server_heartbeat")
     .select("observed_at,online,online_players,minecraft_version,mod_version")
     .eq("id", true)
@@ -47,5 +38,5 @@ export const getServerStatus = createServerFn({ method: "GET" }).handler(async (
     return null;
   }
 
-  return data;
+  return data satisfies ServerHeartbeatStatus | null;
 });

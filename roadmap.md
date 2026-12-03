@@ -1,7 +1,7 @@
 # Portal CobbleSouls
-- [ ] Implementar cadastro, login, recuperação e configurações de conta com sessões reais.
-- [ ] Implementar solicitações privadas de vinculação e confirmação assinada, com expiração, limites e auditoria.
-- [ ] Adicionar área pessoal e documentação para o mod; verificar isolamento e persistência sem simular Minecraft.
+- [x] Implementar cadastro, login, recuperação, 2FA (TOTP), encerramento de sessões e configurações de conta com sessões reais.
+- [x] Implementar solicitações privadas de vinculação e confirmação assinada, com expiração, limites persistentes e auditoria.
+- [x] Adicionar área pessoal, endurecer permissões/cabeçalhos e documentar a integração completa para o mod Minecraft (`docs/minecraft-integration.md`).
 - [x] Registrar a nova ordem: segurança, autenticação real, banco com acesso privado e vinculação confirmada pelo Minecraft antes de expandir funcionalidades (detalhes em docs/portal-plan.md).
 - [x] Remover Liga, Nations e Rank preservando os registros existentes.
 - [x] Criar catálogo persistente, filtros e páginas individuais da Pokédex.

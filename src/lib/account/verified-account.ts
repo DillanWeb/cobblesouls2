@@ -8,5 +8,14 @@ export const requireVerifiedAccount = createMiddleware({ type: "function" })
     if (error || data.user?.id !== context.userId || !data.user.email_confirmed_at) {
       throw new Error("Acesso restrito a contas com e-mail confirmado.");
     }
-    return next();
+    const hasVerifiedMfa = Boolean(data.user.factors?.some((factor) => factor.status === "verified"));
+    if (hasVerifiedMfa && context.claims.aal !== "aal2") {
+      throw new Error("Verificação em duas etapas obrigatória.");
+    }
+    return next({
+      context: {
+        verifiedUser: data.user,
+        hasVerifiedMfa,
+      },
+    });
   });

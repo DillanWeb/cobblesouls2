@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { linkConfirmationSchema } from '@/lib/account/schemas';
 import { verifyMinecraftSignature } from '@/lib/community/signature';
 export const Route=createFileRoute('/api/public/minecraft/link')({server:{handlers:{POST:async({request})=>{
- const headers={'Cache-Control':'no-store'};const reply=(body:object,status:number)=>Response.json(body,{status,headers});
+ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};const reply=(body:object,status:number)=>Response.json(body,{status,headers});
  const secret=process.env['MINECRAFT_SYNC_SECRET'];if(!secret)return reply({error:'integration_not_configured'},503);
  if(!request.headers.get('content-type')?.includes('application/json'))return reply({error:'json_required'},415);
  const reader=request.body?.getReader();if(!reader)return reply({error:'empty_body'},400);let bytes=0;const parts:Uint8Array[]=[];

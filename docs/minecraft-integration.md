@@ -1,102 +1,310 @@
-# Integração CobbleSouls — contrato v1
+# Integração CobbleSouls × Minecraft — Guia Técnico v1.1
 
-## Estado atual
-O portal recebe e persiste dados reais; não existe conexão Minecraft ativa nem mod Fabric compilado. O catálogo e os perfis permanecem vazios até receberem exportações verificadas. As cinco conquistas iniciais correspondem aos objetivos pedidos (1 captura, 10/50 espécies distintas, 100 registros e primeira evolução) e permanecem inativas até a equipe confirmar o suporte às métricas.
+## 1. Visão geral e princípios de segurança
+O portal CobbleSouls já possui os endpoints HTTPS, o banco de dados protegido, a autenticação de contas (incluindo verificação em duas etapas TOTP e confirmação de e-mail) e o sistema de vinculação prontos para receber dados reais do servidor Minecraft. Ainda **não existe** um mod Fabric compilado nem conexão ativa; catálogo, perfis e status permanecem sem dados fictícios até o primeiro envio autenticado do servidor.
 
-Referência consultada: API pública Modrinth `https://api.modrinth.com/v2/project/cobbleverse` identifica COBBLEVERSE como **modpack**, Fabric, Minecraft 1.21.1; não fornece uma API de gameplay nem prova a versão instalada no CobbleSouls. A referência aponta `https://www.lumyverse.com/cobbleverse`. Não foi inventada uma API Pokémon do Cobbleverse, nem usada uma Pokédex genérica para presumir disponibilidade.
+Princípios obrigatórios:
+- **Minecraft é a única fonte oficial de gameplay:** o navegador nunca grava estatísticas, coleção, atividades, status do servidor ou confirmação de vínculo.
+- **Mod exclusivamente server-side:** nenhuma chave secreta ou lógica de assinatura pode entrar no modpack do jogador, em Git público ou no navegador.
+- **Identidade por UUID oficial do servidor:** o site nunca deriva UUID a partir do nickname; usa sempre o UUID reportado pelo servidor (inclusive em servidores offline-mode).
+- **Privacidade padrão fechada (`false`):** nada de um jogador é exibido publicamente sem consentimento explícito configurado no Minecraft.
+- **Sem sistemas competitivos paralelos:** Liga, Nations League e Rank não existem no site e são rejeitados na validação dos snapshots.
+- **Sem presumir disponibilidade:** a Pokédex só exibe disponibilidade real exportada após o carregamento completo dos mods e datapacks do servidor (COBBLEVERSE é apenas referência de modpack Fabric 1.21.1, sem API de gameplay).
 
-## O que enviar sem o arquivo de 1 GB
-- `modrinth.index.json` ou manifesto equivalente do pacote, `fabric.mod.json` dos mods relevantes e nomes/versões dos arquivos em `mods/`.
-- Minecraft, Fabric Loader, Fabric API, Cobblemon e edição/versão Cobbleverse.
-- Relação dos datapacks carregados e overrides de espécies, spawn, evoluções e formas.
-- Exportação do registro efetivamente carregado após a inicialização, com espécies e conteúdos desabilitados.
+---
 
-## Adaptador Fabric necessário
-Um **mod exclusivamente server-side**, compilado para as versões exatas acima. Não há promessa de um JAR universal. O adaptador precisa inspecionar as APIs e os eventos dessa versão do Cobblemon antes de implementar os hooks; os nomes concretos dos eventos não são presumidos aqui.
+## 2. Configuração do segredo compartilhado
+Todas as requisições do mod Minecraft são autenticadas via **HMAC-SHA256** com um segredo compartilhado de alta entropia.
 
-Responsabilidades:
-1. Ao carregar o servidor, exportar o registro final de espécies, formas, habilidades, evoluções e configurações de spawn já resolvidas após datapacks/mods. As descrições devem ter origem verificada. Não inferir disponibilidade pela presença em uma Pokédex externa.
-2. Identificar jogadores pelo UUID oficial fornecido pela instalação (inclusive quando o servidor não usa autenticação Mojang); nunca recalcular UUID por nickname no site.
-3. Ler apenas métricas que a versão consiga fornecer confiavelmente. Capturas, espécies únicas, entradas registradas e evoluções são contadores diferentes. Biomas/dimensões e formas alternativas exigem persistência do conjunto observado; não inferir eventos históricos ausentes.
-4. Oferecer consentimento no Minecraft para perfil, estatísticas, coleção, histórico e conquistas, com padrão privado. A coleção possui também consentimento por Pokémon. O site não oferece edição anônima desses consentimentos.
-5. Enviar snapshots após ações observáveis e reenvio da fila em disco após reinício. Para presença, enviar heartbeat a cada 60 segundos apenas para jogadores conectados; desligamento/login/logout também gera snapshot. O site deixa de afirmar online/offline após 120 segundos sem dados.
-6. Armazenar a fila e a sequência monotônica por UUID e por catálogo em disco; não reiniciar a sequência em reboot. Preferir epoch milissegundos monotônicos persistidos. Reenviar o mesmo `event_id` com corpo idêntico, mas timestamp/assinatura novos.
-7. Recompensas no banco são descrições, não comandos executáveis. Entrega de itens ou moeda requer outro caminho server-side e registro de entrega idempotente no Minecraft; **não está implementada**.
+1. Gere um segredo aleatório de pelo menos 32 bytes (64 caracteres hexadecimais):
+   ```bash
+   openssl rand -hex 32
+   ```
+2. No Lovable, salve esse valor em **Project Settings → Secrets → `MINECRAFT_SYNC_SECRET`** e **publique o app** para que a produção passe a usar o segredo.
+3. No servidor Minecraft, salve o mesmo valor em um arquivo de configuração restrito apenas ao servidor (ex.: `config/cobblesouls-sync.json`, permissão `600`), fora de repositórios e fora do modpack distribuído aos jogadores.
 
-## Endpoint HTTPS
-Publicação necessária antes de usar externamente:
-`POST https://cobblesouls2.lovable.app/api/public/minecraft/sync`
+Enquanto `MINECRAFT_SYNC_SECRET` não estiver configurado, ambos os endpoints retornam **`503 {"error":"integration_not_configured"}`** sem gravar nenhum dado.
 
-Cabeçalhos:
+### URLs base (somente HTTPS)
+- URL publicada principal: `https://cobblesouls2.lovable.app`
+- URL estável imutável (recomendada para o mod): `https://project--fa85c692-fbd1-48fc-9208-1034601d16c9.lovable.app`
+
+---
+
+## 3. Assinatura HMAC-SHA256 e proteção anti-replay
+Toda chamada `POST` deve enviar exatamente estes cabeçalhos:
 - `Content-Type: application/json`
-- `X-Minecraft-Timestamp`: epoch em segundos, 10 dígitos.
-- `X-Minecraft-Signature`: `sha256=` seguido de HMAC-SHA256 hexadecimal de `timestamp + "." + corpo JSON exato`.
+- `X-Minecraft-Timestamp`: timestamp Unix UTC em segundos, exatamente **10 dígitos** (ex.: `1796220000`).
+- `X-Minecraft-Signature`: `sha256=` seguido do HMAC-SHA256 em **hexadecimal minúsculo (64 caracteres)** calculado sobre:
+  ```text
+  <X-Minecraft-Timestamp> + "." + <corpo JSON bruto em UTF-8 exatamente como enviado>
+  ```
 
-Guardar o mesmo segredo no arquivo privado de configuração do adaptador e em **Project Settings → Secrets → MINECRAFT_SYNC_SECRET**. Não colocar em Git, modpack público, código ou navegador. Sem segredo o endpoint retorna 503 e não grava dados. A configuração do segredo permanece pendente até existir um adaptador instalado; nenhum token fictício foi criado.
+Regras aplicadas pelo servidor antes de tocar no banco:
+- A assinatura é verificada com comparação em tempo constante (`crypto.subtle.verify`).
+- O timestamp precisa estar dentro de **±300 segundos (5 minutos)** do relógio UTC do servidor (mantenha NTP ativo na máquina do Minecraft).
+- Todas as respostas incluem `Cache-Control: no-store` e `X-Content-Type-Options: nosniff`, sem CORS de escrita.
+- Segredos e corpos de requisição nunca são gravados nos logs do servidor.
 
-A assinatura é verificada antes de consultar o cliente privilegiado. Timestamp aceita cinco minutos de tolerância; máquinas devem sincronizar relógio. Limite de corpo 4 MB, sem CORS de escrita; respostas não expõem gameplay ou credenciais. Segredos e corpos não são registrados nos logs.
+### Exemplo de assinatura em Java (mod Fabric)
+```java
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
-## Contrato executável
-`src/lib/community/contracts.ts` contém os esquemas Zod completos, usados pelo endpoint. Não copiar dados de exemplo para o banco.
+public final class CobbleSoulsSigner {
+  public static String timestampSeconds() {
+    return String.valueOf(Instant.now().getEpochSecond());
+  }
 
-### Catálogo
-Campos obrigatórios: `kind: "catalog"`, `event_id` UUID, `version` inteiro positivo, `installation: { minecraft, fabric, cobblemon, cobbleverse, mods: string[], datapacks: string[] }`, `pokemon: [...]` (1–3000 entradas, catálogo completo).
+  public static String sign(String secret, String timestamp, String rawJsonBody) throws Exception {
+    Mac mac = Mac.getInstance("HmacSHA256");
+    mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+    byte[] digest = mac.doFinal((timestamp + "." + rawJsonBody).getBytes(StandardCharsets.UTF_8));
+    StringBuilder hex = new StringBuilder("sha256=");
+    for (byte b : digest) {
+      hex.append(String.format("%02x", b));
+    }
+    return hex.toString();
+  }
+}
+```
 
-Cada entrada: identificador namespaced `id`, nome, tipo primário e `source_mod`. Campos opcionais/defaults: número, imagem HTTPS, tipo secundário, geração, raridade, indicadores lendário/mítico/regional/formas e `availability` (`available`, `unavailable`, `conditional`, `unconfigured`). Valor ausente de disponibilidade = não configurado. `details` aceita descrição, categoria, altura em metros, peso em kg, habilidades com flag oculta, evoluções com direção/espécie/método, formas, localizações e condições especiais.
+### Exemplo de teste rápido com `curl`
+```bash
+SECRET="SEU_SEGREDO_PRIVADO"
+URL="https://cobblesouls2.lovable.app/api/public/minecraft/sync"
+TS=$(date +%s)
+BODY='{"kind":"heartbeat","server_id":"cobblesouls","observed_at":"2026-12-02T14:00:00Z","online":true,"online_players":0,"minecraft_version":"1.21.1","mod_version":"0.1.0"}'
+SIG="sha256=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | awk '{print $2}')"
 
-Toda importação é atômica. Espécies do catálogo anterior ausentes no snapshot completo permanecem preservadas, mas indisponíveis. Não envie snapshots parciais como catálogos completos. URLs de imagens devem ser HTTPS e de hospedagem controlada/licenciada; sprites podem ser enviados ao armazenamento de mídia do projeto antes da importação. O adaptador não deve apontar imagens para localhost.
+curl -i -X POST "$URL" \
+  -H "Content-Type: application/json" \
+  -H "X-Minecraft-Timestamp: $TS" \
+  -H "X-Minecraft-Signature: $SIG" \
+  --data-raw "$BODY"
+```
 
-### Jogador
-Campos obrigatórios: `kind: "player"`, `event_id` UUID, `version` inteiro positivo, `player: { id: UUID, nickname }`. Opcional: `joined_at` ISO 8601, `online`, `favorite_pokemon_id`, `privacy: { profile, stats, collection, history, achievements }`.
+---
 
-`metrics` aceita apenas: captures, unique_species, dex_entries, evolutions, biomes, dimensions, play_seconds, rare_captures, legendary_captures, alternate_forms, community_events. Inteiros não negativos e acumulativos; omitir valores desconhecidos em vez de enviar 0. O site preserva o maior valor por métrica.
+## 4. Mapa de endpoints e limites
 
-`collection` opcional é snapshot **completo** de até 10000 Pokémon: UUID da instância, pokemon_id existente no catálogo, nível opcional 1–100, forma, data ISO, favorito e shared (padrão false). Omitir collection preserva a anterior; array vazio limpa a coleção. Instâncias de outro jogador não podem ser sobrescritas.
+| Endpoint | Finalidade | Limite de corpo | Limite de taxa persistente |
+| --- | --- | --- | --- |
+| `POST /api/public/minecraft/link` | Confirmar código de vinculação executado no jogo | 4 KB | 60 req/min |
+| `POST /api/public/minecraft/sync` (`kind: "heartbeat"`) | Atualizar status online/offline na página `/server` | 4 KB | 20 req/min |
+| `POST /api/public/minecraft/sync` (`kind: "catalog"` ou `"player"`) | Importar catálogo da Pokédex ou snapshot de jogador | 4 MB | 120 req/min |
 
-`activities` de até 500 registros: UUID estável, kind (`joined`, `capture`, `evolution`, `achievement`, `discovery`, `event`), title, occurred_at ISO e shared. IDs repetidos do mesmo jogador não criam duplicatas; reenviar shared=false revoga publicação. Não aceitar liga, classificação ou rank como sistemas do site.
+### Códigos HTTP comuns e ação recomendada no mod
+- `200`: operação concluída (verifique `status`: `confirmed`, `applied`, `duplicate`, `stale` ou `ignored`).
+- `400` / `413` / `415` / `422`: erro de formato, tamanho ou esquema Zod — **não** reenvie o mesmo payload sem corrigir o mod.
+- `401`: assinatura inválida ou relógio fora da janela de 5 min — verifique `MINECRAFT_SYNC_SECRET` e NTP.
+- `409`: conflito de negócio ou `event_id_conflict` (mesmo `event_id` com corpo diferente) — consulte o `status`/`error` retornado.
+- `429`: limite de taxa atingido — aguarde o próximo minuto com backoff exponencial.
+- `503`: segredo não configurado ou indisponibilidade temporária — mantenha na fila em disco e tente novamente com backoff.
 
-## Persistência e recuperação
-Uma função PostgreSQL aplica snapshot e recibo na mesma transação, com bloqueio de sincronização. Um recibo UUID com mesmo hash retorna duplicate, com hash diferente gera conflito; versão menor/igual retorna stale e não regride os dados. Erro de referência (espécie ausente) desfaz a transação inteira. Importar catálogo primeiro e só então jogadores. Recebimentos aplicados/antigos aparecem no painel; tentativas recusadas ficam nos logs do servidor com código e UUID de evento, nunca o corpo.
+---
 
-Conquistas usam chave única jogador+conquista; progresso é limitado ao objetivo e nunca regride. `unlocked_at` é preservado no primeiro desbloqueio. Alterar/ativar um objetivo passa a avaliá-lo no próximo snapshot do jogador; não fabrica progresso retroativo sem métricas confiáveis.
+## 5. Fluxo 1 — Vinculação de conta (`/cobblesouls link <CODIGO>`)
+Endpoint: `POST /api/public/minecraft/link`  
+Esquema validado: `linkConfirmationSchema` em `src/lib/account/schemas.ts`.
 
-## Segurança administrativa
-Configurações e conquistas exigem conta autenticada e papel admin verificado no banco/servidor. A conta indicada pelo proprietário foi reservada para atribuição automática **somente após confirmação do e-mail**; qualquer outra conta não recebe papel. O primeiro login do proprietário está pendente. Não há senha administrativa fixa ou permissão baseada em localStorage.
+### Como funciona
+1. O jogador entra na conta do site (e-mail confirmado e, se ativo, 2FA validado) e acessa `/minecraft/link`.
+2. O jogador informa seu nickname Java (`^[A-Za-z0-9_]{3,16}$`). O site gera um código temporário `CS-<20 hex maiúsculos>` válido por **10 minutos** e de **uso único** (limite de 3 códigos a cada 15 minutos por conta). Apenas o hash SHA-256 do código é gravado no banco; o código nunca é reexibido.
+3. Dentro do servidor Minecraft, somente após o jogador estar autenticado na sessão do servidor (online-mode ou login do plugin de autenticação em offline-mode), o jogador executa:
+   ```text
+   /cobblesouls link CS-0123456789ABCDEF0123
+   ```
+4. O mod valida que o comando veio de um jogador real e autenticado, gera um `event_id` UUID v4 e envia a confirmação assinada:
+   ```json
+   {
+     "kind": "link_confirm",
+     "server_id": "cobblesouls",
+     "event_id": "550e8400-e29b-41d4-a716-446655440000",
+     "code": "CS-0123456789ABCDEF0123",
+     "player_uuid": "11111111-2222-4333-8444-555555555555",
+     "nickname": "Player_01",
+     "identity_mode": "offline",
+     "player_authenticated": true
+   }
+   ```
 
-## Ainda não verificado
-- JAR, hooks e leitura de registros da versão realmente instalada.
-- Sincronização ponta a ponta com servidor real, catálogo real e consentimentos reais.
-- Login do proprietário por Google/Lovable e primeiro recebimento externo após publicação.
-- Recompensas no Minecraft e objetivos baseados em coleções/locais específicos: dependem das definições e suporte do adaptador.
+### Regras e respostas da vinculação
+- `player_authenticated` **deve** ser `true` (o mod nunca deve chamar o endpoint antes do jogador concluir o login no servidor).
+- `identity_mode` informa se o servidor validou a sessão em `"online"` (Mojang/Microsoft) ou `"offline"` (autenticação local do servidor).
+- Cada solicitação permite no máximo **5 tentativas**; na 5ª falha é bloqueada automaticamente.
+- Um `user_id` do site só pode ter 1 vínculo por `server_id`, e um `player_uuid` só pode pertencer a 1 conta do site.
 
-## Verificações realizadas
-- 12 testes das regras de privacidade, disponibilidade, alvos, UUID, métricas e HMAC passaram.
-- Todas as páginas públicas abriram em 1044×773 e 390×844 sem erros de execução nem rolagem horizontal; filtros e redirecionamentos antigos foram exercitados.
-- Conta temporária comum teve o painel recusado; após concessão temporária de admin, criação/edição/exclusão de conquista, consulta de desbloqueios e gravação/releitura das configurações passaram. Papel temporário e conquista de teste foram removidos.
-- Uma segunda sessão de visitante recebeu a alteração administrativa e a restauração do texto original.
-- Endpoint sem segredo retornou 503 sem gravar. Privilegios anônimos de escrita e escrita de gameplay pelo navegador foram conferidos como negados.
-- Nenhum Pokémon ou jogador fictício foi inserido. Os testes de gameplay completo permanecem pendentes do servidor real.
+| HTTP | Resposta JSON | Significado | Mensagem sugerida ao jogador no jogo |
+| --- | --- | --- | --- |
+| `200` | `{"status":"confirmed"}` | Vínculo confirmado e auditado | "Conta vinculada com sucesso ao portal CobbleSouls!" |
+| `409` | `{"status":"invalid_code"}` | Código inexistente, expirado, cancelado, já usado ou bloqueado | "Código inválido ou expirado. Gere um novo código em /minecraft/link." |
+| `409` | `{"status":"identity_mismatch"}` | Nickname no jogo difere do nickname informado no site | "Seu nick no servidor não confere com o informado no site." |
+| `409` | `{"status":"already_linked"}` | Conta do site ou UUID Minecraft já vinculado | "Esta conta ou este jogador já possui vínculo ativo." |
+| `409` | `{"status":"event_conflict"}` | Mesmo `event_id` reutilizado com corpo diferente | Erro interno do mod (gerar novo UUID por tentativa distinta). |
+| `429` | `{"error":"rate_limited"}` | Limite global de 60 confirmações/min atingido | "Muitas solicitações no momento. Tente novamente em 1 minuto." |
 
-## Status do servidor
+---
 
-Depois de aplicar a migração `0005_minecraft_server_heartbeat`, envie um heartbeat ao
-mesmo endpoint assinado de sincronização, inclusive quando não houver jogadores.
-Envie a cada 60 segundos e, quando possível, envie `online: false` no desligamento.
+## 6. Fluxo 2 — Heartbeat de status do servidor (`/server`)
+Endpoint: `POST /api/public/minecraft/sync`  
+Esquema validado: `heartbeatSchema` em `src/lib/community/server-status.ts`.
 
+Envie um heartbeat a cada **60 segundos**, inclusive quando `online_players` for `0`, e envie `online: false` com `online_players: null` no hook de desligamento do servidor:
 ```json
 {
   "kind": "heartbeat",
   "server_id": "cobblesouls",
-  "observed_at": "2026-11-30T20:00:00Z",
+  "observed_at": "2026-12-02T14:00:00Z",
   "online": true,
   "online_players": 0,
   "minecraft_version": "1.21.1",
-  "mod_version": "versão do JAR instalado"
+  "mod_version": "0.1.0"
 }
 ```
 
-Use em `observed_at` o instante da observação em UTC. Mantenha esse campo
-quando reenviar o mesmo heartbeat. O backend ignora observações repetidas,
-fora de ordem, com mais de 120 segundos ou mais de 30 segundos no futuro.
-`online_players` pode ser omitido quando a contagem for desconhecida.
-A página `/server` indica status indisponível sem um heartbeat recente.
+Regras:
+- `observed_at` deve ser ISO 8601 UTC do momento da observação. Mantenha o mesmo `observed_at` ao reenviar o mesmo heartbeat.
+- O banco ignora (`{"status":"ignored"}`) observações repetidas, fora de ordem (`<= observed_at` atual), mais antigas que **120 segundos** ou mais de **30 segundos** no futuro.
+- Quando `online` for `false`, `online_players` deve ser `null` ou `0`.
+- Sem sinal recente (< 120s), a página `/server` exibe **Status do servidor indisponível**.
+
+---
+
+## 7. Fluxo 3 — Sincronização do catálogo Pokédex (`kind: "catalog"`)
+Endpoint: `POST /api/public/minecraft/sync`  
+Esquema validado: `snapshotSchema` em `src/lib/community/contracts.ts`.
+
+**Ordem obrigatória:** importe o catálogo **primeiro** após a inicialização do servidor (com todos os mods e datapacks já resolvidos) e somente depois envie snapshots de jogadores.
+
+```json
+{
+  "kind": "catalog",
+  "event_id": "550e8400-e29b-41d4-a716-446655440001",
+  "version": 1796220000001,
+  "installation": {
+    "minecraft": "1.21.1",
+    "fabric": "0.16.x",
+    "cobblemon": "1.6.x",
+    "cobbleverse": "versão instalada",
+    "mods": ["cobblemon", "cobblesouls-sync"],
+    "datapacks": ["vanilla", "cobbleverse-overrides"]
+  },
+  "pokemon": [
+    {
+      "id": "cobblemon:pikachu",
+      "dex_number": 25,
+      "name": "Pikachu",
+      "image_url": "https://cdn.exemplo.com/sprites/pikachu.png",
+      "primary_type": "electric",
+      "secondary_type": null,
+      "generation": 1,
+      "rarity": "uncommon",
+      "legendary": false,
+      "mythical": false,
+      "regional": false,
+      "has_forms": false,
+      "availability": "available",
+      "source_mod": "cobblemon",
+      "details": {
+        "description": "Descrição verificada do registro carregado.",
+        "height": 0.4,
+        "weight": 6.0,
+        "abilities": [{ "name": "Static", "hidden": false }],
+        "evolutions": [],
+        "forms": [],
+        "locations": [{ "biome": "minecraft:forest", "time": "day" }]
+      }
+    }
+  ]
+}
+```
+
+Regras do catálogo:
+- Envie sempre o **catálogo completo** (1 a 3000 espécies, sem `id` duplicado). A atualização é atômica em transação PostgreSQL; espécies de versões anteriores ausentes no novo snapshot permanecem no banco marcadas como `unavailable`.
+- `availability` aceita: `"available"`, `"unavailable"`, `"conditional"` ou `"unconfigured"` (padrão).
+- `image_url` deve ser uma URL **HTTPS pública** (nunca `http://` ou `localhost`).
+- `version` deve ser um inteiro positivo estritamente crescente (recomenda-se epoch em milissegundos monotônico persistido em disco).
+
+---
+
+## 8. Fluxo 4 — Sincronização de jogadores (`kind: "player"`)
+Endpoint: `POST /api/public/minecraft/sync`  
+Esquema validado: `snapshotSchema` em `src/lib/community/contracts.ts`.
+
+```json
+{
+  "kind": "player",
+  "event_id": "550e8400-e29b-41d4-a716-446655440002",
+  "version": 1796220060001,
+  "player": {
+    "id": "11111111-2222-4333-8444-555555555555",
+    "nickname": "Player_01",
+    "joined_at": "2026-11-01T18:00:00Z",
+    "online": true,
+    "favorite_pokemon_id": "cobblemon:pikachu",
+    "privacy": {
+      "profile": false,
+      "stats": false,
+      "collection": false,
+      "history": false,
+      "achievements": false
+    }
+  },
+  "metrics": {
+    "captures": 12,
+    "unique_species": 9,
+    "dex_entries": 15,
+    "evolutions": 2
+  },
+  "collection": [
+    {
+      "id": "22222222-3333-4444-8555-666666666666",
+      "pokemon_id": "cobblemon:pikachu",
+      "level": 24,
+      "form": null,
+      "captured_at": "2026-12-02T13:50:00Z",
+      "favorite": true,
+      "shared": false
+    }
+  ],
+  "activities": [
+    {
+      "id": "33333333-4444-4555-8666-777777777777",
+      "kind": "capture",
+      "title": "Capturou Pikachu",
+      "occurred_at": "2026-12-02T13:50:00Z",
+      "shared": false
+    }
+  ]
+}
+```
+
+Regras do snapshot de jogador:
+- **Privacidade:** se `privacy.profile` for `false`, nenhuma informação do jogador aparece nas páginas públicas. Coleção, estatísticas, histórico e conquistas também exigem sua flag própria + `profile: true`. Cada item de `collection` e `activities` exige ainda `shared: true`.
+- **Métricas aceitas (exatamente estas 11):** `captures`, `unique_species`, `dex_entries`, `evolutions`, `biomes`, `dimensions`, `play_seconds`, `rare_captures`, `legendary_captures`, `alternate_forms`, `community_events`. Inteiros `>= 0` e acumulativos (o banco preserva o maior valor). Omita métricas que o servidor não mede confiavelmente.
+- **Coleção:** opcional; quando enviada, representa o snapshot **completo** (até 10.000 instâncias). Omitir preserva a anterior; `[]` limpa a coleção. Todo `pokemon_id` e `favorite_pokemon_id` precisa já existir no catálogo.
+- **Atividades:** até 500 por payload; `kind` aceita `joined`, `capture`, `evolution`, `achievement`, `discovery`, `event`. Reenviar com `shared: false` revoga a exibição pública.
+- **Presença:** envie heartbeat do jogador a cada 60s enquanto conectado e snapshot no login/logout; o site expira a presença em **120 segundos**.
+- **Conquistas:** são avaliadas automaticamente no banco com base nas `metrics` e nas conquistas ativas configuradas em `/admin`. Progresso nunca regride e `unlocked_at` é preservado. Recompensas em texto no painel são descritivas e **não** executam comandos no servidor.
+
+---
+
+## 9. Fila em disco, idempotência e recuperação de falhas
+1. Persista em disco a fila pendente e o último `version` por escopo (`catalog` e cada `player_uuid`). Nunca reinicie `version` ao reiniciar o servidor.
+2. Ao reenviar após falha de rede (`503`, `429` ou timeout), mantenha **exatamente o mesmo `event_id` e o mesmo corpo JSON**, mas gere **novo `X-Minecraft-Timestamp` e nova `X-Minecraft-Signature`**.
+3. O servidor trata automaticamente reenvios:
+   - Mesmo `event_id` + mesmo hash do corpo → `200 {"status":"duplicate"}` (pode remover da fila).
+   - Mesmo `event_id` + corpo diferente → `409 {"error":"event_id_conflict"}` (erro de implementação no mod).
+   - `version` menor ou igual à já aplicada → `200 {"status":"stale"}` (dados preservados, pode remover da fila).
+
+---
+
+## 10. Checklist de ativação em produção
+- [ ] Enviar a lista leve da instalação (sem o pacote de > 1 GB): `modrinth.index.json`, lista de arquivos em `mods/`, versões de Minecraft/Fabric/Cobblemon/Cobbleverse e datapacks ativos.
+- [ ] Compilar o mod server-side para a versão exata instalada e configurar `config/cobblesouls-sync.json` com permissão restrita.
+- [ ] Cadastrar `MINECRAFT_SYNC_SECRET` em **Project Settings → Secrets** e publicar o site.
+- [ ] Confirmar relógio sincronizado via NTP no host do servidor Minecraft.
+- [ ] Validar 1 heartbeat em `/server`, 1 importação completa de catálogo em `/pokedex` e `/admin`, 1 vinculação real em `/minecraft/link` e 1 snapshot de jogador com consentimento real.

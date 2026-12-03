@@ -261,6 +261,34 @@ export type Database = {
           },
         ]
       }
+      minecraft_server_heartbeat: {
+        Row: {
+          id: boolean
+          minecraft_version: string
+          mod_version: string
+          observed_at: string
+          online: boolean
+          online_players: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          minecraft_version: string
+          mod_version: string
+          observed_at: string
+          online: boolean
+          online_players?: number | null
+        }
+        Update: {
+          id?: boolean
+          minecraft_version?: string
+          mod_version?: string
+          observed_at?: string
+          online?: boolean
+          online_players?: number | null
+        }
+        Relationships: []
+      }
       player_achievements: {
         Row: {
           achievement_id: string
@@ -622,6 +650,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_deletion_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       admin_disconnect_minecraft: { Args: { p_id: string }; Returns: undefined }
       apply_minecraft_snapshot: {
         Args: { p_event_id: string; p_hash: string; p_payload: Json }
@@ -639,6 +671,10 @@ export type Database = {
         }
         Returns: string
       }
+      consume_minecraft_rate_limit: {
+        Args: { p_bucket: string; p_limit: number }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -646,7 +682,29 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_minecraft_heartbeat: {
+        Args: {
+          p_minecraft_version: string
+          p_mod_version: string
+          p_observed_at: string
+          p_online: boolean
+          p_online_players: number
+        }
+        Returns: boolean
+      }
       request_minecraft_link: { Args: { p_nickname: string }; Returns: Json }
+      server_admin_disconnect_minecraft: {
+        Args: { p_admin_id: string; p_id: string }
+        Returns: boolean
+      }
+      server_cancel_minecraft_link: {
+        Args: { p_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      server_request_minecraft_link: {
+        Args: { p_nickname: string; p_user_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin"

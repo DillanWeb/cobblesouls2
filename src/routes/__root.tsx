@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { consumeAuthRedirect } from "@/lib/account/queries";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Navbar } from "../components/Navbar";
@@ -147,6 +148,12 @@ function RootComponent() {
       pending = setTimeout(() => {
         void queryClient.invalidateQueries({ queryKey: ["auth-user"] });
         void router.invalidate();
+        if (session?.user.email_confirmed_at) {
+          const target = consumeAuthRedirect();
+          if (target && router.state.location.pathname !== target) {
+            void router.navigate({ to: target, replace: true });
+          }
+        }
       }, 0);
     });
     return () => {

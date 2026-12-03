@@ -9,9 +9,27 @@ import { accountOptions, useAccountUser, useSignOut } from "@/lib/account/querie
 import { deleteOwnAccount, saveProfile } from "@/lib/account/account.functions";
 import { passwordSchema, PASSWORD_MIN_LENGTH, profileSchema, requestStatus } from "@/lib/account/schemas";
 import { communityHead } from "@/lib/community/head";
+import { PasswordRequirements } from "@/components/account/PasswordRequirements";
+import { TwoFactorSection } from "@/components/account/TwoFactorSection";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+const AUDIT_LABELS: Record<string, string> = {
+  requested: "Código de vinculação gerado",
+  confirmed: "Conta Minecraft vinculada",
+  cancelled: "Solicitação cancelada",
+  identity_mismatch: "Tentativa recusada por divergência de nick",
+  invalid_code: "Tentativa com código inválido ou expirado",
+  already_linked: "Tentativa em conta já vinculada",
+  admin_disconnected: "Vínculo removido pela administração",
+};
+
+const PROVIDER_LABELS: Record<string, string> = {
+  email: "E-mail e senha",
+  google: "Google",
+  lovable: "Lovable",
+};
 
 export const Route = createFileRoute("/_authenticated/conta")({
   loader: ({ context }) => context.queryClient.ensureQueryData(accountOptions()),
@@ -72,7 +90,7 @@ function ContaPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
 
-  const email = authUser.data?.email ?? "";
+  const email = data.security.email || authUser.data?.email || "";
   const pendingRequest = data.request && requestStatus(data.request) === "pending" ? data.request : null;
 
   const handleProfileSave = async (e: React.FormEvent) => {
@@ -105,6 +123,10 @@ function ContaPage() {
       toast.error("Informe sua senha atual.");
       return;
     }
+    if (newPassword === currentPassword) {
+      toast.error("A nova senha deve ser diferente da senha atual.");
+      return;
+    }
     if (newPassword !== confirmPassword) {
       toast.error("As novas senhas não conferem.");
       return;
@@ -119,7 +141,12 @@ function ContaPage() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      toast.success("Senha alterada com sucesso.");
+      const revoke = await supabase.auth.signOut({ scope: "others" });
+      toast.success(
+        revoke.error
+          ? "Senha alterada. Recomendamos sair manualmente de outros dispositivos."
+          : "Senha alterada e demais dispositivos desconectados.",
+      );
     } catch {
       toast.error("Não foi possível alterar a senha. Confira sua senha atual.");
     } finally {
@@ -219,6 +246,7 @@ function ContaPage() {
                 Nova senha
                 <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={`Mínimo de ${PASSWORD_MIN_LENGTH} caracteres`} className="mt-1.5" />
               </label>
+              <PasswordRequirements password={newPassword} />
               <label className="block text-sm">
                 Confirmar nova senha
                 <Input type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={128} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1.5" />
@@ -230,6 +258,48 @@ function ContaPage() {
             </form>
           </section>
         </div>
+
+        <TwoFactorSection initialEnabled={data.security.hasMfa} />
+
+        <section className="soul-panel rounded-2xl p-6 sm:p-8 space-y-4">
+          <h2 className="text-lg font-bold text-foreground">Resumo de segurança</h2>
+          <dl className="grid gap-4 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="text-muted-foreground">E-mail verificado</dt>
+              <dd className="font-medium text-foreground mt-1 break-all">{email || "Confirmado"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Métodos de acesso</dt>
+              <dd className="font-medium text-foreground mt-1">
+                {data.security.providers.length
+                  ? data.security.providers.map((p) => PROVIDER_LABELS[p] ?? p).join(", ")
+                  : "E-mail e senha"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Último acesso</dt>
+              <dd className="font-medium text-foreground mt-1">
+                {data.security.lastSignInAt
+                  ? new Date(data.security.lastSignInAt).toLocaleString("pt-BR")
+                  : "Sessão atual"}
+              </dd>
+            </div>
+          </dl>
+          {data.audit.length > 0 && (
+            <div className="border-t border-border/60 pt-4 space-y-2">
+              <h3 className="text-sm font-semibold text-foreground">Atividade recente de vinculação</h3>
+              <ul className="space-y-1.5 text-xs text-muted-foreground">
+                {data.audit.map((item) => (
+                  <li key={item.id} className="flex flex-wrap justify-between gap-2">
+                    <span>{AUDIT_LABELS[item.action] ?? item.action}</span>
+                    <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString("pt-BR")}</time>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
         <section className="soul-panel rounded-2xl border border-loss/40 p-6 space-y-4">
           <h2 className="text-lg font-bold">Excluir conta</h2>
           <p className="text-sm text-muted-foreground">
