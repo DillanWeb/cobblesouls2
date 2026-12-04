@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_auth_audit: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          metadata: NonNullable<Json>
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          metadata?: NonNullable<Json>
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      account_recovery_codes: {
+        Row: {
+          code_hash: string
+          code_salt: string
+          created_at: string
+          id: string
+          used_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          code_salt: string
+          created_at?: string
+          id?: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          code_hash?: string
+          code_salt?: string
+          created_at?: string
+          id?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      account_security: {
+        Row: {
+          email_2fa_enabled: boolean
+          email_2fa_enabled_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          email_2fa_enabled?: boolean
+          email_2fa_enabled_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          email_2fa_enabled?: boolean
+          email_2fa_enabled_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       achievements: {
         Row: {
           active: boolean
@@ -73,6 +148,71 @@ export type Database = {
         }
         Relationships: []
       }
+      email_2fa_challenges: {
+        Row: {
+          attempts: number
+          code_hash: string
+          code_salt: string
+          created_at: string
+          expires_at: string
+          id: string
+          invalidated_at: string | null
+          purpose: string
+          session_id: string
+          used_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_hash: string
+          code_salt: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invalidated_at?: string | null
+          purpose: string
+          session_id: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          code_salt?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invalidated_at?: string | null
+          purpose?: string
+          session_id?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      email_2fa_verified_sessions: {
+        Row: {
+          method: string
+          session_id: string
+          user_id: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          method: string
+          session_id: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          method?: string
+          session_id?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       minecraft_api_limits: {
         Row: {
           bucket: string
@@ -117,6 +257,49 @@ export type Database = {
           player_uuid?: string
           server_id?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      minecraft_ingame_link_codes: {
+        Row: {
+          attempts: number
+          cancelled_at: string | null
+          code_hash: string
+          created_at: string
+          expires_at: string
+          id: string
+          identity_mode: string
+          nickname: string
+          player_uuid: string
+          server_id: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          cancelled_at?: string | null
+          code_hash: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          identity_mode: string
+          nickname: string
+          player_uuid: string
+          server_id?: string
+          used_at?: string | null
+        }
+        Update: {
+          attempts?: number
+          cancelled_at?: string | null
+          code_hash?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          identity_mode?: string
+          nickname?: string
+          player_uuid?: string
+          server_id?: string
+          used_at?: string | null
         }
         Relationships: []
       }
@@ -212,10 +395,12 @@ export type Database = {
           history_public: boolean
           id: string
           joined_at: string | null
+          last_seen_at: string | null
           nickname: string
           online: boolean | null
           presence_expires_at: string | null
           profile_public: boolean
+          skin_url: string | null
           source_version: number
           stats_public: boolean
           synced_at: string
@@ -228,10 +413,12 @@ export type Database = {
           history_public?: boolean
           id: string
           joined_at?: string | null
+          last_seen_at?: string | null
           nickname: string
           online?: boolean | null
           presence_expires_at?: string | null
           profile_public?: boolean
+          skin_url?: string | null
           source_version?: number
           stats_public?: boolean
           synced_at?: string
@@ -243,10 +430,12 @@ export type Database = {
           history_public?: boolean
           id?: string
           joined_at?: string | null
+          last_seen_at?: string | null
           nickname?: string
           online?: boolean | null
           presence_expires_at?: string | null
           profile_public?: boolean
+          skin_url?: string | null
           source_version?: number
           stats_public?: boolean
           synced_at?: string
@@ -264,6 +453,7 @@ export type Database = {
       minecraft_server_heartbeat: {
         Row: {
           id: boolean
+          max_players: number | null
           minecraft_version: string
           mod_version: string
           observed_at: string
@@ -273,6 +463,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id?: boolean
+          max_players?: number | null
           minecraft_version: string
           mod_version: string
           observed_at: string
@@ -281,6 +472,7 @@ export type Database = {
         }
         Update: {
           id?: boolean
+          max_players?: number | null
           minecraft_version?: string
           mod_version?: string
           observed_at?: string
@@ -682,28 +874,99 @@ export type Database = {
         }
         Returns: boolean
       }
-      record_minecraft_heartbeat: {
+      initiate_minecraft_link: {
         Args: {
-          p_minecraft_version: string
-          p_mod_version: string
-          p_observed_at: string
-          p_online: boolean
-          p_online_players: number
+          p_body_hash: string
+          p_event_id: string
+          p_mode: string
+          p_nickname: string
+          p_uuid: string
         }
-        Returns: boolean
+        Returns: Json
       }
+      record_minecraft_heartbeat:
+        | {
+            Args: {
+              p_minecraft_version: string
+              p_mod_version: string
+              p_observed_at: string
+              p_online: boolean
+              p_online_players: number
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              p_max_players?: number
+              p_minecraft_version: string
+              p_mod_version: string
+              p_observed_at: string
+              p_online: boolean
+              p_online_players: number
+            }
+            Returns: boolean
+          }
       request_minecraft_link: { Args: { p_nickname: string }; Returns: Json }
       server_admin_disconnect_minecraft: {
         Args: { p_admin_id: string; p_id: string }
         Returns: boolean
       }
+      server_cancel_email_2fa_challenge: {
+        Args: { p_challenge_id: string; p_reason: string; p_user_id: string }
+        Returns: undefined
+      }
       server_cancel_minecraft_link: {
         Args: { p_id: string; p_user_id: string }
         Returns: boolean
       }
+      server_claim_minecraft_link_code: {
+        Args: { p_code_hash: string; p_user_id: string }
+        Returns: Json
+      }
+      server_create_email_2fa_challenge: {
+        Args: { p_purpose: string; p_session_id: string; p_user_id: string }
+        Returns: Json
+      }
+      server_generate_recovery_codes: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
+      server_get_email_2fa_status: {
+        Args: { p_session_id: string; p_user_id: string }
+        Returns: Json
+      }
+      server_record_auth_audit: {
+        Args: { p_event_type: string; p_metadata?: Json; p_user_id: string }
+        Returns: undefined
+      }
       server_request_minecraft_link: {
         Args: { p_nickname: string; p_user_id: string }
         Returns: Json
+      }
+      server_revoke_other_2fa_sessions: {
+        Args: { p_keep_session_id: string; p_user_id: string }
+        Returns: number
+      }
+      server_user_disconnect_minecraft: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      server_verify_email_2fa_challenge: {
+        Args: {
+          p_code: string
+          p_purpose: string
+          p_session_id: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      server_verify_recovery_code: {
+        Args: { p_code: string; p_session_id: string; p_user_id: string }
+        Returns: Json
+      }
+      session_2fa_satisfied: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
     }
     Enums: {
