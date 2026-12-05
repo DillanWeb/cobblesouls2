@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { snapshotSchema } from '@/lib/community/contracts';
-import { verifyMinecraftSignature } from '@/lib/community/signature';
+import { verifyRotatingMinecraftSignature } from '@/lib/community/signature';
 import { heartbeatSchema } from '@/lib/community/server-status';
 export const Route=createFileRoute('/api/public/minecraft/sync')({server:{handlers:{POST:async({request})=>{
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -11,7 +11,7 @@ export const Route=createFileRoute('/api/public/minecraft/sync')({server:{handle
  const reader=request.body?.getReader();if(!reader)return reply({error:'empty_body'},400);const parts:Uint8Array[]=[];let size=0;
  while(true){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>4000000){await reader.cancel();return reply({error:'payload_too_large'},413);}parts.push(chunk.value);}
  const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}const body=new TextDecoder().decode(bytes);
- if(!await verifyMinecraftSignature(secret,request.headers.get('x-minecraft-timestamp'),request.headers.get('x-minecraft-signature'),body))return reply({error:'invalid_signature'},401);
+ if(!await verifyRotatingMinecraftSignature(secret,process.env['MINECRAFT_SYNC_SECRET_PREVIOUS'],process.env['MINECRAFT_SYNC_SECRET_PREVIOUS_UNTIL'],request.headers.get('x-minecraft-timestamp'),request.headers.get('x-minecraft-signature'),body))return reply({error:'invalid_signature'},401);
  let input:unknown;try{input=JSON.parse(body);}catch{return reply({error:'invalid_json'},400);}
  if (input && typeof input === 'object' && 'kind' in input && input.kind === 'heartbeat') {
    if (size > 4096) return reply({ error: 'payload_too_large' }, 413);
@@ -27,6 +27,7 @@ export const Route=createFileRoute('/api/public/minecraft/sync')({server:{handle
      p_online_players: data.online_players as unknown as number,
      p_minecraft_version: data.minecraft_version,
      p_mod_version: data.mod_version,
+     p_max_players: data.max_players,
    });
    if (result.error) {
      console.error('[minecraft-heartbeat]', { code: result.error.code });

@@ -16,3 +16,10 @@
 - [ ] Entrar com a conta indicada: depende do primeiro login do proprietário.
 
 - [x] Aplicar o modelo e a imagem enviados nos e-mails de autenticação, preservando os links de segurança.
+
+## Segurança e mod — documento recebido em dezembro de 2026
+- [ ] Substituir TOTP por e-mail somente após suporte seguro de autenticação e entrega verificável; domínio ainda aguarda DNS.
+- [ ] Criar mod server-side Fabric para Minecraft 1.21.1 / Cobblemon 1.8.4, transporte HMAC, fila persistente e consentimento.
+- [ ] Conectar vínculo iniciado no jogo e desvinculação pessoal, preservando o fluxo existente.
+- [ ] Atualizar contratos de status/perfil e rotação de segredo.
+- [ ] Executar testes e documentar resultados e pendências de instalação real.

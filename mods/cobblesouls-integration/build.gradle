@@ -1,0 +1,20 @@
+plugins { id 'fabric-loom' version '1.10.5' }
+version = project.mod_version
+group = 'com.cobblesouls'
+base { archivesName = 'cobblesouls-integration' }
+repositories { mavenCentral(); maven { url = 'https://api.modrinth.com/maven' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.4+1.21.1'
+    modCompileOnly 'maven.modrinth:cobblemon:1.8.4F'
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.2.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand version: project.version } }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) }; withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+test { useJUnitPlatform(); maxParallelForks = 1 }

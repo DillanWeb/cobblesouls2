@@ -12,6 +12,7 @@ import { useStore } from "@/lib/store";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { IngameLinkSection } from "@/components/account/IngameLinkSection";
 
 export const Route = createFileRoute("/_authenticated/minecraft/link")({
   loader: ({ context }) => context.queryClient.ensureQueryData(accountOptions()),
@@ -124,6 +125,8 @@ function MinecraftLinkPage() {
             <strong>Conexão com o servidor pendente:</strong> o site já gera e controla os códigos com segurança, mas a confirmação automática só funcionará após instalar o mod CobbleSouls no servidor e configurar o segredo privado.
           </div>
         )}
+
+        <IngameLinkSection linked={Boolean(data.connection)} />
 
         {data.connection ? (
           <section className="soul-panel rounded-2xl p-6 sm:p-8 space-y-4">

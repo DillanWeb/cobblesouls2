@@ -18,6 +18,7 @@ export const heartbeatSchema = z
     online_players: z.number().int().min(0).max(100000).nullable().default(null),
     minecraft_version: z.string().trim().min(1).max(80),
     mod_version: z.string().trim().min(1).max(80),
+    max_players: z.number().int().min(0).max(100000).nullable().default(null),
   })
   .strict()
   .refine((value) => value.online || !value.online_players, {

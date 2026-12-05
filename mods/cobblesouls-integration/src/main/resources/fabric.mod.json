@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblesouls-integration",
+  "version": "${version}",
+  "name": "CobbleSouls Integration",
+  "description": "Server-only signed integration with the CobbleSouls community portal",
+  "environment": "server",
+  "entrypoints": { "main": ["com.cobblesouls.integration.IntegrationMod"] },
+  "depends": { "fabricloader": ">=0.16.14", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*", "cobblemon": "1.8.4" }
+}
