@@ -11,6 +11,10 @@ const heartbeat = {
 };
 
 describe("Minecraft server heartbeat", () => {
+  it('accepts the actual maximum player count and rejects negative capacity', () => {
+    expect(heartbeatSchema.parse({ ...heartbeat, max_players: 100 }).max_players).toBe(100);
+    expect(heartbeatSchema.safeParse({ ...heartbeat, max_players: -1 }).success).toBe(false);
+  });
   it("preserves an unknown player count separately from zero", () => {
     expect(heartbeatSchema.parse(heartbeat).online_players).toBeNull();
     expect(heartbeatSchema.parse({ ...heartbeat, online_players: 0 }).online_players).toBe(0);

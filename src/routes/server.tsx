@@ -47,7 +47,7 @@ function ServerStatusPage() {
             {fresh && data.online_players !== null && (
               <div>
                 <dt className="text-muted-foreground">Jogadores online</dt>
-                <dd>{data.online_players}</dd>
+                <dd>{data.online_players}{data.max_players !== null ? ` / ${data.max_players}` : ''}</dd>
               </div>
             )}
             <div>

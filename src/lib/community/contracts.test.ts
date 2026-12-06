@@ -4,6 +4,11 @@ import { verifyMinecraftSignature } from './signature';
 const player={kind:'player',event_id:'00000000-0000-4000-8000-000000000001',version:1,player:{id:'00000000-0000-4000-8000-000000000002',nickname:'TestPlayer'}};
 const achievement={name:'Teste',description:'Objetivo de teste',category:'collector',rarity:'common',icon:'medal',metric:'unique_species',target:50,active:false};
 describe('Regras do portal',()=>{
+ it('aceita skin HTTPS e último acesso real, mas não skin HTTP',()=>{
+   const data={...player,player:{...player.player,skin_url:'https://textures.minecraft.net/texture/example',last_seen_at:'2026-12-04T16:13:00Z'}};
+   expect(snapshotSchema.safeParse(data).success).toBe(true);
+   expect(snapshotSchema.safeParse({...data,player:{...data.player,skin_url:'http://example.com/skin.png'}}).success).toBe(false);
+ });
  it('não publica nenhuma informação sem autorização',()=>{const p=snapshotSchema.parse(player);if(p.kind!=='player')throw new Error('Tipo incorreto');expect(p.player.privacy).toEqual({profile:false,stats:false,collection:false,history:false,achievements:false});});
  it('não presume disponibilidade no servidor',()=>{const p=pokemonSchema.parse({id:'test:species',name:'Espécie de teste',primary_type:'normal',source_mod:'test'});expect(p.availability).toBe('unconfigured');});
  it('não aceita estatísticas de rank como gameplay do portal',()=>{expect(snapshotSchema.safeParse({...player,metrics:{rank:10}}).success).toBe(false);});

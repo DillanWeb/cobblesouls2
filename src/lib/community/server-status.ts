@@ -7,6 +7,7 @@ export interface ServerHeartbeatStatus {
   online_players: number | null;
   minecraft_version: string;
   mod_version: string;
+  max_players: number | null;
 }
 
 export const heartbeatSchema = z
@@ -30,7 +31,7 @@ export const getServerStatus = createServerFn({ method: "GET" }).handler(async (
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
     .from("minecraft_server_heartbeat")
-    .select("observed_at,online,online_players,minecraft_version,mod_version")
+    .select("observed_at,online,online_players,max_players,minecraft_version,mod_version")
     .eq("id", true)
     .maybeSingle();
 

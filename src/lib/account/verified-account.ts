@@ -12,6 +12,10 @@ export const requireVerifiedAccount = createMiddleware({ type: "function" })
     if (hasVerifiedMfa && context.claims.aal !== "aal2") {
       throw new Error("Verificação em duas etapas obrigatória.");
     }
+    const secondStep = await context.supabase.rpc('session_2fa_satisfied');
+    if (secondStep.error || secondStep.data !== true) {
+      throw new Error('Verificação em duas etapas obrigatória.');
+    }
     return next({
       context: {
         verifiedUser: data.user,

@@ -40,7 +40,7 @@ public final class DurableTransport implements AutoCloseable {
         worker.execute(() -> {
             try {
                 long size;
-                try (var files = Files.list(directory)) {
+                try (var files = Files.walk(directory)) {
                     size = files.filter(p -> p.toString().endsWith(".json")).mapToLong(p -> {
                         try { return Files.size(p); } catch (Exception e) { return 0; }
                     }).sum();
@@ -52,6 +52,20 @@ public final class DurableTransport implements AutoCloseable {
                 JsonObject envelope = new JsonObject();
                 envelope.addProperty("path", "/api/public/minecraft/sync"); envelope.add("body", payload);
                 atomicWrite(directory.resolve(String.format("%019d-%s.json", sequence, UUID.randomUUID())), gson.toJson(envelope));
+                // A revoked consent must also remove older queued snapshots containing the private collection.
+                if (payload.has("player")) {
+                    JsonObject player = payload.getAsJsonObject("player");
+                    JsonObject privacy = player.getAsJsonObject("privacy");
+                    if (privacy != null && (!privacy.get("profile").getAsBoolean() || !privacy.get("collection").getAsBoolean())) {
+                        try (var files = Files.list(directory)) {
+                            for (Path file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                                JsonObject older = JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("body");
+                                if (older.has("player") && older.get("version").getAsLong() < sequence
+                                        && older.getAsJsonObject("player").get("id").equals(player.get("id"))) Files.delete(file);
+                            }
+                        }
+                    }
+                }
             } catch (Exception error) { logger.error("CobbleSouls could not persist event; disk may be unavailable"); }
             finally { pending.release(); }
         });
