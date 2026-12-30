@@ -907,6 +907,10 @@ export type Database = {
             Returns: boolean
           }
       request_minecraft_link: { Args: { p_nickname: string }; Returns: Json }
+      server_accept_admin_invitation: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       server_admin_disconnect_minecraft: {
         Args: { p_admin_id: string; p_id: string }
         Returns: boolean
@@ -966,6 +970,15 @@ export type Database = {
       }
       session_2fa_satisfied: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      trusted_admin_identity: {
+        Args: {
+          p_email: string
+          p_email_confirmed: boolean
+          p_identity: Json
+          p_provider: string
+        }
         Returns: boolean
       }
     }

@@ -64,6 +64,27 @@
       "when": 1796401099884,
       "tag": "0008_email_2fa_and_minecraft_integration_upgrade",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798644111620,
+      "tag": "0009_require_trusted_admin_email_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798644221461,
+      "tag": "0010_verify_admin_identity_regressions",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798644288002,
+      "tag": "0011_accept_admin_invitation_after_identity_verification",
+      "breakpoints": true
     }
   ]
 }
