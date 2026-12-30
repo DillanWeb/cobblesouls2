@@ -1,7 +1,7 @@
 # Integração CobbleSouls × Minecraft — Guia Técnico v1.1
 
 ## 1. Visão geral e princípios de segurança
-O portal CobbleSouls já possui os endpoints HTTPS, o banco de dados protegido, a autenticação de contas (incluindo verificação em duas etapas TOTP e confirmação de e-mail) e o sistema de vinculação prontos para receber dados reais do servidor Minecraft. Ainda **não existe** um mod Fabric compilado nem conexão ativa; catálogo, perfis e status permanecem sem dados fictícios até o primeiro envio autenticado do servidor.
+O portal possui endpoints assinados, contas com confirmação de e-mail e TOTP e vinculação. O projeto Java real está em `mods/cobblesouls-integration/`; sua compilação inicial para Fabric/Minecraft 1.21.1 e Cobblemon 1.8.4 passou. Não há conexão validada com o servidor Minecraft real; catálogo, perfis e status não devem apresentar dados fictícios. Consulte o README do mod para instalação, limitações e pendências dos últimos ajustes.
 
 Princípios obrigatórios:
 - **Minecraft é a única fonte oficial de gameplay:** o navegador nunca grava estatísticas, coleção, atividades, status do servidor ou confirmação de vínculo.
@@ -16,12 +16,9 @@ Princípios obrigatórios:
 ## 2. Configuração do segredo compartilhado
 Todas as requisições do mod Minecraft são autenticadas via **HMAC-SHA256** com um segredo compartilhado de alta entropia.
 
-1. Gere um segredo aleatório de pelo menos 32 bytes (64 caracteres hexadecimais):
-   ```bash
-   openssl rand -hex 32
-   ```
+1. Use o formulário seguro de segredos do projeto, com a opção Gerar para um segredo compartilhado de pelo menos 64 caracteres. Copie o valor no próprio formulário antes de salvá-lo; nunca use o chat para transmitir segredos.
 2. No Lovable, salve esse valor em **Project Settings → Secrets → `MINECRAFT_SYNC_SECRET`** e **publique o app** para que a produção passe a usar o segredo.
-3. No servidor Minecraft, salve o mesmo valor em um arquivo de configuração restrito apenas ao servidor (ex.: `config/cobblesouls-sync.json`, permissão `600`), fora de repositórios e fora do modpack distribuído aos jogadores.
+3. No servidor Minecraft, configure o mesmo valor na variável de ambiente privada `COBBLESOULS_SYNC_SECRET` do serviço. O novo mod não lê segredos do arquivo JSON. Defina `enabled: true` em `config/cobblesouls-integration.json`, fora do modpack dos jogadores.
 
 Enquanto `MINECRAFT_SYNC_SECRET` não estiver configurado, ambos os endpoints retornam **`503 {"error":"integration_not_configured"}`** sem gravar nenhum dado.
 
@@ -187,7 +184,7 @@ Esquema validado: `snapshotSchema` em `src/lib/community/contracts.ts`.
   "installation": {
     "minecraft": "1.21.1",
     "fabric": "0.16.x",
-    "cobblemon": "1.6.x",
+    "cobblemon": "1.8.4",
     "cobbleverse": "versão instalada",
     "mods": ["cobblemon", "cobblesouls-sync"],
     "datapacks": ["vanilla", "cobbleverse-overrides"]
@@ -308,3 +305,18 @@ Regras do snapshot de jogador:
 - [ ] Cadastrar `MINECRAFT_SYNC_SECRET` em **Project Settings → Secrets** e publicar o site.
 - [ ] Confirmar relógio sincronizado via NTP no host do servidor Minecraft.
 - [ ] Validar 1 heartbeat em `/server`, 1 importação completa de catálogo em `/pokedex` e `/admin`, 1 vinculação real em `/minecraft/link` e 1 snapshot de jogador com consentimento real.
+
+## 11. Fluxo novo: código iniciado no jogo
+
+O mod executa `/cobblesouls link` sem argumentos e envia `kind: "link_init"` para o endpoint de vinculação, com `server_id`, UUID do evento, UUID do jogador, nickname, modo de identidade e sessão autenticada. Não envia `code` na solicitação. O site retorna `status: "created"`, código `CS-` de 20 caracteres hexadecimais e validade de dez minutos. O jogador insere o código na área **Código recebido no Minecraft**. O consumo e a criação do vínculo são atômicos; códigos usados, expirados e duplicidade são recusados. Se a resposta do comando se perder, gerar novo código após o intervalo, pois o código anterior não é reexibido.
+
+A desvinculação própria exige digitar **DESVINCULAR**, conta validada e autenticação por senha/Google nos últimos cinco minutos. Preserva gameplay; remove apenas o vínculo e registra auditoria. Este fluxo precisa de teste positivo com Minecraft real.
+
+## 12. Atualizações de status, perfil e rotação
+
+- Heartbeat aceita `max_players` opcional e a página mostra online/capacidade quando fornecida.
+- Snapshot aceita `player.skin_url` HTTPS e `player.last_seen_at` ISO UTC; o mod atual não exporta texturas.
+- A chave anterior só é aceita com `MINECRAFT_SYNC_SECRET_PREVIOUS` e `MINECRAFT_SYNC_SECRET_PREVIOUS_UNTIL` válido e ainda futuro. Reiniciar o mod ao trocar a variável do serviço, depois retirar a chave antiga do site.
+- O mod bloqueia offline-mode até existir adaptador de autenticação local comprovada.
+- Disponibilidade exportada permanece `unconfigured`; resolver regras reais de spawn/obtenção da instalação antes de afirmar `available`.
+- O 2FA por e-mail não foi ativado: não substituir a proteção TOTP por um código de login tratado como MFA. O domínio também continua pendente de verificação.
