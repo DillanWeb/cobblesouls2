@@ -85,6 +85,13 @@
       "when": 1798644288002,
       "tag": "0011_accept_admin_invitation_after_identity_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798644494815,
+      "tag": "0012_recheck_selected_admin_identity_security",
+      "breakpoints": true
     }
   ]
 }
